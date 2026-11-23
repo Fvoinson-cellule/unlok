@@ -37,11 +37,20 @@ export function SiteNav() {
             UNLOK<span className="text-primary">.</span>
           </span>
         </Link>
-        <nav className="hidden md:flex items-center gap-3 text-sm font-medium">
+        <nav className="hidden lg:flex items-center gap-3 text-sm font-medium">
           <Link to="/methode" className={navBtn}>Méthode</Link>
           <Link to="/tarifs" className={navBtn}>Joueur</Link>
           <Link to="/coach" className={navBtn}>Coach</Link>
           <Link to="/clubs" className={navBtn}>Club</Link>
+          <a
+            href="https://unlok-playbook.lovable.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Accès au Playbook (nouvel onglet)"
+            className={navBtn}
+          >
+            Accès au Playbook
+          </a>
         </nav>
         <div className="flex items-center gap-3">
           <a
@@ -70,12 +79,21 @@ export function SiteNav() {
           </Link>
         </div>
       </div>
-      <nav className="flex gap-2 overflow-x-auto border-t border-border px-4 py-2 text-xs font-medium md:hidden">
+      <nav className="flex gap-2 overflow-x-auto border-t border-border px-4 py-2 text-xs font-medium lg:hidden">
         {([["/methode", "Méthode"], ["/tarifs", "Joueur"], ["/coach", "Coach"], ["/clubs", "Club"]] as const).map(([to, label]) => (
           <Link key={to} to={to} className="whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-foreground" activeProps={{ className: "border-primary text-primary" }}>
             {label}
           </Link>
         ))}
+        <a
+          href="https://unlok-playbook.lovable.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Accès au Playbook (nouvel onglet)"
+          className="whitespace-nowrap rounded-lg border border-primary px-3 py-1.5 text-foreground"
+        >
+          Accès au Playbook
+        </a>
       </nav>
     </header>
   );
