@@ -6,7 +6,7 @@ import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { createBookCheckout, getBookDownload } from "@/lib/books.functions";
 import type { BookKey, BookProduct } from "@/lib/pricing";
 
-export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { product: BookProduct; currentBook: BookKey; returnPath?: "/coach" | "/extrait-tir" }) {
+export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { product: BookProduct; currentBook: BookKey; returnPath?: "/coach" | "/extrait-tir" | "/extrait-ramp" }) {
   const [email, setEmail] = useState("");
   const [cgv, setCgv] = useState(false);
   const [open, setOpen] = useState(false);

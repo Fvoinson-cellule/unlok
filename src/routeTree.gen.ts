@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CgvRouteImport } from './routes/cgv'
 import { Route as ClubsRouteImport } from './routes/clubs'
 import { Route as CoachRouteImport } from './routes/coach'
+import { Route as ExtraitRampRouteImport } from './routes/extrait-ramp'
 import { Route as ExtraitTirRouteImport } from './routes/extrait-tir'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as MethodeRouteImport } from './routes/methode'
@@ -48,6 +49,11 @@ const ClubsRoute = ClubsRouteImport.update({
 const CoachRoute = CoachRouteImport.update({
   id: '/coach',
   path: '/coach',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtraitRampRoute = ExtraitRampRouteImport.update({
+  id: '/extrait-ramp',
+  path: '/extrait-ramp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExtraitTirRoute = ExtraitTirRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
+  '/extrait-ramp': typeof ExtraitRampRoute
   '/extrait-tir': typeof ExtraitTirRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/methode': typeof MethodeRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
+  '/extrait-ramp': typeof ExtraitRampRoute
   '/extrait-tir': typeof ExtraitTirRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/methode': typeof MethodeRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
+  '/extrait-ramp': typeof ExtraitRampRoute
   '/extrait-tir': typeof ExtraitTirRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/methode': typeof MethodeRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/cgv'
     | '/clubs'
     | '/coach'
+    | '/extrait-ramp'
     | '/extrait-tir'
     | '/mentions-legales'
     | '/methode'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/cgv'
     | '/clubs'
     | '/coach'
+    | '/extrait-ramp'
     | '/extrait-tir'
     | '/mentions-legales'
     | '/methode'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/cgv'
     | '/clubs'
     | '/coach'
+    | '/extrait-ramp'
     | '/extrait-tir'
     | '/mentions-legales'
     | '/methode'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   CgvRoute: typeof CgvRoute
   ClubsRoute: typeof ClubsRoute
   CoachRoute: typeof CoachRoute
+  ExtraitRampRoute: typeof ExtraitRampRoute
   ExtraitTirRoute: typeof ExtraitTirRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
   MethodeRoute: typeof MethodeRoute
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/coach'
       fullPath: '/coach'
       preLoaderRoute: typeof CoachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extrait-ramp': {
+      id: '/extrait-ramp'
+      path: '/extrait-ramp'
+      fullPath: '/extrait-ramp'
+      preLoaderRoute: typeof ExtraitRampRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/extrait-tir': {
@@ -342,6 +362,7 @@ const rootRouteChildren: RootRouteChildren = {
   CgvRoute: CgvRoute,
   ClubsRoute: ClubsRoute,
   CoachRoute: CoachRoute,
+  ExtraitRampRoute: ExtraitRampRoute,
   ExtraitTirRoute: ExtraitTirRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
   MethodeRoute: MethodeRoute,
