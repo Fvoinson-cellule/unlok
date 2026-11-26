@@ -1,14 +1,12 @@
-import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, Check, Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { Button } from "@/components/ui/button";
+import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { BOOKS, BOOK_PACK, isBookLaunch, type BookKey } from "@/lib/pricing";
-import { unlockExtraitVideo } from "@/lib/extrait-video.functions";
-import { videoLeadSchema, videoSource, type ExtraitSearch } from "@/lib/extrait-video.schema";
+import { hasVideoAccess } from "@/lib/extrait-video-access";
+import type { ExtraitSearch } from "@/lib/extrait-video.schema";
 
 export type ExtraitVideoConfig = {
   book: BookKey;
@@ -32,41 +30,17 @@ export type ExtraitVideoConfig = {
 };
 
 export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfig; search: ExtraitSearch }) {
-  const saveLead = useServerFn(unlockExtraitVideo);
   const [unlocked, setUnlocked] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [email, setEmail] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
   const [launch, setLaunch] = useState(true);
   const returned = Boolean(search.session_id && search.product);
   const bookInfo = BOOKS[config.book];
 
   useEffect(() => {
-    try { setUnlocked(localStorage.getItem(config.unlockKey) === "true"); } catch { /* L'accès fonctionne aussi sans stockage. */ }
+    setUnlocked(hasVideoAccess(config.book));
     setLaunch(isBookLaunch());
     setHydrated(true);
-  }, [config.unlockKey]);
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setError("");
-    const parsed = videoLeadSchema.safeParse({ book: config.book, email, consent, src: videoSource(search.src) });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Vérifie tes informations.");
-      return;
-    }
-    setSending(true);
-    try {
-      const result = await saveLead({ data: parsed.data });
-      if ("error" in result) { setError(result.error); return; }
-      try { localStorage.setItem(config.unlockKey, "true"); } catch { /* Ne pas bloquer la vidéo. */ }
-      setUnlocked(true);
-    } catch {
-      setError("L'envoi n'a pas fonctionné. Réessaie dans un instant.");
-    } finally { setSending(false); }
-  }
+  }, [config.book]);
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground antialiased selection:bg-primary/20">
@@ -80,19 +54,7 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
               <>
                 <p className="mt-5 text-base leading-7 text-muted-foreground">{config.subtitle}</p>
                 {!hydrated ? <p className="mt-8 text-sm text-muted-foreground">Chargement…</p> : (
-                  <form onSubmit={submit} noValidate className="mt-8 max-w-xl space-y-5">
-                    <div>
-                      <label htmlFor="video-email" className="mb-2 block text-sm font-semibold">Ton email</label>
-                      <input id="video-email" type="email" autoComplete="email" inputMode="email" maxLength={200} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="toi@exemple.fr"
-                        className="w-full rounded-lg border border-foreground/40 bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" aria-describedby={error ? "video-error" : undefined} />
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <input id="video-consent" type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 size-5 shrink-0 accent-primary" />
-                      <label htmlFor="video-consent" className="text-sm leading-6 text-muted-foreground">J'accepte de recevoir l'extrait vidéo et des emails de Florian (Unlok) sur le basket et ses books. Je peux me désinscrire à tout moment. <Link to="/mentions-legales" className="text-foreground underline underline-offset-4">Mentions légales</Link></label>
-                    </div>
-                    {error && <p id="video-error" role="alert" className="text-sm text-destructive">{error}</p>}
-                    <Button type="submit" disabled={sending} className="h-auto w-full whitespace-normal py-3.5 text-base shadow-glow sm:w-auto sm:px-8">{sending ? "Ouverture…" : "Voir l'extrait"}<ArrowRight /></Button>
-                  </form>
+                  <div className="mt-8"><ExtraitVideoForm book={config.book} source={search.src} onUnlocked={() => setUnlocked(true)} /></div>
                 )}
               </>
             ) : (

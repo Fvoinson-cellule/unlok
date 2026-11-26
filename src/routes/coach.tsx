@@ -1,21 +1,21 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { FreeEbook } from "@/components/free-ebook";
+import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
-import { Button } from "@/components/ui/button";
-import { Play, ArrowRight } from "lucide-react";
+import { Play } from "lucide-react";
+import { videoSource } from "@/lib/extrait-video.schema";
 import { BOOKS, BOOK_PACK, isBookLaunch, type BookKey, type BookProduct } from "@/lib/pricing";
 
-type CoachSearch = { book?: BookKey | undefined; product?: BookProduct | undefined; session_id?: string | undefined };
+type CoachSearch = { book?: BookKey | undefined; product?: BookProduct | undefined; session_id?: string | undefined; src?: string | undefined };
 
 export const Route = createFileRoute("/coach")({
   head: () => ({
     meta: [
       { title: "Books pour coachs · RAMP, Tir et pack · Unlok" },
-      { name: "description", content: "Books RAMP et Tir pour préparer tes entraînements : extraits vidéo et PDF gratuits, books à 14,90 € jusqu'au 31 décembre, ou pack des deux à 24,90 €." },
+      { name: "description", content: "Books RAMP et Tir pour préparer tes entraînements : extraits vidéo gratuits, books à 14,90 € jusqu'au 31 décembre, ou pack des deux à 24,90 €." },
       { property: "og:title", content: "Books RAMP et Tir pour coachs · Unlok" },
       { property: "og:description", content: "70 exercices prêts à l'emploi, deux extraits gratuits et un pack des deux books à 24,90 €." },
       { property: "og:type", content: "website" },
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/coach")({
     ],
   }),
   validateSearch: (search: Record<string, unknown>): CoachSearch => ({
+    src: videoSource(search["src"]),
     book: search["book"] === "tir" ? "tir" : search["book"] === "ramp" ? "ramp" : undefined,
     product: search["product"] === "pack" || search["product"] === "tir" || search["product"] === "ramp" ? search["product"] : undefined,
     session_id: typeof search["session_id"] === "string" ? search["session_id"] : undefined,
@@ -62,6 +63,7 @@ const CONTENT = {
 } as const;
 
 function Coach() {
+  const navigate = useNavigate();
   const search = Route.useSearch();
   const book = search.book ?? "ramp";
   const content = CONTENT[book];
@@ -86,7 +88,7 @@ function Coach() {
           </p>
           <div className="mt-10 grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-1.5 sm:w-fit" role="tablist" aria-label="Choisir un book">
             {(["ramp", "tir"] as const).map((key) => (
-              <Link key={key} to="/coach" search={{ book: key }} role="tab" aria-selected={book === key}
+              <Link key={key} to="/coach" search={{ book: key, src: search.src }} role="tab" aria-selected={book === key}
                 className={`rounded-lg px-4 py-3 text-center font-display text-xl uppercase transition-colors sm:px-8 ${book === key ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground"}`}>
                 {BOOKS[key].label}
               </Link>
@@ -103,17 +105,15 @@ function Coach() {
             <p className="mt-4 text-muted-foreground">{content.description}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
-            {book === "ramp" ? <FreeEbook book="ramp" /> : (
               <div className="flex flex-col rounded-lg border border-primary/50 bg-card p-6 md:p-8">
                 <Play className="size-10 text-primary" aria-hidden="true" />
                 <p className="mt-5 font-mono text-xs uppercase text-primary">Extrait gratuit · Vidéo</p>
-                <h2 className="mt-3 font-display text-3xl">Regarde 3 exercices du Book Tir en vidéo</h2>
-                <p className="mt-4 text-sm leading-6 text-muted-foreground">Moins de 3 minutes pour découvrir les exercices en action.</p>
-                <Button asChild className="mt-auto h-auto whitespace-normal py-3 shadow-glow">
-                  <Link to="/extrait-tir">Voir l'extrait <ArrowRight /></Link>
-                </Button>
+                <h2 className="mt-3 font-display text-3xl">{book === "tir" ? "Regarde 3 exercices du Book Tir en vidéo" : "Regarde un échauffement RAMP défensif complet en vidéo"}</h2>
+                <p className="mt-4 text-sm leading-6 text-muted-foreground">{book === "tir" ? "Moins de 3 minutes pour découvrir les exercices en action." : "Un exercice par lettre du RAMP, en action sur le terrain."}</p>
+                <div className="mt-auto pt-6">
+                  <ExtraitVideoForm key={book} book={book} source={search.src} label="Voir l'extrait gratuit" onUnlocked={() => navigate({ to: book === "tir" ? "/extrait-tir" : "/extrait-ramp", search: { src: videoSource(search.src) } })} />
+                </div>
               </div>
-            )}
             <div className="flex flex-col rounded-2xl border border-border bg-card p-6 md:p-8">
               <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-border px-3 py-1 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
                 <span className="size-1.5 rounded-full bg-primary" /> {content.badge}

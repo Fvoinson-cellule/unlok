@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Demander l'email directement sur Coach pour Tir et RAMP, puis ouvrir la vidéo sans seconde saisie.
+- [x] Vérifier les deux parcours, la validation, les contacts et les affichages mobile et ordinateur.
+
 - [x] Créer le parcours extrait vidéo Tir avec consentement, contact enregistré et accès mémorisé.
 - [x] Partager les achats et téléchargements sans modifier Stripe ni les prix, puis relier l’onglet Tir.
 - [x] Vérifier mobile, ordinateur, vidéo sonore, contacts et tests sans paiement réel.
