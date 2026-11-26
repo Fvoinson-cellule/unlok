@@ -217,6 +217,7 @@ export type Database = {
           created_at: string
           detail: string | null
           email: string
+          followed_up_at: string | null
           id: string
           name: string | null
           segment: string
@@ -227,6 +228,7 @@ export type Database = {
           created_at?: string
           detail?: string | null
           email: string
+          followed_up_at?: string | null
           id?: string
           name?: string | null
           segment: string
@@ -237,6 +239,7 @@ export type Database = {
           created_at?: string
           detail?: string | null
           email?: string
+          followed_up_at?: string | null
           id?: string
           name?: string | null
           segment?: string
