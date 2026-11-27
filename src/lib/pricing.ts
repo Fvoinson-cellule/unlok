@@ -51,21 +51,26 @@ export function formatEuro(n: number): string {
 }
 
 // Books numériques : prix de lancement jusqu'au 31/12/2026 inclus, puis prix normal.
-// Le pack reste à 24,90 € et donne accès aux deux PDF.
+// Offre Black Friday du 27/11/2026 au 30/11/2026 inclus : books à 9,90 €, pack à 17,90 €.
+// Hors Black Friday, le pack reste à 24,90 € et donne accès aux deux PDF.
 export type BookKey = "ramp" | "tir";
 export type BookProduct = BookKey | "pack";
 
+export const BLACK_FRIDAY_STARTS_AT = new Date("2026-11-27T00:00:00+01:00");
+export const BLACK_FRIDAY_ENDS_AT = new Date("2026-12-01T00:00:00+01:00");
 export const BOOK_LAUNCH_ENDS_AT = new Date("2027-01-01T00:00:00+01:00");
 export const BOOKS = {
   ramp: {
     label: "Book RAMP",
     checkoutName: "Book RAMP UNLOK · 40 échauffements (PDF)",
+    blackFridayPrice: "9,90 €",
     launchPrice: "14,90 €",
     regularPrice: "24,90 €",
   },
   tir: {
     label: "Book Tir",
     checkoutName: "Book Tir UNLOK · 30 exercices (PDF)",
+    blackFridayPrice: "9,90 €",
     launchPrice: "14,90 €",
     regularPrice: "24,90 €",
   },
@@ -74,9 +79,15 @@ export const BOOKS = {
 export const BOOK_PACK = {
   label: "Pack Book RAMP + Book Tir",
   checkoutName: "Pack UNLOK · Book RAMP + Book Tir (2 PDF)",
+  blackFridayPrice: "17,90 €",
+  blackFridayPriceCents: 1790,
   price: "24,90 €",
   priceCents: 2490,
 } as const;
+
+export function isBlackFriday(now: Date = new Date()): boolean {
+  return now >= BLACK_FRIDAY_STARTS_AT && now < BLACK_FRIDAY_ENDS_AT;
+}
 
 export function isBookLaunch(now: Date = new Date()): boolean {
   return now < BOOK_LAUNCH_ENDS_AT;
@@ -88,6 +99,7 @@ export function isBookProduct(value: unknown): value is BookProduct {
 
 /** Prix en centimes d'un book ou du pack à une date donnée. */
 export function bookPriceCents(product: BookProduct, now: Date = new Date()): number {
+  if (isBlackFriday(now)) return product === "pack" ? BOOK_PACK.blackFridayPriceCents : 990;
   if (product === "pack") return BOOK_PACK.priceCents;
   return isBookLaunch(now) ? 1490 : 2490;
 }

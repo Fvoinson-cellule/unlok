@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookPriceCents, isRampLaunch, orderTotal, pricePerPerson } from "./pricing";
+import { bookPriceCents, isBlackFriday, isRampLaunch, orderTotal, pricePerPerson } from "./pricing";
 
 describe("grille tarifaire", () => {
   it("individuel : 50 / 240 / 450", () => {
@@ -32,5 +32,21 @@ describe("grille tarifaire", () => {
   it("pack des deux books : 24,90 € même après le lancement", () => {
     expect(bookPriceCents("pack", new Date("2026-11-18T10:00:00+01:00"))).toBe(2490);
     expect(bookPriceCents("pack", new Date("2027-01-01T00:30:00+01:00"))).toBe(2490);
+  });
+  it("offre Black Friday du 27 au 30 novembre inclus : books à 9,90 € et pack à 17,90 €", () => {
+    const before = new Date("2026-11-26T23:59:59+01:00");
+    const start = new Date("2026-11-27T00:00:00+01:00");
+    const end = new Date("2026-11-30T23:59:59+01:00");
+    const after = new Date("2026-12-01T00:00:00+01:00");
+    expect(isBlackFriday(before)).toBe(false);
+    expect(isBlackFriday(start)).toBe(true);
+    expect(isBlackFriday(end)).toBe(true);
+    expect(isBlackFriday(after)).toBe(false);
+    expect(bookPriceCents("ramp", start)).toBe(990);
+    expect(bookPriceCents("tir", end)).toBe(990);
+    expect(bookPriceCents("pack", start)).toBe(1790);
+    expect(bookPriceCents("pack", end)).toBe(1790);
+    expect(bookPriceCents("tir", after)).toBe(1490);
+    expect(bookPriceCents("pack", after)).toBe(2490);
   });
 });

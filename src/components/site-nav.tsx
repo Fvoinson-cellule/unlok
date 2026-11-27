@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import logoUrl from "@/assets/unlok-logo.png";
+import { isBlackFriday } from "@/lib/pricing";
 
 const navBtn =
   "inline-flex items-center whitespace-nowrap rounded-lg border border-primary bg-background px-4 py-2 text-foreground transition-all hover:-translate-y-0.5 hover:shadow-glow";
@@ -24,8 +26,22 @@ function MailIcon({ className = "" }: { className?: string }) {
 }
 
 export function SiteNav() {
+  const [blackFriday, setBlackFriday] = useState(() => isBlackFriday());
+  useEffect(() => setBlackFriday(isBlackFriday()), []);
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+      {blackFriday && (
+        <div className="bg-primary text-primary-foreground">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs font-semibold sm:text-sm">
+            <span className="font-mono uppercase tracking-[0.12em]">Black Friday · 27–30 nov.</span>
+            <span>Books à 9,90 € · Pack à 17,90 €</span>
+            <Link to="/coach" className="underline underline-offset-2 hover:opacity-80">
+              Voir l'offre →
+            </Link>
+          </div>
+        </div>
+      )}
       <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 leading-none text-foreground">
           <img

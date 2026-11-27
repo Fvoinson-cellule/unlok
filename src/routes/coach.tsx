@@ -7,7 +7,7 @@ import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { Play } from "lucide-react";
 import { videoSource } from "@/lib/extrait-video.schema";
-import { BOOKS, BOOK_PACK, isBookLaunch, type BookKey, type BookProduct } from "@/lib/pricing";
+import { BOOKS, BOOK_PACK, isBlackFriday, isBookLaunch, type BookKey, type BookProduct } from "@/lib/pricing";
 
 type CoachSearch = { book?: BookKey | undefined; product?: BookProduct | undefined; session_id?: string | undefined; src?: string | undefined };
 
@@ -68,8 +68,12 @@ function Coach() {
   const book = search.book ?? "ramp";
   const content = CONTENT[book];
   const returnedProduct = search.product ?? book;
-  const [launch, setLaunch] = useState(true);
-  useEffect(() => setLaunch(isBookLaunch()), []);
+  const [blackFriday, setBlackFriday] = useState(() => isBlackFriday());
+  const [launch, setLaunch] = useState(() => isBookLaunch());
+  useEffect(() => {
+    setBlackFriday(isBlackFriday());
+    setLaunch(isBookLaunch());
+  }, []);
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground antialiased selection:bg-primary/20">
@@ -119,7 +123,13 @@ function Coach() {
                 <span className="size-1.5 rounded-full bg-primary" /> {content.badge}
               </div>
               <div className="mt-5 flex flex-wrap items-end gap-3">
-                {launch ? (
+                {blackFriday ? (
+                  <>
+                    <span className="font-display text-5xl text-primary">{BOOKS[book].blackFridayPrice}</span>
+                    <span className="pb-1 text-lg text-muted-foreground line-through">{BOOKS[book].launchPrice}</span>
+                    <span className="w-full text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre</span>
+                  </>
+                ) : launch ? (
                   <>
                     <span className="font-display text-5xl text-primary">{BOOKS[book].launchPrice}</span>
                     <span className="pb-1 text-lg text-muted-foreground line-through">{BOOKS[book].regularPrice}</span>
@@ -153,10 +163,13 @@ function Coach() {
             </ul>
           </div>
           <div className="rounded-2xl border border-primary/50 bg-background/85 p-6 shadow-glow md:p-8">
-            <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">Pack RAMP + Tir</div>
+            <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">
+              {blackFriday ? "Offre Black Friday · Pack RAMP + Tir" : "Pack RAMP + Tir"}
+            </div>
             <div className="mb-6 mt-3 flex flex-wrap items-end gap-3">
-              <span className="font-display text-5xl text-primary">{BOOK_PACK.price}</span>
-              <span className="pb-1 text-lg text-muted-foreground line-through">{launch ? "29,80 €" : "49,80 €"}</span>
+              <span className="font-display text-5xl text-primary">{blackFriday ? BOOK_PACK.blackFridayPrice : BOOK_PACK.price}</span>
+              <span className="pb-1 text-lg text-muted-foreground line-through">{blackFriday ? BOOK_PACK.price : launch ? "29,80 €" : "49,80 €"}</span>
+              {blackFriday && <span className="w-full text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre</span>}
             </div>
             {search.session_id && returnedProduct === "pack"
               ? <BookDownload product="pack" sessionId={search.session_id} />
