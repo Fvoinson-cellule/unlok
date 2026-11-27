@@ -46,3 +46,19 @@ export const deleteCustomers = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const markCustomerFollowedUp = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string; id: string }) => {
+    if (!/^[0-9a-f-]{36}$/i.test(d.id)) throw new Error("id");
+    return d;
+  })
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("customers")
+      .update({ followed_up_at: new Date().toISOString() })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

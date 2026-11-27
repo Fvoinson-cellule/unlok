@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { deleteCustomers, getAdminData, moderateReview } from "@/lib/admin.functions";
+import { deleteCustomers, getAdminData, markCustomerFollowedUp, moderateReview } from "@/lib/admin.functions";
+import { getDueFollowUps } from "@/lib/follow-up";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -29,18 +30,21 @@ function Admin() {
   const load = useServerFn(getAdminData);
   const moderate = useServerFn(moderateReview);
   const remove = useServerFn(deleteCustomers);
+  const markFollowedUp = useServerFn(markCustomerFollowedUp);
   const [code, setCode] = useState("");
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [seg, setSeg] = useState<(typeof SEGMENTS)[number]["key"]>("joueur");
+  const [tab, setTab] = useState<"relance" | (typeof SEGMENTS)[number]["key"]>("relance");
   const [copied, setCopied] = useState(false);
+  const [markingId, setMarkingId] = useState<string | null>(null);
 
   async function refresh(c = code) {
     setError(null);
     try { setData(await load({ data: { code: c } })); } catch { setError("Code incorrect."); }
   }
 
-  const rows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === seg), [data, seg]);
+  const dueFollowUps = useMemo(() => getDueFollowUps(data?.customers ?? []), [data]);
+  const rows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === tab), [data, tab]);
   const emails = useMemo(() => [...new Set(rows.map((r) => r.email))], [rows]);
 
   const duplicates = useMemo(() => {
@@ -59,13 +63,25 @@ function Admin() {
     refresh();
   }
 
+  async function handleMarkFollowedUp(id: string) {
+    setMarkingId(id);
+    try {
+      await markFollowedUp({ data: { code, id } });
+      await refresh();
+    } catch {
+      alert("Impossible d'enregistrer la relance.");
+    } finally {
+      setMarkingId(null);
+    }
+  }
+
   function csv() {
     const lines = [["date", "email", "nom", "détail", "montant €"], ...rows.map((r) => [
       new Date(r.created_at).toLocaleDateString("fr-FR"), r.email, r.name ?? "", r.detail ?? "",
       r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : "",
     ])].map((l) => l.map((v) => `"${String(v).replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`).join(";"));
     const url = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" }));
-    Object.assign(document.createElement("a"), { href: url, download: `unlok-${seg}.csv` }).click();
+    Object.assign(document.createElement("a"), { href: url, download: `unlok-${tab}.csv` }).click();
   }
 
   if (!data) return (
@@ -85,44 +101,77 @@ function Admin() {
     <main className="mx-auto max-w-6xl px-6 py-12 font-body">
       <h1 className="font-display text-4xl">Mes clients</h1>
       <div className="mt-6 flex flex-wrap gap-2">
+        <button onClick={() => setTab("relance")}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === "relance" ? "bg-primary text-primary-foreground" : "border border-border"}`}>
+          À relancer (J+2) · {dueFollowUps.length}
+        </button>
         {SEGMENTS.map((s) => {
           const n = new Set(data.customers.filter((c) => c.segment === s.key).map((c) => c.email)).size;
           return (
-            <button key={s.key} onClick={() => setSeg(s.key)}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold ${seg === s.key ? "bg-primary text-primary-foreground" : "border border-border"}`}>
+            <button key={s.key} onClick={() => setTab(s.key)}
+              className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === s.key ? "bg-primary text-primary-foreground" : "border border-border"}`}>
               {s.label} · {n} <span className="font-normal opacity-70">({s.hint})</span>
             </button>
           );
         })}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <a className={btn} href={`mailto:unlok.basketball@gmail.com?bcc=${encodeURIComponent(emails.join(","))}`}>Écrire via mon appli</a>
-        <a className={btn} target="_blank" rel="noopener noreferrer" href={`https://mail.google.com/mail/?authuser=unlok.basketball@gmail.com&view=cm&fs=1&bcc=${encodeURIComponent(emails.join(","))}`}>Ouvrir dans Gmail</a>
-        <button className={btn} onClick={async () => { await navigator.clipboard.writeText(emails.join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-          {copied ? "Copié !" : `Copier les ${emails.length} emails`}
-        </button>
-        <button className={btn} onClick={csv}>Télécharger (Excel)</button>
-        <button className={btn} disabled={!duplicates.length} onClick={() => removeIds(duplicates, `Supprimer ${duplicates.length} doublon(s) ? Le plus ancien de chaque email est gardé.`)}>
-          Supprimer les doublons ({duplicates.length})
-        </button>
-      </div>
-      <div className="mt-6 overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-left text-sm">
-          <thead className="text-muted-foreground"><tr><th className="p-3">Date</th><th className="p-3">Email</th><th className="p-3">Nom</th><th className="p-3">Détail</th><th className="p-3">Montant</th><th className="p-3"></th></tr></thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className="border-t border-border align-top">
-                <td className="p-3 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("fr-FR")}</td>
-                <td className="p-3">{r.email}</td><td className="p-3">{r.name}</td>
-                <td className="p-3 text-muted-foreground">{r.detail}</td>
-                <td className="p-3 whitespace-nowrap">{r.amount_cents != null ? `${(r.amount_cents / 100).toFixed(2)} €` : "Gratuit"}</td>
-                <td className="p-3"><button className="text-xs text-muted-foreground underline hover:text-destructive" onClick={() => removeIds([r.id], `Supprimer ${r.email} ?`)}>Supprimer</button></td>
-              </tr>
-            ))}
-            {!rows.length && <tr><td className="p-3 text-muted-foreground" colSpan={6}>Aucun contact pour l'instant.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      {tab === "relance" ? (
+        <div className="mt-6 grid gap-3">
+          {dueFollowUps.map((item) => (
+            <div key={item.customer.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="rounded bg-primary/15 px-2 py-0.5 font-semibold text-primary">{item.label}</span>
+                  <span>Inscrit le {new Date(item.customer.created_at).toLocaleDateString("fr-FR")} · J+{item.daysSince}</span>
+                </div>
+                <p className="mt-1 truncate text-sm font-semibold">{item.customer.email}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a href={item.gmailUrl} target="_blank" rel="noopener noreferrer"
+                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                  Relancer
+                </a>
+                <button className={btn} disabled={markingId === item.customer.id}
+                  onClick={() => handleMarkFollowedUp(item.customer.id)}>
+                  {markingId === item.customer.id ? "Enregistrement…" : "Marquer comme relancé"}
+                </button>
+              </div>
+            </div>
+          ))}
+          {!dueFollowUps.length && <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">Aucun contact à relancer aujourd'hui.</p>}
+        </div>
+      ) : (
+        <>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a className={btn} href={`mailto:unlok.basketball@gmail.com?bcc=${encodeURIComponent(emails.join(","))}`}>Écrire via mon appli</a>
+            <a className={btn} target="_blank" rel="noopener noreferrer" href={`https://mail.google.com/mail/?authuser=unlok.basketball@gmail.com&view=cm&fs=1&bcc=${encodeURIComponent(emails.join(","))}`}>Ouvrir dans Gmail</a>
+            <button className={btn} onClick={async () => { await navigator.clipboard.writeText(emails.join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+              {copied ? "Copié !" : `Copier les ${emails.length} emails`}
+            </button>
+            <button className={btn} onClick={csv}>Télécharger (Excel)</button>
+            <button className={btn} disabled={!duplicates.length} onClick={() => removeIds(duplicates, `Supprimer ${duplicates.length} doublon(s) ? Le plus ancien de chaque email est gardé.`)}>
+              Supprimer les doublons ({duplicates.length})
+            </button>
+          </div>
+          <div className="mt-6 overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-sm">
+              <thead className="text-muted-foreground"><tr><th className="p-3">Date</th><th className="p-3">Email</th><th className="p-3">Nom</th><th className="p-3">Détail</th><th className="p-3">Montant</th><th className="p-3"></th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-t border-border align-top">
+                    <td className="p-3 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("fr-FR")}</td>
+                    <td className="p-3">{r.email}</td><td className="p-3">{r.name}</td>
+                    <td className="p-3 text-muted-foreground">{r.detail}</td>
+                    <td className="p-3 whitespace-nowrap">{r.amount_cents != null ? `${(r.amount_cents / 100).toFixed(2)} €` : "Gratuit"}</td>
+                    <td className="p-3"><button className="text-xs text-muted-foreground underline hover:text-destructive" onClick={() => removeIds([r.id], `Supprimer ${r.email} ?`)}>Supprimer</button></td>
+                  </tr>
+                ))}
+                {!rows.length && <tr><td className="p-3 text-muted-foreground" colSpan={6}>Aucun contact pour l'instant.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <h2 className="mt-16 font-display text-3xl">Avis clients</h2>
       <div className="mt-4 grid gap-3">
