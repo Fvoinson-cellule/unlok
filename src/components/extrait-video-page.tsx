@@ -4,6 +4,8 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { BOOKS, BOOK_PACK, isBlackFriday, isBookLaunch, type BookKey } from "@/lib/pricing";
 import { hasVideoAccess } from "@/lib/extrait-video-access";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
@@ -27,6 +29,9 @@ export type ExtraitVideoConfig = {
     title: string;
     items: readonly [string, string];
   };
+  pdfUrl?: string;
+  formLabel?: string;
+  consentSubject?: string;
 };
 
 export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfig; search: ExtraitSearch }) {
@@ -56,7 +61,7 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
               <>
                 <p className="mt-5 text-base leading-7 text-muted-foreground">{config.subtitle}</p>
                 {!hydrated ? <p className="mt-8 text-sm text-muted-foreground">Chargement…</p> : (
-                  <div className="mt-8"><ExtraitVideoForm book={config.book} source={search.src} onUnlocked={() => setUnlocked(true)} /></div>
+                  <div className="mt-8"><ExtraitVideoForm book={config.book} source={search.src} onUnlocked={() => setUnlocked(true)} label={config.formLabel} consentSubject={config.consentSubject} /></div>
                 )}
               </>
             ) : (
@@ -68,6 +73,12 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                     <video src={config.videoUrl} className="h-full w-full object-contain" playsInline controls preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture onContextMenu={(event) => event.preventDefault()} aria-label={config.videoAriaLabel} />
                   ) : <div className="grid h-full place-items-center text-muted-foreground">Vidéo bientôt disponible</div>}
                 </div>
+                {config.pdfUrl && (
+                  <div className="mx-auto mt-6 w-full max-w-[420px] text-center">
+                    <a href={config.pdfUrl} download target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "w-full whitespace-normal py-3")}>Télécharger l'extrait en PDF</a>
+                    <p className="mt-3 text-sm text-muted-foreground">Le même extrait en document, à garder ou à imprimer.</p>
+                  </div>
+                )}
               </>
             )}
           </div>

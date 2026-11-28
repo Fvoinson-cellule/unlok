@@ -12,3 +12,4 @@
 - Book checkout and download UI lives in a shared component with a configurable return path so funnels reuse the existing payment behavior.
 - Video excerpt leads use a shared Zod schema and store explicit consent with its server timestamp in customers.detail because the existing lead tables have no consent columns.
 - Video excerpt entry forms share ExtraitVideoForm and book-scoped access helpers so Coach and standalone funnels validate, save and unlock identically, including when browser storage is unavailable.
+- Optional fields on ExtraitVideoConfig (pdfUrl, formLabel, consentSubject) keep the shared video funnel identical when absent, so only the Book Tir funnel offers the PDF excerpt.

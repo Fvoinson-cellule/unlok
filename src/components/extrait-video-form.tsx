@@ -8,11 +8,12 @@ import { videoLeadSchema, videoSource } from "@/lib/extrait-video.schema";
 import { rememberVideoAccess } from "@/lib/extrait-video-access";
 import type { BookKey } from "@/lib/pricing";
 
-export function ExtraitVideoForm({ book, source, onUnlocked, label = "Voir l'extrait" }: {
+export function ExtraitVideoForm({ book, source, onUnlocked, label = "Voir l'extrait", consentSubject = "l'extrait vidéo" }: {
   book: BookKey;
   source?: string | undefined;
   onUnlocked: () => void | Promise<void>;
-  label?: string;
+  label?: string | undefined;
+  consentSubject?: string | undefined;
 }) {
   const id = useId();
   const saveLead = useServerFn(unlockExtraitVideo);
@@ -49,7 +50,7 @@ export function ExtraitVideoForm({ book, source, onUnlocked, label = "Voir l'ext
       </div>
       <div className="flex items-start gap-3">
         <input id={`${id}-consent`} type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 size-5 shrink-0 accent-primary" />
-        <label htmlFor={`${id}-consent`} className="text-sm leading-6 text-muted-foreground">J'accepte de recevoir l'extrait vidéo et des emails de Florian (Unlok) sur le basket et ses books. Je peux me désinscrire à tout moment. <Link to="/mentions-legales" className="text-foreground underline underline-offset-4">Mentions légales</Link></label>
+        <label htmlFor={`${id}-consent`} className="text-sm leading-6 text-muted-foreground">J'accepte de recevoir {consentSubject} et des emails de Florian (Unlok) sur le basket et ses books. Je peux me désinscrire à tout moment. <Link to="/mentions-legales" className="text-foreground underline underline-offset-4">Mentions légales</Link></label>
       </div>
       {error && <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={sending} className="h-auto w-full whitespace-normal py-3.5 text-base shadow-glow sm:w-auto sm:px-8">{sending ? "Ouverture…" : label}<ArrowRight /></Button>
