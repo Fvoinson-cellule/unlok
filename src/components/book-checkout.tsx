@@ -6,6 +6,7 @@ import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { createBookCheckout, getBookDownload } from "@/lib/books.functions";
 import type { BookKey, BookProduct } from "@/lib/pricing";
 import { getVideoEmail, VIDEO_EMAIL_EVENT } from "@/lib/extrait-video-access";
+import { claimPurchaseDownload, downloadPurchasedFiles } from "@/lib/purchased-downloads";
 
 export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { product: BookProduct; currentBook: BookKey; returnPath?: "/coach" | "/extrait-tir" | "/extrait-ramp" }) {
   const [email, setEmail] = useState("");
@@ -75,11 +76,22 @@ export function BookDownload({ product, sessionId }: { product: BookProduct; ses
   const [err, setErr] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    setDownloads([]);
+    setErr(false);
     try {
       getBookDownload({ data: { product, sessionId, environment: getStripeEnvironment() } })
-        .then((result) => ("downloads" in result ? setDownloads(result.downloads) : setErr(true)))
-        .catch(() => setErr(true));
+        .then((result) => {
+          if (!active) return;
+          if (!("downloads" in result)) { setErr(true); return; }
+          setDownloads(result.downloads);
+          if (result.downloads.length && claimPurchaseDownload(sessionId)) {
+            void downloadPurchasedFiles(result.downloads);
+          }
+        })
+        .catch(() => { if (active) setErr(true); });
     } catch { setErr(true); }
+    return () => { active = false; };
   }, [product, sessionId]);
 
   if (err) {
@@ -88,7 +100,7 @@ export function BookDownload({ product, sessionId }: { product: BookProduct; ses
 
   return (
     <div className="rounded-lg border border-primary/40 bg-primary/10 p-5">
-      <p className="font-display text-2xl uppercase">Merci, paiement reçu !</p>
+      <p className="font-display text-2xl uppercase">{downloads.length ? "Merci, paiement reçu !" : "Vérification du paiement…"}</p>
       <p className="mt-1 text-sm text-muted-foreground">{product === "pack" ? "Tes deux books sont prêts." : "Ton book est prêt."}</p>
       {downloads.length ? (
         <div className="mt-4 grid gap-2">

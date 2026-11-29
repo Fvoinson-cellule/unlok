@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Déclencher et vérifier le téléchargement automatique des books achetés après confirmation du paiement, en conservant les boutons manuels.
+
 - [ ] Mettre le PDF en avant sur Coach et les deux extraits, relier le PDF RAMP et vérifier les téléchargements.
 
 - [x] Déclencher une seule fois le PDF Tir après validation, sans quitter la vidéo.

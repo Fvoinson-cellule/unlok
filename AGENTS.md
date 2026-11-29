@@ -15,3 +15,4 @@
 - Optional fields on ExtraitVideoConfig (pdfUrl, formLabel, consentSubject) keep the shared video funnel identical when absent, so funnels without a PDF retain their existing behavior.
 - Excerpt emails use book-scoped session storage with an in-memory fallback and hydrate checkout without overwriting user edits; automatic PDF downloads consume a one-shot successful-unlock signal persisted across navigation and use blobs to keep the page open.
 - Excerpt funnels prioritize their configured PDF above the supplementary video; manual downloads use same-origin asset links to retain click activation.
+- Purchased PDFs auto-download through the shared BookDownload only after successful payment verification, once per checkout session, using blobs to keep the confirmation page open and retaining manual links for browser restrictions.
