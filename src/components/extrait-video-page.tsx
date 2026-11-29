@@ -7,7 +7,7 @@ import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BOOKS, BOOK_PACK, isBlackFriday, isBookLaunch, type BookKey } from "@/lib/pricing";
-import { hasVideoAccess } from "@/lib/extrait-video-access";
+import { hasVideoAccess, consumeExcerptDownload } from "@/lib/extrait-video-access";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
 
 export type ExtraitVideoConfig = {
@@ -37,6 +37,7 @@ export type ExtraitVideoConfig = {
 export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfig; search: ExtraitSearch }) {
   const [unlocked, setUnlocked] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "loading" | "started" | "failed">("idle");
   const [blackFriday, setBlackFriday] = useState(() => isBlackFriday());
   const [launch, setLaunch] = useState(() => isBookLaunch());
   const returned = Boolean(search.session_id && search.product);
@@ -48,6 +49,24 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
     setLaunch(isBookLaunch());
     setHydrated(true);
   }, [config.book]);
+
+  useEffect(() => {
+    if (!unlocked || !config.pdfUrl || !consumeExcerptDownload(config.book)) return;
+    setPdfStatus("loading");
+    // A blob download keeps the video page open, including for cross-origin assets.
+    void fetch(config.pdfUrl).then(async (response) => {
+      if (!response.ok) throw new Error("PDF unavailable");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Extrait-Book-Tir-Unlok.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setPdfStatus("started");
+    }).catch(() => setPdfStatus("failed"));
+  }, [unlocked, config.book, config.pdfUrl]);
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground antialiased selection:bg-primary/20">
@@ -76,7 +95,7 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                 {config.pdfUrl && (
                   <div className="mx-auto mt-6 w-full max-w-[420px] text-center">
                     <a href={config.pdfUrl} download target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "w-full whitespace-normal py-3")}>Télécharger l'extrait en PDF</a>
-                    <p className="mt-3 text-sm text-muted-foreground">Le même extrait en document, à garder ou à imprimer.</p>
+                    <p role="status" className="mt-3 text-sm text-muted-foreground">{pdfStatus === "loading" ? "Ton PDF se prépare…" : pdfStatus === "started" ? "Téléchargement lancé. Si ton PDF n’apparaît pas, utilise ce bouton." : pdfStatus === "failed" ? "Utilise ce bouton pour récupérer ton PDF." : "Le même extrait en document, à garder ou à imprimer."}</p>
                   </div>
                 )}
               </>

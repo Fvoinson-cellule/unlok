@@ -5,13 +5,24 @@ import { Button } from "@/components/ui/button";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { createBookCheckout, getBookDownload } from "@/lib/books.functions";
 import type { BookKey, BookProduct } from "@/lib/pricing";
+import { getVideoEmail, VIDEO_EMAIL_EVENT } from "@/lib/extrait-video-access";
 
 export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { product: BookProduct; currentBook: BookKey; returnPath?: "/coach" | "/extrait-tir" | "/extrait-ramp" }) {
   const [email, setEmail] = useState("");
+  const [emailEdited, setEmailEdited] = useState(false);
   const [cgv, setCgv] = useState(false);
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && cgv;
+
+  useEffect(() => {
+    const prefill = () => {
+      if (!emailEdited) setEmail(getVideoEmail(currentBook));
+    };
+    prefill();
+    window.addEventListener(VIDEO_EMAIL_EVENT, prefill);
+    return () => window.removeEventListener(VIDEO_EMAIL_EVENT, prefill);
+  }, [currentBook, emailEdited]);
 
   async function fetchClientSecret() {
     const result = await createBookCheckout({
@@ -44,7 +55,7 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
     }} className="space-y-3">
       <label className="block text-sm text-muted-foreground">
         Ton email (pour le reçu)
-        <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)}
+        <input type="email" autoComplete="email" required value={email} onChange={(event) => { setEmailEdited(true); setEmail(event.target.value); }}
           className="mt-1 w-full rounded-md border border-foreground/30 bg-background px-3 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />
       </label>
       <label className="flex items-start gap-2 text-sm text-muted-foreground">

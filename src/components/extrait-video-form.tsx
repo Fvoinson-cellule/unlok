@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { unlockExtraitVideo } from "@/lib/extrait-video.functions";
 import { videoLeadSchema, videoSource } from "@/lib/extrait-video.schema";
-import { rememberVideoAccess } from "@/lib/extrait-video-access";
+import { rememberVideoAccess, rememberVideoEmail } from "@/lib/extrait-video-access";
 import type { BookKey } from "@/lib/pricing";
 
 export function ExtraitVideoForm({ book, source, onUnlocked, label = "Voir l'extrait", consentSubject = "l'extrait vidéo" }: {
@@ -35,6 +35,7 @@ export function ExtraitVideoForm({ book, source, onUnlocked, label = "Voir l'ext
       const result = await saveLead({ data: parsed.data });
       if ("error" in result) { setError(result.error); return; }
       rememberVideoAccess(book);
+      rememberVideoEmail(book, parsed.data.email);
       await onUnlocked();
     } catch {
       setError("L'envoi n'a pas fonctionné. Réessaie dans un instant.");

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Déclencher une seule fois le PDF Tir après validation, sans quitter la vidéo.
+- [x] Préremplir l’email de commande après l’extrait Tir ou RAMP et vérifier les parcours, sans modifier Black Friday ni les avis.
+
 - [x] Demander l'email directement sur Coach pour Tir et RAMP, puis ouvrir la vidéo sans seconde saisie.
 - [x] Vérifier les deux parcours, la validation, les contacts et les affichages mobile et ordinateur.
 

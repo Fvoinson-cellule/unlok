@@ -3,6 +3,30 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("accès vidéo après saisie de l'email sur Coach", () => {
+  it("retient l’email par book et ne déclenche le PDF qu’une fois", async () => {
+    const values = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null });
+    vi.stubGlobal("window", { dispatchEvent: vi.fn() });
+    const { rememberVideoEmail, getVideoEmail, consumeExcerptDownload } = await import("./extrait-video-access");
+    rememberVideoEmail("tir", "coach@example.com");
+    expect(getVideoEmail("tir")).toBe("coach@example.com");
+    expect(getVideoEmail("ramp")).toBe("");
+    expect(consumeExcerptDownload("tir")).toBe(true);
+    expect(consumeExcerptDownload("tir")).toBe(false);
+    vi.resetModules();
+    const restored = await import("./extrait-video-access");
+    expect(restored.getVideoEmail("tir")).toBe("coach@example.com");
+    expect(restored.consumeExcerptDownload("tir")).toBe(false);
+  });
+
+  it("retient l’email même si le stockage est bloqué", async () => {
+    vi.stubGlobal("sessionStorage", { setItem: () => { throw new Error("blocked"); }, getItem: () => { throw new Error("blocked"); } });
+    vi.stubGlobal("window", { dispatchEvent: vi.fn() });
+    const { rememberVideoEmail, getVideoEmail } = await import("./extrait-video-access");
+    rememberVideoEmail("ramp", "ramp@example.com");
+    expect(getVideoEmail("ramp")).toBe("ramp@example.com");
+  });
+
   it("mémorise le Tir pour ne pas redemander l'email sur la page vidéo", async () => {
     const values = new Map<string, string>();
     vi.stubGlobal("localStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null });
