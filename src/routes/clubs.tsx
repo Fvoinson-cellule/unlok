@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteNav } from "@/components/site-nav";
@@ -6,8 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import guide from "@/assets/Guide-clubs-10-choses-Unlok.pdf.asset.json";
 
 export const Route = createFileRoute("/clubs")({
+  staticData: { sitemap: true },
   head: () => ({
+    links: canonicalHead("/clubs").links,
     meta: [
+      ...canonicalHead("/clubs").meta,
       { title: "Espace clubs · Le guide gratuit · Unlok" },
       { name: "description", content: "Guide gratuit pour les clubs de basket : 10 choses à mettre en place dans son club. Téléchargement immédiat." },
       { property: "og:title", content: "Espace clubs · Unlok" },

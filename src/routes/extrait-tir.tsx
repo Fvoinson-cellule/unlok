@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExtraitVideoPage, type ExtraitVideoConfig } from "@/components/extrait-video-page";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
@@ -29,8 +30,11 @@ const TIR_CONFIG: ExtraitVideoConfig = {
 };
 
 export const Route = createFileRoute("/extrait-tir")({
+  staticData: { sitemap: false },
   head: () => ({
+    links: canonicalHead("/extrait-tir").links,
     meta: [
+      ...canonicalHead("/extrait-tir").meta,
       { title: "Extrait PDF gratuit du Book Tir · Unlok" },
       { name: "description", content: "Télécharge l’extrait PDF gratuit du Book Tir et retrouve les exercices en vidéo, puis découvre le book complet et le pack RAMP + Tir." },
       { property: "og:title", content: "Extrait PDF du Book Tir · Unlok" },

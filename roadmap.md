@@ -1,8 +1,13 @@
 # Roadmap
 
+- [x] Vérifier les téléchargements des deux extraits gratuits et corriger les éventuels blocages.
+- [x] Ajouter les avis clients sur les deux pages d’extraits, en identifiant le book réellement évalué.
+- [x] Pérenniser les books à 14,90 € et le pack à 24,90 € après Black Friday.
+- [x] Ajouter sitemap, canoniques et données structurées puis vérifier le SEO.
+
 - [x] Déclencher et vérifier le téléchargement automatique des books achetés après confirmation du paiement, en conservant les boutons manuels.
 
-- [ ] Mettre le PDF en avant sur Coach et les deux extraits, relier le PDF RAMP et vérifier les téléchargements.
+- [x] Mettre le PDF en avant sur Coach et les deux extraits, relier le PDF RAMP et vérifier les téléchargements.
 
 - [x] Déclencher une seule fois le PDF Tir après validation, sans quitter la vidéo.
 - [x] Préremplir l’email de commande après l’extrait Tir ou RAMP et vérifier les parcours, sans modifier Black Friday ni les avis.

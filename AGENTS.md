@@ -16,3 +16,6 @@
 - Excerpt emails use book-scoped session storage with an in-memory fallback and hydrate checkout without overwriting user edits; automatic PDF downloads consume a one-shot successful-unlock signal persisted across navigation and use blobs to keep the page open.
 - Excerpt funnels prioritize their configured PDF above the supplementary video; manual downloads use same-origin asset links to retain click activation.
 - Purchased PDFs auto-download through the shared BookDownload only after successful payment verification, once per checkout session, using blobs to keep the confirmation page open and retaining manual links for browser restrictions.
+- Canonical URLs live on leaf routes through src/lib/seo.ts; product structured data uses the shared pricing function so indexed and charged prices agree.
+- The sitemap derives public paths from route staticData.sitemap decisions; private subtrees, redirects, noindex funnels and payment pages stay excluded, and lastmod is omitted without authoritative content dates.
+- Shared book testimonials retain their actual product topic label on excerpt funnels, so a review for one book is never presented as a review for the other.

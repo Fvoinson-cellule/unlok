@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { SiteNav } from "@/components/site-nav";
@@ -5,8 +6,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { MethodLoop } from "@/components/method-loop";
 
 export const Route = createFileRoute("/methode")({
+  staticData: { sitemap: true },
   head: () => ({
+    links: canonicalHead("/methode").links,
     meta: [
+      ...canonicalHead("/methode").meta,
       { title: "La méthode CLA · Unlok · Coaching basket" },
       { name: "description", content: "L'approche par contraintes (CLA) d'Unlok : réagir plus vite, faire le bon choix et ancrer durablement, en séances de 60 minutes." },
       { property: "og:title", content: "La méthode CLA · Unlok" },

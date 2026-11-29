@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { bookCatalogStructuredData, canonicalHead } from "./seo";
+
+describe("SEO des books", () => {
+  it("reflète les prix Black Friday facturés : 9,90 / 9,90 / 17,90", () => {
+    const data = bookCatalogStructuredData(new Date("2026-11-29T18:00:00+01:00"));
+    expect(data.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["9.90", "9.90", "17.90"]);
+    expect(data.itemListElement.every((entry) => entry.item.offers.priceValidUntil === "2026-11-30")).toBe(true);
+  });
+  it("reflète les prix permanents : 14,90 / 14,90 / 24,90 sans expiration", () => {
+    const data = bookCatalogStructuredData(new Date("2027-06-01T18:00:00+02:00"));
+    expect(data.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "14.90", "24.90"]);
+    expect(data.itemListElement.every((entry) => !("priceValidUntil" in entry.item.offers))).toBe(true);
+  });
+  it("pointe la canonique sur la page elle-même et le domaine principal", () => {
+    expect(canonicalHead("/coach").links).toEqual([{ rel: "canonical", href: "https://unlokbasketball.com/coach" }]);
+  });
+});

@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -7,8 +8,11 @@ import portrait from "@/assets/florian-portrait.png";
 
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
+    links: canonicalHead("/").links,
     meta: [
+      ...canonicalHead("/").meta,
       { title: "Unlok · Coaching basket individualisé · Alsace" },
       {
         name: "description",

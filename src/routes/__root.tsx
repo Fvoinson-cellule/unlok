@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { lazy, useEffect, type ReactNode } from "react";
 
+import { siteStructuredData } from "@/lib/seo";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
@@ -77,14 +78,17 @@ const LazyErrorComponent = lazy(() => Promise.resolve({ default: ErrorComponent 
 
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { property: "og:site_name", content: "Unlok" },
       { name: "author", content: "Florian Voinson" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(siteStructuredData) }],
     links: [
       {
         rel: "stylesheet",

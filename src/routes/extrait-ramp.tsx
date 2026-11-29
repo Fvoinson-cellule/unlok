@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExtraitVideoPage, type ExtraitVideoConfig } from "@/components/extrait-video-page";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
@@ -28,8 +29,11 @@ const RAMP_CONFIG: ExtraitVideoConfig = {
 };
 
 export const Route = createFileRoute("/extrait-ramp")({
+  staticData: { sitemap: false },
   head: () => ({
+    links: canonicalHead("/extrait-ramp").links,
     meta: [
+      ...canonicalHead("/extrait-ramp").meta,
       { title: "Extrait PDF gratuit du Book RAMP · Unlok" },
       { name: "description", content: "Télécharge l’extrait PDF gratuit du Book RAMP et retrouve sa vidéo, puis découvre le book complet et le pack RAMP + Tir." },
       { property: "og:title", content: "Extrait PDF du Book RAMP · Unlok" },

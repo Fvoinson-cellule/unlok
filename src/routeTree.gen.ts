@@ -20,6 +20,7 @@ import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as MethodeRouteImport } from './routes/methode'
 import { Route as OffreRouteImport } from './routes/offre'
 import { Route as RampRouteImport } from './routes/ramp'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as PaiementIndexRouteImport } from './routes/paiement/index'
 import { Route as PaiementMerciRouteImport } from './routes/paiement/merci'
@@ -81,6 +82,11 @@ const RampRoute = RampRouteImport.update({
   path: '/ramp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TarifsRoute = TarifsRouteImport.update({
   id: '/tarifs',
   path: '/tarifs',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/methode': typeof MethodeRoute
   '/offre': typeof OffreRoute
   '/ramp': typeof RampRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tarifs': typeof TarifsRoute
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/methode': typeof MethodeRoute
   '/offre': typeof OffreRoute
   '/ramp': typeof RampRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tarifs': typeof TarifsRoute
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/methode': typeof MethodeRoute
   '/offre': typeof OffreRoute
   '/ramp': typeof RampRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tarifs': typeof TarifsRoute
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/methode'
     | '/offre'
     | '/ramp'
+    | '/sitemap.xml'
     | '/tarifs'
     | '/paiement/merci'
     | '/paiement/retour'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/methode'
     | '/offre'
     | '/ramp'
+    | '/sitemap.xml'
     | '/tarifs'
     | '/paiement/merci'
     | '/paiement/retour'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/methode'
     | '/offre'
     | '/ramp'
+    | '/sitemap.xml'
     | '/tarifs'
     | '/paiement/merci'
     | '/paiement/retour'
@@ -232,6 +244,7 @@ export interface RootRouteChildren {
   MethodeRoute: typeof MethodeRoute
   OffreRoute: typeof OffreRoute
   RampRoute: typeof RampRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TarifsRoute: typeof TarifsRoute
   PaiementMerciRoute: typeof PaiementMerciRoute
   PaiementRetourRoute: typeof PaiementRetourRoute
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RampRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tarifs': {
       id: '/tarifs'
       path: '/tarifs'
@@ -368,6 +388,7 @@ const rootRouteChildren: RootRouteChildren = {
   MethodeRoute: MethodeRoute,
   OffreRoute: OffreRoute,
   RampRoute: RampRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TarifsRoute: TarifsRoute,
   PaiementMerciRoute: PaiementMerciRoute,
   PaiementRetourRoute: PaiementRetourRoute,

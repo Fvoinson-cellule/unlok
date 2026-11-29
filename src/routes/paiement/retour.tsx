@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
@@ -6,12 +7,16 @@ import { getBookingByCheckoutSession } from "@/lib/payments.functions";
 type RetourSearch = { session_id?: string };
 
 export const Route = createFileRoute("/paiement/retour")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): RetourSearch => {
     const value = search['session_id'];
     return typeof value === "string" ? { session_id: value } : {};
   },
   head: () => ({
+    links: canonicalHead("/paiement/retour").links,
     meta: [
+      { name: "robots", content: "noindex" },
+      ...canonicalHead("/paiement/retour").meta,
       { title: "Paiement confirmé · UNLOK" },
       { name: "description", content: "Confirmation de ta réservation UNLOK après paiement." },
       { property: "og:title", content: "Paiement confirmé · UNLOK" },

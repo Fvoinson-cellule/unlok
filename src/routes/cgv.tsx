@@ -1,11 +1,15 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { BOOKS, BOOK_PACK, GROUPS, SESSION_MINUTES, TRIAL_PRICE, formatEuro, pricePerPerson } from "@/lib/pricing";
 
 export const Route = createFileRoute("/cgv")({
+  staticData: { sitemap: true },
   head: () => ({
+    links: canonicalHead("/cgv").links,
     meta: [
+      ...canonicalHead("/cgv").meta,
       { title: "Conditions générales de vente · Unlok" },
       {
         name: "description",
@@ -33,7 +37,7 @@ function CGV() {
         </Link>
         <h1 className="mt-6 font-display text-4xl tracking-tight">Conditions générales de vente</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Version du 18 novembre 2026, saison 2026-2027.
+          Version du 29 novembre 2026, saison 2026-2027.
         </p>
 
         <div className="mt-10 space-y-8 text-sm text-muted-foreground">
@@ -106,7 +110,7 @@ function CGV() {
                   {(["ramp", "tir"] as const).map((book) => (
                     <tr key={book}>
                       <td className="px-4 py-3 text-foreground">{BOOKS[book].label} numérique</td>
-                      <td className="px-4 py-3">{BOOKS[book].launchPrice} jusqu'au 31/12/2026 inclus, puis {BOOKS[book].regularPrice}</td>
+                      <td className="px-4 py-3">{BOOKS[book].regularPrice} (tarif normal)</td>
                       <td className="px-4 py-3">Achat unique, téléchargement après paiement.</td>
                     </tr>
                   ))}
@@ -118,6 +122,9 @@ function CGV() {
                 </tbody>
               </table>
             </div>
+            <p className="mt-3">
+              Offre Black Friday du 27 au 30 novembre 2026 inclus : {BOOKS.ramp.blackFridayPrice} par book et {BOOK_PACK.blackFridayPrice} pour le pack. Dès le 1er décembre, les tarifs normaux permanents s’appliquent : {BOOKS.ramp.regularPrice} par book et {BOOK_PACK.price} pour le pack.
+            </p>
             <p className="mt-3">
               Chaque séance de coaching dure {SESSION_MINUTES} minutes. La carte 5 bénéficie d'une remise de 2 € par séance,
               la carte 10 d'une remise de 5 € par séance, par rapport au prix à la séance du format choisi.

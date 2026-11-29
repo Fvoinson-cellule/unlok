@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { spotlightMove } from "@/components/spotlight";
 import { supabase } from "@/integrations/supabase/client";
 
-type Review = { id: string; name: string; role: string | null; rating: number; message: string };
+type Review = { id: string; name: string; role: string | null; rating: number; message: string; topic: string };
 const field =
   "w-full rounded-lg border border-foreground/30 bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none";
 
@@ -13,7 +13,7 @@ const COPY = {
   tir: { eyebrow: "Avis · Book Tir", title: "Ils font progresser le tir.", hook: "Tu utilises le Book Tir ? Partage ton retour sur les exercices et la boîte à outils.", cta: "Donner mon avis sur le Book Tir", role: "Coach, joueur… (facultatif)" },
 };
 
-export function ReviewsSection({ topic = "seances" }: { topic?: Topic }) {
+export function ReviewsSection({ topic = "seances", includeBookReviews = false }: { topic?: Topic; includeBookReviews?: boolean }) {
   const t = COPY[topic];
   const [reviews, setReviews] = useState<Review[]>([]);
   const [open, setOpen] = useState(false);
@@ -24,10 +24,10 @@ export function ReviewsSection({ topic = "seances" }: { topic?: Topic }) {
   const scroll = (d: number) => track.current?.scrollBy({ left: d * track.current.clientWidth * 0.8, behavior: "smooth" });
 
   useEffect(() => {
-    supabase.from("reviews").select("id,name,role,rating,message").eq("approved", true).eq("topic", topic)
+    supabase.from("reviews").select("id,name,role,rating,message,topic").eq("approved", true).in("topic", includeBookReviews ? ["ramp", "tir"] : [topic])
       .order("created_at", { ascending: false }).limit(12)
       .then(({ data }) => setReviews(data ?? []));
-  }, [topic]);
+  }, [topic, includeBookReviews]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,7 +42,7 @@ export function ReviewsSection({ topic = "seances" }: { topic?: Topic }) {
     });
     if (error) { setState("idle"); return setError("L'envoi n'a pas fonctionné, réessaie."); }
     setState("done");
-    const { data } = await supabase.from("reviews").select("id,name,role,rating,message").eq("approved", true).eq("topic", topic).order("created_at", { ascending: false }).limit(12);
+    const { data } = await supabase.from("reviews").select("id,name,role,rating,message,topic").eq("approved", true).in("topic", includeBookReviews ? ["ramp", "tir"] : [topic]).order("created_at", { ascending: false }).limit(12);
     setReviews(data ?? []);
   }
 
@@ -51,9 +51,9 @@ export function ReviewsSection({ topic = "seances" }: { topic?: Topic }) {
       <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-primary/25 blur-3xl" />
       <div className="relative mx-auto max-w-6xl px-6 py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">{t.eyebrow}</div>
+          <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">{includeBookReviews ? "Avis · Books Unlok" : t.eyebrow}</div>
           <div className="mt-4 text-4xl tracking-widest text-primary drop-shadow-[0_0_12px_var(--color-primary)]" aria-hidden>★★★★★</div>
-          <h2 className="mt-4 font-display text-4xl md:text-6xl tracking-tight text-balance">{t.title}</h2>
+          <h2 className="mt-4 font-display text-4xl md:text-6xl tracking-tight text-balance">{includeBookReviews ? "Les coachs en parlent." : t.title}</h2>
           <p className="mt-4 text-muted-foreground">{t.hook}</p>
           {!open && state !== "done" && (
             <button onClick={() => setOpen(true)} className="mt-8 rounded-lg bg-primary px-8 py-4 text-sm font-semibold uppercase tracking-wide text-primary-foreground shadow-glow transition-transform hover:scale-105">
@@ -68,6 +68,7 @@ export function ReviewsSection({ topic = "seances" }: { topic?: Topic }) {
               {reviews.map((r) => (
                 <figure key={r.id} onMouseMove={spotlightMove} className="spotlight flex w-[85%] shrink-0 snap-start flex-col rounded-2xl bg-glass p-6 ring-1 ring-white/10 transition-all hover:ring-primary sm:w-[calc(50%-0.5rem)] md:w-[calc(33.333%-0.7rem)]">
                   <div className="text-lg text-primary" aria-label={`${r.rating} sur 5`}>{"★".repeat(r.rating)}<span className="text-muted-foreground/40">{"★".repeat(5 - r.rating)}</span></div>
+                  {includeBookReviews && <p className="mt-2 font-mono text-xs uppercase text-primary">{r.topic === "ramp" ? "Book RAMP" : "Book Tir"}</p>}
                   <blockquote className="mt-4 flex-1 text-sm leading-6 text-muted-foreground">« {r.message} »</blockquote>
                   <figcaption className="mt-5 text-sm font-semibold">{r.name}{r.role && <span className="font-normal text-muted-foreground"> · {r.role}</span>}</figcaption>
                 </figure>

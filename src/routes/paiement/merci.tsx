@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { isFormule, MAX_PEOPLE, type Formule } from "@/lib/pricing";
@@ -7,8 +8,11 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 
 export const Route = createFileRoute("/paiement/merci")({
+  staticData: { sitemap: false },
   head: () => ({
+    links: canonicalHead("/paiement/merci").links,
     meta: [
+      ...canonicalHead("/paiement/merci").meta,
       { title: "Paiement reçu · Unlok" },
       { name: "description", content: "Merci, ton paiement Unlok est bien reçu." },
       { property: "og:title", content: "Paiement reçu · Unlok" },

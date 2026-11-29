@@ -1,10 +1,14 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 
 export const Route = createFileRoute("/mentions-legales")({
+  staticData: { sitemap: true },
   head: () => ({
+    links: canonicalHead("/mentions-legales").links,
     meta: [
+      ...canonicalHead("/mentions-legales").meta,
       { title: "Mentions légales · Unlok" },
       {
         name: "description",

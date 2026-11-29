@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 // Ancienne adresse du Book RAMP : conserve notamment les retours de paiement existants.
 export const Route = createFileRoute("/ramp")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { session_id?: string | undefined } => ({
     session_id: typeof search["session_id"] === "string" ? search["session_id"] : undefined,
   }),

@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -5,8 +6,11 @@ import { deleteCustomers, getAdminData, markCustomerFollowedUp, moderateReview }
 import { getDueFollowUps } from "@/lib/follow-up";
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: "exclude-subtree" },
   head: () => ({
+    links: canonicalHead("/admin").links,
     meta: [
+      ...canonicalHead("/admin").meta,
       { title: "Espace privé · Unlok" },
       { name: "description", content: "Espace privé Unlok." },
       { name: "robots", content: "noindex, nofollow" },

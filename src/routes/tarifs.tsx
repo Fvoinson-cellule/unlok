@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -5,8 +6,11 @@ import { OrderForm } from "@/components/order-form";
 import { GROUPS, TRIAL_PRICE, formatEuro, pricePerPerson } from "@/lib/pricing";
 
 export const Route = createFileRoute("/tarifs")({
+  staticData: { sitemap: true },
   head: () => ({
+    links: canonicalHead("/tarifs").links,
     meta: [
+      ...canonicalHead("/tarifs").meta,
       { title: "Tarifs & inscription · Unlok · Coaching basket Alsace" },
       { name: "description", content: "Séances de 60 minutes en individuel, duo ou petit groupe. Séance d'essai 25 €, cartes 5 et 10 séances. Inscription et paiement en ligne." },
       { property: "og:title", content: "Tarifs & inscription · Unlok" },

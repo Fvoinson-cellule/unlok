@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookPriceCents, isBlackFriday, isRampLaunch, orderTotal, pricePerPerson } from "./pricing";
+import { bookPriceCents, isBlackFriday, orderTotal, pricePerPerson } from "./pricing";
 
 describe("grille tarifaire", () => {
   it("individuel : 50 / 240 / 450", () => {
@@ -21,17 +21,20 @@ describe("grille tarifaire", () => {
     expect(pricePerPerson("essai", 1)).toBe(25);
     expect(orderTotal("essai", 3)).toBe(75);
   });
-  it("book RAMP : lancement jusqu'au 31 décembre", () => {
-    expect(isRampLaunch(new Date("2026-12-31T22:00:00+01:00"))).toBe(true);
-    expect(isRampLaunch(new Date("2027-01-01T00:30:00+01:00"))).toBe(false);
+  it("book RAMP : tarif normal permanent à 14,90 € après Black Friday", () => {
+    expect(bookPriceCents("ramp", new Date("2026-12-01T00:00:00+01:00"))).toBe(1490);
+    expect(bookPriceCents("ramp", new Date("2027-01-01T00:30:00+01:00"))).toBe(1490);
+    expect(bookPriceCents("ramp", new Date("2028-06-01T12:00:00+02:00"))).toBe(1490);
   });
-  it("book Tir : 14,90 € pendant le lancement puis 24,90 €", () => {
-    expect(bookPriceCents("tir", new Date("2026-12-31T22:00:00+01:00"))).toBe(1490);
-    expect(bookPriceCents("tir", new Date("2027-01-01T00:30:00+01:00"))).toBe(2490);
+  it("book Tir : tarif normal permanent à 14,90 € après Black Friday", () => {
+    expect(bookPriceCents("tir", new Date("2026-12-01T00:00:00+01:00"))).toBe(1490);
+    expect(bookPriceCents("tir", new Date("2027-01-01T00:30:00+01:00"))).toBe(1490);
+    expect(bookPriceCents("tir", new Date("2028-06-01T12:00:00+02:00"))).toBe(1490);
   });
-  it("pack des deux books : 24,90 € même après le lancement", () => {
-    expect(bookPriceCents("pack", new Date("2026-11-18T10:00:00+01:00"))).toBe(2490);
+  it("pack : tarif normal permanent à 24,90 € après Black Friday", () => {
+    expect(bookPriceCents("pack", new Date("2026-12-01T00:00:00+01:00"))).toBe(2490);
     expect(bookPriceCents("pack", new Date("2027-01-01T00:30:00+01:00"))).toBe(2490);
+    expect(bookPriceCents("pack", new Date("2028-06-01T12:00:00+02:00"))).toBe(2490);
   });
   it("offre Black Friday du 27 au 30 novembre inclus : books à 9,90 € et pack à 17,90 €", () => {
     const before = new Date("2026-11-26T23:59:59+01:00");

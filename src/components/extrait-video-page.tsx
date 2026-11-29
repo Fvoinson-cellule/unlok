@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, Download } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
+import { ReviewsSection } from "@/components/reviews-section";
 import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { BOOKS, BOOK_PACK, isBlackFriday, isBookLaunch, type BookKey } from "@/lib/pricing";
+import { BOOKS, BOOK_PACK, isBlackFriday, type BookKey } from "@/lib/pricing";
 import { hasVideoAccess, consumeExcerptDownload } from "@/lib/extrait-video-access";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
 
@@ -39,14 +40,12 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
   const [hydrated, setHydrated] = useState(false);
   const [pdfStatus, setPdfStatus] = useState<"idle" | "loading" | "started" | "failed">("idle");
   const [blackFriday, setBlackFriday] = useState(() => isBlackFriday());
-  const [launch, setLaunch] = useState(() => isBookLaunch());
   const returned = Boolean(search.session_id && search.product);
   const bookInfo = BOOKS[config.book];
 
   useEffect(() => {
     setUnlocked(hasVideoAccess(config.book));
     setBlackFriday(isBlackFriday());
-    setLaunch(isBookLaunch());
     setHydrated(true);
   }, [config.book]);
 
@@ -104,6 +103,8 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
           </div>
         </section>
 
+        <ReviewsSection key={config.book} topic={config.book} includeBookReviews />
+
         {(unlocked || returned) && (
           <section className="border-b border-border">
             <div className="mx-auto max-w-5xl px-5 py-10 md:px-6 md:py-14">
@@ -113,13 +114,11 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                   <p className="font-mono text-xs uppercase text-muted-foreground">{bookInfo.label} · PDF</p>
                   <h2 className="mt-3 font-display text-3xl">{config.bookCard.title}</h2>
                   <div className="mt-5 flex flex-wrap items-end gap-3">
-                    <span className="font-display text-5xl text-primary">{blackFriday ? bookInfo.blackFridayPrice : launch ? bookInfo.launchPrice : bookInfo.regularPrice}</span>
-                    {(blackFriday || launch) && <span className="pb-1 text-muted-foreground line-through">{blackFriday ? bookInfo.launchPrice : bookInfo.regularPrice}</span>}
+                    <span className="font-display text-5xl text-primary">{blackFriday ? bookInfo.blackFridayPrice : bookInfo.regularPrice}</span>
+                    {blackFriday && <span className="pb-1 text-muted-foreground line-through">{bookInfo.regularPrice}</span>}
                   </div>
                   {blackFriday ? (
                     <p className="mt-2 text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre</p>
-                  ) : launch ? (
-                    <p className="mt-2 text-sm text-muted-foreground">Prix de lancement jusqu'au 31 décembre</p>
                   ) : null}
                   <p className="mb-6 mt-4 text-sm leading-6 text-muted-foreground">{config.bookCard.description}</p>
                   {search.session_id && search.product === config.book ? <BookDownload product={config.book} sessionId={search.session_id} /> : <CheckoutForm product={config.book} currentBook={config.book} returnPath={config.returnPath} />}
@@ -130,13 +129,13 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                   <h2 className="mt-3 font-display text-3xl">{config.packCard.title}</h2>
                   <div className="mt-5 flex flex-wrap items-end gap-3">
                     <span className="font-display text-5xl text-primary">{blackFriday ? BOOK_PACK.blackFridayPrice : BOOK_PACK.price}</span>
-                    <span className="pb-1 text-muted-foreground line-through">{blackFriday ? BOOK_PACK.price : launch ? "29,80 €" : "49,80 €"}</span>
+                    <span className="pb-1 text-muted-foreground line-through">{blackFriday ? BOOK_PACK.price : "29,80 €"}</span>
                   </div>
                   {blackFriday ? (
                     <p className="mt-2 text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre · 8 € de plus pour deux books</p>
-                  ) : launch ? (
+                  ) : (
                     <p className="mt-2 text-sm font-semibold text-primary">10 € de plus pour deux books</p>
-                  ) : null}
+                  )}
                   <ul className="mb-6 mt-4 space-y-2 text-sm text-muted-foreground">
                     {config.packCard.items.map((item) => (
                       <li key={item} className="flex gap-2"><Check className="size-4 shrink-0 text-primary" />{item}</li>

@@ -1,3 +1,4 @@
+import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteNav } from "@/components/site-nav";
@@ -8,6 +9,7 @@ import { MAX_PEOPLE, isFormule, type Formule } from "@/lib/pricing";
 type Search = { formule?: Formule; nb?: number };
 
 export const Route = createFileRoute("/paiement/")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => {
     const nb = Number(s["nb"]);
     const f = s["formule"];
@@ -17,7 +19,9 @@ export const Route = createFileRoute("/paiement/")({
     return out;
   },
   head: () => ({
+    links: canonicalHead("/paiement").links,
     meta: [
+      ...canonicalHead("/paiement").meta,
       { title: "Régler ma séance · Unlok" },
       { name: "description", content: "Paiement rapide et sécurisé d'une séance Unlok déjà convenue avec Florian." },
       { property: "og:title", content: "Régler ma séance · Unlok" },
