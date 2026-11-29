@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
-import { Play } from "lucide-react";
+import { Download } from "lucide-react";
 import { videoSource } from "@/lib/extrait-video.schema";
 import { BOOKS, BOOK_PACK, isBlackFriday, isBookLaunch, type BookKey, type BookProduct } from "@/lib/pricing";
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/coach")({
   head: () => ({
     meta: [
       { title: "Books pour coachs · RAMP, Tir et pack · Unlok" },
-      { name: "description", content: "Books RAMP et Tir pour préparer tes entraînements : extraits vidéo gratuits, books à 14,90 € jusqu'au 31 décembre, ou pack des deux à 24,90 €." },
+      { name: "description", content: "Books RAMP et Tir pour préparer tes entraînements : extraits PDF gratuits et vidéos, books à 14,90 € jusqu'au 31 décembre, ou pack des deux à 24,90 €." },
       { property: "og:title", content: "Books RAMP et Tir pour coachs · Unlok" },
       { property: "og:description", content: "70 exercices prêts à l'emploi, deux extraits gratuits et un pack des deux books à 24,90 €." },
       { property: "og:type", content: "website" },
@@ -110,12 +110,12 @@ function Coach() {
           </div>
           <div className="grid gap-6 md:grid-cols-2">
               <div className="flex flex-col rounded-lg border border-primary/50 bg-card p-6 md:p-8">
-                <Play className="size-10 text-primary" aria-hidden="true" />
-                <p className="mt-5 font-mono text-xs uppercase text-primary">Extrait gratuit · Vidéo</p>
-                <h2 className="mt-3 font-display text-3xl">{book === "tir" ? "Regarde 3 exercices du Book Tir en vidéo" : "Regarde un échauffement RAMP défensif complet en vidéo"}</h2>
-                <p className="mt-4 text-sm leading-6 text-muted-foreground">{book === "tir" ? "Moins de 3 minutes pour découvrir les exercices en action." : "Un exercice par lettre du RAMP, en action sur le terrain."}</p>
+                <Download className="size-10 text-primary" aria-hidden="true" />
+                <p className="mt-5 font-mono text-xs uppercase text-primary">Extrait gratuit · PDF</p>
+                <h2 className="mt-3 font-display text-3xl">{book === "tir" ? "Télécharge l’extrait PDF du Book Tir" : "Télécharge l’extrait PDF du Book RAMP"}</h2>
+                <p className="mt-4 text-sm leading-6 text-muted-foreground">{book === "tir" ? "3 exercices en PDF pour tes séances, avec leur vidéo." : "Un échauffement défensif complet en PDF, avec sa vidéo."}</p>
                 <div className="mt-auto pt-6">
-                  <ExtraitVideoForm key={book} book={book} source={search.src} label="Voir l'extrait gratuit" onUnlocked={() => navigate({ to: book === "tir" ? "/extrait-tir" : "/extrait-ramp", search: { src: videoSource(search.src) } })} />
+                  <ExtraitVideoForm key={book} book={book} source={search.src} label="Télécharger le PDF de l’extrait" consentSubject="l’extrait PDF et sa vidéo" onUnlocked={() => navigate({ to: book === "tir" ? "/extrait-tir" : "/extrait-ramp", search: { src: videoSource(search.src) } })} />
                 </div>
               </div>
             <div className="flex flex-col rounded-2xl border border-border bg-card p-6 md:p-8">

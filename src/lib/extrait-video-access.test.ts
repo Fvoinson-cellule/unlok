@@ -5,7 +5,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 describe("accès vidéo après saisie de l'email sur Coach", () => {
   it("retient l’email par book et ne déclenche le PDF qu’une fois", async () => {
     const values = new Map<string, string>();
-    vi.stubGlobal("sessionStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null });
+    vi.stubGlobal("sessionStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null, removeItem: (key: string) => values.delete(key) });
     vi.stubGlobal("window", { dispatchEvent: vi.fn() });
     const { rememberVideoEmail, getVideoEmail, consumeExcerptDownload } = await import("./extrait-video-access");
     rememberVideoEmail("tir", "coach@example.com");
@@ -19,6 +19,19 @@ describe("accès vidéo après saisie de l'email sur Coach", () => {
     expect(restored.consumeExcerptDownload("tir")).toBe(false);
   });
 
+  it("déclenche le PDF RAMP après une navigation avec rechargement, une seule fois", async () => {
+    const values = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null, removeItem: (key: string) => values.delete(key) });
+    vi.stubGlobal("window", { dispatchEvent: vi.fn() });
+    const initial = await import("./extrait-video-access");
+    initial.rememberVideoEmail("ramp", "ramp@example.com");
+    vi.resetModules();
+    const restored = await import("./extrait-video-access");
+    expect(restored.consumeExcerptDownload("tir")).toBe(false);
+    expect(restored.consumeExcerptDownload("ramp")).toBe(true);
+    expect(restored.consumeExcerptDownload("ramp")).toBe(false);
+  });
+
   it("retient l’email même si le stockage est bloqué", async () => {
     vi.stubGlobal("sessionStorage", { setItem: () => { throw new Error("blocked"); }, getItem: () => { throw new Error("blocked"); } });
     vi.stubGlobal("window", { dispatchEvent: vi.fn() });
@@ -29,7 +42,7 @@ describe("accès vidéo après saisie de l'email sur Coach", () => {
 
   it("mémorise le Tir pour ne pas redemander l'email sur la page vidéo", async () => {
     const values = new Map<string, string>();
-    vi.stubGlobal("localStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null });
+    vi.stubGlobal("localStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null, removeItem: (key: string) => values.delete(key) });
     const { rememberVideoAccess, hasVideoAccess } = await import("./extrait-video-access");
     rememberVideoAccess("tir");
     expect(values.get("unlok:extrait-tir:unlocked")).toBe("true");
@@ -39,7 +52,7 @@ describe("accès vidéo après saisie de l'email sur Coach", () => {
 
   it("mémorise séparément le RAMP", async () => {
     const values = new Map<string, string>();
-    vi.stubGlobal("localStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null });
+    vi.stubGlobal("localStorage", { setItem: (key: string, value: string) => values.set(key, value), getItem: (key: string) => values.get(key) ?? null, removeItem: (key: string) => values.delete(key) });
     const { rememberVideoAccess, hasVideoAccess } = await import("./extrait-video-access");
     rememberVideoAccess("ramp");
     expect(values.get("unlok:extrait-ramp:unlocked")).toBe("true");

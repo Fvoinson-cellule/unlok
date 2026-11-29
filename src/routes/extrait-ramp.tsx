@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ExtraitVideoPage, type ExtraitVideoConfig } from "@/components/extrait-video-page";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
+import pdfAsset from "@/assets/Echauffement-defensif-RAMP-Unlok.pdf.asset.json";
 import videoAsset from "@/assets/extrait-ramp.mp4.asset.json";
 
 const RAMP_CONFIG: ExtraitVideoConfig = {
@@ -10,8 +11,11 @@ const RAMP_CONFIG: ExtraitVideoConfig = {
   videoUrl: videoAsset.url,
   videoAriaLabel: "Extrait vidéo du Book RAMP",
   eyebrow: "Book RAMP · Extrait gratuit",
-  heading: <>Regarde un échauffement <span className="text-primary">RAMP</span> défensif complet en action</>,
-  subtitle: "Entre ton email, la vidéo s'ouvre tout de suite.",
+  heading: <>Télécharge l’extrait PDF du <span className="text-primary">Book RAMP</span></>,
+  subtitle: "Entre ton email pour télécharger gratuitement l’extrait PDF. La vidéo est aussi disponible sur cette page.",
+  pdfUrl: pdfAsset.url,
+  formLabel: "Télécharger le PDF de l’extrait",
+  consentSubject: "l’extrait PDF et sa vidéo",
   afterVideoText: <>Tu viens de voir un échauffement complet, un exercice par lettre du RAMP. Le Book en contient <span className="font-semibold text-primary">40</span>.</>,
   bookCard: {
     title: "40 échauffements RAMP",
@@ -26,10 +30,10 @@ const RAMP_CONFIG: ExtraitVideoConfig = {
 export const Route = createFileRoute("/extrait-ramp")({
   head: () => ({
     meta: [
-      { title: "Extrait vidéo du Book RAMP · Unlok" },
-      { name: "description", content: "Regarde un échauffement RAMP défensif complet en action, puis découvre les 40 échauffements du book et le pack RAMP + Tir." },
-      { property: "og:title", content: "Un échauffement RAMP complet en vidéo · Unlok" },
-      { property: "og:description", content: "Ton extrait vidéo gratuit du Book RAMP, avec accès immédiat après inscription." },
+      { title: "Extrait PDF gratuit du Book RAMP · Unlok" },
+      { name: "description", content: "Télécharge l’extrait PDF gratuit du Book RAMP et retrouve sa vidéo, puis découvre le book complet et le pack RAMP + Tir." },
+      { property: "og:title", content: "Extrait PDF du Book RAMP · Unlok" },
+      { property: "og:description", content: "Ton extrait PDF gratuit du Book RAMP et sa vidéo, avec accès immédiat après inscription." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex, nofollow" },

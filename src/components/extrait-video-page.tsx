@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, Play } from "lucide-react";
+import { Check, Download } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
@@ -59,7 +59,7 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
       link.href = url;
-      link.download = "Extrait-Book-Tir-Unlok.pdf";
+      link.download = config.book === "tir" ? "Extrait-Book-Tir-Unlok.pdf" : "Echauffement-defensif-RAMP-Unlok.pdf";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -74,7 +74,7 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
       <main>
         <section className="border-b border-border">
           <div className="mx-auto max-w-3xl px-5 py-12 md:px-6 md:py-16">
-            <p className="flex items-center gap-2 font-mono text-xs uppercase text-primary"><Play className="size-4" /> {config.eyebrow}</p>
+            <p className="flex items-center gap-2 font-mono text-xs uppercase text-primary"><Download className="size-4" /> {config.eyebrow}</p>
             <h1 className="mt-5 font-display text-4xl leading-none sm:text-5xl md:text-6xl">{config.heading}</h1>
             {!unlocked && !returned ? (
               <>
@@ -85,19 +85,20 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
               </>
             ) : (
               <>
-                <p className="mt-5 text-base text-muted-foreground">Ton extrait est prêt. Bon visionnage !</p>
+                <p className="mt-5 text-base text-muted-foreground">Ton extrait est prêt. Bonne séance !</p>
+                {config.pdfUrl && (
+                  <div className="mx-auto mt-6 w-full max-w-[420px] text-center">
+                    <a href={config.pdfUrl} download={config.book === "tir" ? "Extrait-Book-Tir-Unlok.pdf" : "Echauffement-defensif-RAMP-Unlok.pdf"} className={cn(buttonVariants({ variant: "outline" }), "w-full whitespace-normal py-3")}>Télécharger le PDF de l’extrait</a>
+                    <p role="status" className="mt-3 text-sm text-muted-foreground">{pdfStatus === "loading" ? "Ton PDF se prépare…" : pdfStatus === "started" ? "Si le téléchargement ne démarre pas, clique sur le bouton." : pdfStatus === "failed" ? "Utilise ce bouton pour récupérer ton PDF." : "Ton extrait PDF, à garder ou à imprimer."}</p>
+                  </div>
+                )}
                 <div className="mx-auto mt-8 aspect-[9/16] w-full max-w-[420px] overflow-hidden rounded-lg border border-border bg-card">
                   {config.videoUrl ? (
                     // Ces options freinent le téléchargement, elles ne constituent pas une vraie protection.
                     <video src={config.videoUrl} className="h-full w-full object-contain" playsInline controls preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture onContextMenu={(event) => event.preventDefault()} aria-label={config.videoAriaLabel} />
                   ) : <div className="grid h-full place-items-center text-muted-foreground">Vidéo bientôt disponible</div>}
                 </div>
-                {config.pdfUrl && (
-                  <div className="mx-auto mt-6 w-full max-w-[420px] text-center">
-                    <a href={config.pdfUrl} download target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "w-full whitespace-normal py-3")}>Télécharger l'extrait en PDF</a>
-                    <p role="status" className="mt-3 text-sm text-muted-foreground">{pdfStatus === "loading" ? "Ton PDF se prépare…" : pdfStatus === "started" ? "Téléchargement lancé. Si ton PDF n’apparaît pas, utilise ce bouton." : pdfStatus === "failed" ? "Utilise ce bouton pour récupérer ton PDF." : "Le même extrait en document, à garder ou à imprimer."}</p>
-                  </div>
-                )}
+
               </>
             )}
           </div>

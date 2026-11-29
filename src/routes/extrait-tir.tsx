@@ -11,8 +11,8 @@ const TIR_CONFIG: ExtraitVideoConfig = {
   videoUrl: videoAsset.url,
   videoAriaLabel: "Extrait vidéo du Book Tir",
   eyebrow: "Book Tir · Extrait gratuit",
-  heading: <>Regarde 3 exercices du <span className="text-primary">Book Tir</span> en action</>,
-  subtitle: "Extrait gratuit en vidéo (moins de 3 minutes) et en PDF. Entre ton email, la vidéo s'ouvre tout de suite et le PDF est juste en dessous.",
+  heading: <>Télécharge l’extrait PDF du <span className="text-primary">Book Tir</span></>,
+  subtitle: "Entre ton email pour télécharger gratuitement l’extrait PDF. La vidéo des exercices est aussi disponible sur cette page.",
   afterVideoText: <>Tu viens de voir 3 exercices. Le Book en contient <span className="font-semibold text-primary">30</span>, avec <span className="font-semibold text-primary">10 outils</span> pour les faire évoluer.</>,
   bookCard: {
     title: "30 exercices de tir",
@@ -24,16 +24,16 @@ const TIR_CONFIG: ExtraitVideoConfig = {
     items: ["30 exercices de tir", "40 échauffements RAMP"],
   },
   pdfUrl: pdfAsset.url,
-  formLabel: "Recevoir l'extrait gratuit",
+  formLabel: "Télécharger le PDF de l’extrait",
   consentSubject: "l'extrait (en vidéo et en PDF)",
 };
 
 export const Route = createFileRoute("/extrait-tir")({
   head: () => ({
     meta: [
-      { title: "Extrait vidéo du Book Tir · Unlok" },
-      { name: "description", content: "Regarde 3 exercices du Book Tir en vidéo et en PDF, puis découvre les 30 exercices du book et le pack RAMP + Tir." },
-      { property: "og:title", content: "3 exercices du Book Tir en vidéo · Unlok" },
+      { title: "Extrait PDF gratuit du Book Tir · Unlok" },
+      { name: "description", content: "Télécharge l’extrait PDF gratuit du Book Tir et retrouve les exercices en vidéo, puis découvre le book complet et le pack RAMP + Tir." },
+      { property: "og:title", content: "Extrait PDF du Book Tir · Unlok" },
       { property: "og:description", content: "Ton extrait gratuit du Book Tir en vidéo et en PDF, avec accès immédiat après inscription." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
