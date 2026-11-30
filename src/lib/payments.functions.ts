@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { FORMULES, MAX_PEOPLE, isFormule, pricePerPerson, type Formule } from "@/lib/pricing";
+import { checkoutPaymentMethods, checkoutWalletOptions } from "@/lib/payment-methods";
 
 type CheckoutSessionResult =
   | { clientSecret: string }
@@ -178,6 +179,8 @@ export const createCoachingOrder = createServerFn({ method: "POST" })
           quantity: data.people,
         }],
         mode: "payment",
+        payment_method_types: checkoutPaymentMethods(),
+        wallet_options: checkoutWalletOptions(),
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
         customer_email: data.customerEmail,

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { BOOKS, BOOK_PACK, bookPriceCents, isBookProduct, type BookProduct } from "@/lib/pricing";
+import { checkoutPaymentMethods, checkoutWalletOptions } from "@/lib/payment-methods";
 
 type Download = { label: string; url: string; filename: string };
 
@@ -30,6 +31,8 @@ export const createBookCheckout = createServerFn({ method: "POST" })
           quantity: 1,
         }],
         mode: "payment",
+        payment_method_types: checkoutPaymentMethods(),
+        wallet_options: checkoutWalletOptions(),
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
         customer_email: data.email,

@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Créer les deux pages de vente fidèles aux fichiers fournis avec animations et extraits PDF sans vidéo.
+- [x] Relier les achats et limiter les paiements aux cartes et portefeuilles courants sur le site.
+- [x] Vérifier les pages sur mobile, les extraits, les paiements et la bascule des tarifs après Black Friday.
+
 - [x] Retirer la signature des messages préremplis pour utiliser celle de Gmail et ajouter les relances groupées Tir et RAMP en Cci.
 - [x] Vérifier les groupes, leur ouverture Gmail et la confirmation de validation sans envoyer de message ni modifier les contacts réels.
 

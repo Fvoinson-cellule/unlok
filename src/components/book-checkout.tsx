@@ -8,7 +8,7 @@ import type { BookKey, BookProduct } from "@/lib/pricing";
 import { getVideoEmail, VIDEO_EMAIL_EVENT } from "@/lib/extrait-video-access";
 import { claimPurchaseDownload, downloadPurchasedFiles } from "@/lib/purchased-downloads";
 
-export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { product: BookProduct; currentBook: BookKey; returnPath?: "/coach" | "/extrait-tir" | "/extrait-ramp" }) {
+export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { product: BookProduct; currentBook: BookKey; returnPath?: "/coach" | "/extrait-tir" | "/extrait-ramp" | "/book-tir" | "/book-ramp" }) {
   const [email, setEmail] = useState("");
   const [emailEdited, setEmailEdited] = useState(false);
   const [cgv, setCgv] = useState(false);

@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BookRampRouteImport } from './routes/book-ramp'
+import { Route as BookTirRouteImport } from './routes/book-tir'
 import { Route as CgvRouteImport } from './routes/cgv'
 import { Route as ClubsRouteImport } from './routes/clubs'
 import { Route as CoachRouteImport } from './routes/coach'
@@ -35,6 +37,16 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookRampRoute = BookRampRouteImport.update({
+  id: '/book-ramp',
+  path: '/book-ramp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookTirRoute = BookTirRouteImport.update({
+  id: '/book-tir',
+  path: '/book-tir',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CgvRoute = CgvRouteImport.update({
@@ -117,6 +129,8 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/book-ramp': typeof BookRampRoute
+  '/book-tir': typeof BookTirRoute
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
@@ -136,6 +150,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/book-ramp': typeof BookRampRoute
+  '/book-tir': typeof BookTirRoute
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
@@ -156,6 +172,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/book-ramp': typeof BookRampRoute
+  '/book-tir': typeof BookTirRoute
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
@@ -177,6 +195,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/book-ramp'
+    | '/book-tir'
     | '/cgv'
     | '/clubs'
     | '/coach'
@@ -196,6 +216,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/book-ramp'
+    | '/book-tir'
     | '/cgv'
     | '/clubs'
     | '/coach'
@@ -215,6 +237,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/book-ramp'
+    | '/book-tir'
     | '/cgv'
     | '/clubs'
     | '/coach'
@@ -235,6 +259,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  BookRampRoute: typeof BookRampRoute
+  BookTirRoute: typeof BookTirRoute
   CgvRoute: typeof CgvRoute
   ClubsRoute: typeof ClubsRoute
   CoachRoute: typeof CoachRoute
@@ -266,6 +292,20 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book-ramp': {
+      id: '/book-ramp'
+      path: '/book-ramp'
+      fullPath: '/book-ramp'
+      preLoaderRoute: typeof BookRampRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book-tir': {
+      id: '/book-tir'
+      path: '/book-tir'
+      fullPath: '/book-tir'
+      preLoaderRoute: typeof BookTirRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cgv': {
@@ -379,6 +419,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  BookRampRoute: BookRampRoute,
+  BookTirRoute: BookTirRoute,
   CgvRoute: CgvRoute,
   ClubsRoute: ClubsRoute,
   CoachRoute: CoachRoute,
