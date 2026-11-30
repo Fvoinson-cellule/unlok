@@ -43,31 +43,35 @@ export const FOLLOW_UP_TEMPLATES: Record<FollowUpKind, { label: string; subject:
   tir: {
     label: "Extrait Tir",
     subject: "Un retour sur l'exercice de tir ?",
-    body: "Hello,\n\nJ'espère que l'extrait vidéo t'a plu et que tu as pu tester la situation sur le terrain.\nSi tu veux aller plus loin avec le Book complet, il est disponible ici : https://unlokbasketball.com/coach\n\nBonne séance,\nFlorian",
+    body: "Hello,\n\nJ'espère que l'extrait vidéo t'a plu et que tu as pu tester la situation sur le terrain.\nSi tu veux aller plus loin avec le Book complet, il est disponible ici : https://unlokbasketball.com/coach\n\nBonne séance,\n\n",
   },
   ramp: {
     label: "Extrait RAMP",
     subject: "Un retour sur l'extrait RAMP ?",
-    body: "Hello,\n\nJ'espère que l'extrait t'a été utile pour préparer tes échauffements.\nSi tu veux accéder au Book complet avec toutes les situations, c'est disponible ici : https://unlokbasketball.com/coach\n\nBonne séance,\nFlorian",
+    body: "Hello,\n\nJ'espère que l'extrait t'a été utile pour préparer tes échauffements.\nSi tu veux accéder au Book complet avec toutes les situations, c'est disponible ici : https://unlokbasketball.com/coach\n\nBonne séance,\n\n",
   },
   club: {
     label: "Guide Club",
     subject: "Suite au guide club",
-    body: "Bonjour,\n\nJ'espère que le guide t'apporte des pistes utiles pour le projet de ton club.\nSi tu souhaites échanger sur la mise en place, réponds simplement à cet email.\n\nFlorian",
+    body: "Bonjour,\n\nJ'espère que le guide t'apporte des pistes utiles pour le projet de ton club.\nSi tu souhaites échanger sur la mise en place, réponds simplement à cet email.\n\n",
   },
 };
 
-export function buildFollowUpGmailUrl(email: string, kind: FollowUpKind): string {
+function gmailComposeUrl(kind: FollowUpKind, recipients: { to: string } | { bcc: string }): string {
   const tpl = FOLLOW_UP_TEMPLATES[kind];
   const params = new URLSearchParams({
     authuser: "unlok.basketball@gmail.com",
     view: "cm",
     fs: "1",
-    to: email.trim(),
+    ...recipients,
     su: tpl.subject,
     body: tpl.body,
   });
   return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
+export function buildFollowUpGmailUrl(email: string, kind: FollowUpKind): string {
+  return gmailComposeUrl(kind, { to: email.trim() });
 }
 
 export interface FollowUpItem {
@@ -76,6 +80,21 @@ export interface FollowUpItem {
   label: string;
   daysSince: number;
   gmailUrl: string;
+}
+
+export type BookFollowUpKind = "tir" | "ramp";
+
+export function getBookFollowUpGroups(items: FollowUpItem[]) {
+  return (["tir", "ramp"] as const).map((kind) => {
+    const members = items.filter((item) => item.kind === kind && item.customer.email.trim());
+    const emails = [...new Set(members.map((item) => item.customer.email.trim().toLowerCase()))];
+    return {
+      kind,
+      emails,
+      ids: [...new Set(members.map((item) => item.customer.id))],
+      gmailUrl: emails.length ? gmailComposeUrl(kind, { bcc: emails.join(",") }) : null,
+    };
+  });
 }
 
 export function getDueFollowUps(customers: FollowUpCustomer[], now = new Date()): FollowUpItem[] {

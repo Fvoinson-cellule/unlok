@@ -2,8 +2,10 @@ import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { CheckCheck, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { deleteCustomers, getAdminData, markCustomerFollowedUp, moderateReview } from "@/lib/admin.functions";
-import { getDueFollowUps } from "@/lib/follow-up";
+import { getBookFollowUpGroups, getDueFollowUps } from "@/lib/follow-up";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -48,6 +50,7 @@ function Admin() {
   }
 
   const dueFollowUps = useMemo(() => getDueFollowUps(data?.customers ?? []), [data]);
+  const followUpGroups = useMemo(() => getBookFollowUpGroups(dueFollowUps), [dueFollowUps]);
   const rows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === tab), [data, tab]);
   const emails = useMemo(() => [...new Set(rows.map((r) => r.email))], [rows]);
 
@@ -75,6 +78,22 @@ function Admin() {
     } catch {
       alert("Impossible d'enregistrer la relance.");
     } finally {
+      setMarkingId(null);
+    }
+  }
+
+  async function handleMarkGroup(group: (typeof followUpGroups)[number]) {
+    const label = group.kind === "tir" ? "Tir" : "RAMP";
+    if (!group.ids.length || !confirm(`As tu envoyé la relance ${label} dans Gmail aux ${group.emails.length} contacts ?`)) return;
+    setMarkingId(group.kind);
+    try {
+      for (const id of group.ids) {
+        await markFollowedUp({ data: { code, id } });
+      }
+    } catch {
+      alert("Certaines relances n'ont pas pu être enregistrées. Les contacts restants pourront être validés à nouveau.");
+    } finally {
+      await refresh();
       setMarkingId(null);
     }
   }
@@ -121,6 +140,32 @@ function Admin() {
       </div>
       {tab === "relance" ? (
         <div className="mt-6 grid gap-3">
+          <div className="grid gap-4 border-b border-border pb-6 sm:grid-cols-2">
+            {followUpGroups.map((group) => {
+              const label = group.kind === "tir" ? "Tir" : "RAMP";
+              return (
+                <div key={group.kind} className="min-w-0">
+                  <h2 className="mb-3 font-display text-2xl">Book {label} · {group.emails.length}</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {group.gmailUrl ? (
+                      <Button asChild>
+                        <a href={group.gmailUrl} target="_blank" rel="noopener noreferrer">
+                          <Mail aria-hidden="true" />Relancer tous les {label}
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button disabled><Mail aria-hidden="true" />Relancer tous les {label}</Button>
+                    )}
+                    <Button variant="outline" disabled={!group.ids.length || markingId !== null}
+                      onClick={() => handleMarkGroup(group)}>
+                      <CheckCheck aria-hidden="true" />
+                      {markingId === group.kind ? "Enregistrement…" : `Valider les relances ${label}`}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
           {dueFollowUps.map((item) => (
             <div key={item.customer.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -135,7 +180,7 @@ function Admin() {
                   className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                   Relancer
                 </a>
-                <button className={btn} disabled={markingId === item.customer.id}
+                <button className={btn} disabled={markingId !== null}
                   onClick={() => handleMarkFollowedUp(item.customer.id)}>
                   {markingId === item.customer.id ? "Enregistrement…" : "Marquer comme relancé"}
                 </button>

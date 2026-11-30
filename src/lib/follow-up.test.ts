@@ -3,6 +3,7 @@ import {
   FOLLOW_UP_TEMPLATES,
   buildFollowUpGmailUrl,
   calendarDaysSince,
+  getBookFollowUpGroups,
   getDueFollowUps,
   type FollowUpCustomer,
 } from "./follow-up";
@@ -59,5 +60,45 @@ describe("follow-up calendar day rule (J+2)", () => {
       expect(url.searchParams.get("su")).toBe(tpl.subject);
       expect(url.searchParams.get("body")).toBe(tpl.body);
     }
+  });
+});
+
+describe("grouped book follow-ups", () => {
+  const now = new Date("2026-11-30T08:00:00+01:00");
+
+  it("keeps Tir and RAMP recipients separate and excludes other or ineligible leads", () => {
+    const groups = getBookFollowUpGroups(getDueFollowUps([
+      makeCustomer({ id: "tir", email: "tir@example.com" }),
+      makeCustomer({ id: "ramp", email: "ramp@example.com", source_id: "video-ramp:ramp@example.com", detail: "RAMP" }),
+      makeCustomer({ id: "club", segment: "club", email: "club@example.com" }),
+      makeCustomer({ id: "paid", email: "paid@example.com", amount_cents: 1490 }),
+      makeCustomer({ id: "done", email: "done@example.com", followed_up_at: now.toISOString() }),
+      makeCustomer({ id: "recent", email: "recent@example.com", created_at: "2026-11-29T08:00:00+01:00" }),
+    ], now));
+    expect(groups.map(({ kind, emails, ids }) => ({ kind, emails, ids }))).toEqual([
+      { kind: "tir", emails: ["tir@example.com"], ids: ["tir"] },
+      { kind: "ramp", emails: ["ramp@example.com"], ids: ["ramp"] },
+    ]);
+  });
+
+  it("uses only Cci for grouped recipients, deduplicating emails while retaining every record to mark", () => {
+    const group = getBookFollowUpGroups(getDueFollowUps([
+      makeCustomer({ id: "1", email: " Coach@example.com " }),
+      makeCustomer({ id: "2", email: "coach@example.com" }),
+      makeCustomer({ id: "3", email: "other@example.com" }),
+    ], now))[0];
+    if (!group?.gmailUrl) throw new Error("Missing Tir group");
+    const params = new URL(group.gmailUrl).searchParams;
+    expect(params.get("bcc")).toBe("coach@example.com,other@example.com");
+    expect(params.has("to")).toBe(false);
+    expect(params.has("cc")).toBe(false);
+    expect(group.ids).toEqual(["1", "2", "3"]);
+  });
+
+  it("does not create a compose link for an empty group", () => {
+    expect(getBookFollowUpGroups([]).map(({ gmailUrl, ids }) => ({ gmailUrl, ids }))).toEqual([
+      { gmailUrl: null, ids: [] },
+      { gmailUrl: null, ids: [] },
+    ]);
   });
 });

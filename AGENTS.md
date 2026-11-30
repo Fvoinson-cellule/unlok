@@ -19,3 +19,4 @@
 - Canonical URLs live on leaf routes through src/lib/seo.ts; product structured data uses the shared pricing function so indexed and charged prices agree.
 - The sitemap derives public paths from route staticData.sitemap decisions; private subtrees, redirects, noindex funnels and payment pages stay excluded, and lastmod is omitted without authoritative content dates.
 - Shared book testimonials retain their actual product topic label on excerpt funnels, so a review for one book is never presented as a review for the other.
+- Grouped book follow-ups derive recipients and record IDs from the existing due list, deduplicate emails in Bcc, and reuse the existing mark function only after explicit send confirmation; this keeps eligibility and manual delivery behavior consistent without new server permissions.

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Retirer la signature des messages préremplis pour utiliser celle de Gmail et ajouter les relances groupées Tir et RAMP en Cci.
+- [x] Vérifier les groupes, leur ouverture Gmail et la confirmation de validation sans envoyer de message ni modifier les contacts réels.
+
 - [x] Vérifier les téléchargements des deux extraits gratuits et corriger les éventuels blocages.
 - [x] Ajouter les avis clients sur les deux pages d’extraits, en identifiant le book réellement évalué.
 - [x] Pérenniser les books à 14,90 € et le pack à 24,90 € après Black Friday.
