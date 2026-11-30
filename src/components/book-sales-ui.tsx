@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
-import { bookPriceCents, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
+import { BLACK_FRIDAY_ENDS_AT, bookPriceCents, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
 import { consumeExcerptDownload, hasVideoAccess } from "@/lib/extrait-video-access";
 import { downloadPurchasedFiles } from "@/lib/purchased-downloads";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
@@ -39,7 +39,7 @@ export function SalesExperience({ book, search, children }: { book: BookKey; sea
     if (search.session_id) document.getElementById("prix")?.scrollIntoView();
   }, [search.session_id]);
   return <SalesContext.Provider value={{ book, search, now, purchase: setProduct }}>
-    <div ref={root} className="book-sales">{children}</div>
+    <div ref={root} className="book-sales"><SalesOffer banner />{children}</div>
     <Dialog open={product !== null} onOpenChange={(open) => { if (!open) setProduct(null); }}>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto bg-background text-foreground">
         <DialogTitle className="font-display text-3xl">{product === "pack" ? "Pack RAMP + Book de Tir" : book === "tir" ? "Book de Tir" : "Pack RAMP"} · {salesAmount(bookPriceCents(product ?? book, now))}</DialogTitle>
@@ -50,17 +50,28 @@ export function SalesExperience({ book, search, children }: { book: BookKey; sea
   </SalesContext.Provider>;
 }
 
-export function SalesPrice({ pack = false }: { pack?: boolean }) {
+export function SalesPrice({ pack = false, detailed = false }: { pack?: boolean; detailed?: boolean }) {
   const { book, now } = useSales();
-  return <>{salesAmount(bookPriceCents(pack ? "pack" : book, now))}</>;
+  const product = pack ? "pack" : book;
+  const current = bookPriceCents(product, now);
+  const regular = bookPriceCents(product, BLACK_FRIDAY_ENDS_AT);
+  const discounted = isBlackFriday(now);
+  return <span className={detailed ? "sales-price sales-price-detail" : "sales-price"}>
+    {discounted && <span className="sales-price-reference"><span className="sr-only">Tarif habituel : </span><del>{salesAmount(regular)}</del></span>}
+    <span className={discounted ? "sales-price-current sales-price-discount" : "sales-price-current"}><span className="sr-only">{discounted ? "Prix Black Friday : " : "Prix : "}</span>{salesAmount(current)}</span>
+    {discounted && detailed && <span className="sales-price-note">Black Friday · {salesAmount(regular - current)} d’économie</span>}
+  </span>;
 }
 export function SalesSavings() {
   const { now } = useSales();
   return <>{salesAmount(bookPriceCents("tir", now) + bookPriceCents("ramp", now) - bookPriceCents("pack", now))}</>;
 }
-export function SalesOffer() {
+export function SalesOffer({ banner = false }: { banner?: boolean }) {
   const { now } = useSales();
-  return isBlackFriday(now) ? <p className="sales-offer">Black Friday jusqu’au 30 novembre à 23h59</p> : null;
+  return isBlackFriday(now) ? <div className={banner ? "sales-offer-banner" : "sales-offer"}>
+    <strong>Black Friday · Dernier jour</strong>
+    <span>Tarifs remisés jusqu’au 30 novembre à 23h59</span>
+  </div> : null;
 }
 export function SalesBuy({ pack = false, className, children }: { pack?: boolean; className?: string; children: ReactNode }) {
   const { book, purchase } = useSales();

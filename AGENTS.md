@@ -21,4 +21,5 @@
 - Shared book testimonials retain their actual product topic label on excerpt funnels, so a review for one book is never presented as a review for the other.
 - Grouped book follow-ups derive recipients and record IDs from the existing due list, deduplicate emails in Bcc, and reuse the existing mark function only after explicit send confirmation; this keeps eligibility and manual delivery behavior consistent without new server permissions.
 - Standalone book sales pages share book-sales-ui for consent, PDF unlock, checkout and live price refresh; scoped sales styles preserve existing routes.
+- Sales discount references use bookPriceCents at the offer end date and the shared live clock so crossed prices and promotion labels disappear with the discount.
 - All checkout session creators use checkoutPaymentMethods for the same card and wallet policy, avoiding secondary methods on sibling flows.

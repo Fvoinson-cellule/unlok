@@ -207,14 +207,14 @@ function BookSalesPage() {
 <div className="sales-s40">
 <div className="sales-s41">
 <div className="k sales-s42">{"Pack RAMP"}</div>
-<div className="h sales-s43"><SalesPrice /></div>
+<div className="h sales-s43"><SalesPrice detailed /></div>
 <p className="sales-s44">{"40 exercices d’échauffement, 10 pour chaque lettre R, A, M, P."}</p>
 <SalesBuy className="btn btn-or sales-s45">{"Acheter le Pack RAMP"}</SalesBuy>
 </div>
 <div className="sales-s46">
 <span className="sales-s47">{"Le plus populaire"}</span>
 <div className="k sales-s5">{"Pack RAMP + Book de Tir"}</div>
-<div className="h sales-s43"><SalesPrice pack /></div>
+<div className="h sales-s43"><SalesPrice pack detailed /></div>
 <p className="sales-s48">{"L’échauffement et le tir, les deux books. "}<SalesSavings />{" de moins qu’en les achetant séparément."}</p>
 <SalesBuy pack className="btn btn-or sales-s45">{"Acheter le pack des 2 books"}</SalesBuy>
 </div>
