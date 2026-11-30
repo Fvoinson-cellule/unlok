@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Ajouter les quatre relances après Black Friday avec textes, visuels, Gmail et suivi séparé.
+- [x] Vérifier les segments et les actions sans envoi ni modification des vrais contacts.
+
 - [x] Créer les deux pages de vente fidèles aux fichiers fournis avec animations et extraits PDF sans vidéo.
 - [x] Relier les achats et limiter les paiements aux cartes et portefeuilles courants sur le site.
 - [x] Vérifier les pages sur mobile, les extraits, les paiements et la bascule des tarifs après Black Friday.

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { CheckCheck, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BfFollowUps } from "@/components/bf-follow-ups";
 import { deleteCustomers, getAdminData, markCustomerFollowedUp, moderateReview } from "@/lib/admin.functions";
 import { getBookFollowUpGroups, getDueFollowUps } from "@/lib/follow-up";
 
@@ -188,6 +189,7 @@ function Admin() {
             </div>
           ))}
           {!dueFollowUps.length && <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">Aucun contact à relancer aujourd'hui.</p>}
+          <BfFollowUps customers={data.customers} code={code} onRefresh={() => refresh()} />
         </div>
       ) : (
         <>

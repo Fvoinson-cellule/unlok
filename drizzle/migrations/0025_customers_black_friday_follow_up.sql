@@ -1,0 +1,1 @@
+ALTER TABLE public.customers ADD COLUMN followed_up_bf_at timestamp with time zone;

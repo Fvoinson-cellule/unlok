@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getBfMarkIds, isBfSegmentId, type BfSegmentId } from "./bf-follow-up";
 
 function check(code: unknown) {
   const expected = process.env["ADMIN_CODE"];
@@ -61,4 +62,23 @@ export const markCustomerFollowedUp = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const markBfFollowedUp = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string; segment: BfSegmentId; ids: string[] }) => {
+    if (!isBfSegmentId(d.segment) || !Array.isArray(d.ids) || d.ids.length > 5000 || !d.ids.every((id) => /^[0-9a-f-]{36}$/i.test(id))) throw new Error("ids");
+    return d;
+  })
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: customers, error: readError } = await supabaseAdmin.from("customers").select("*").order("created_at", { ascending: false }).limit(5000);
+    if (readError) throw new Error("Lecture impossible");
+    const ids = getBfMarkIds(customers ?? [], data.segment, data.ids);
+    if (!ids.length) return { ok: true, count: 0 };
+    const { error, count } = await supabaseAdmin.from("customers")
+      .update({ followed_up_bf_at: new Date().toISOString() }, { count: "exact" })
+      .in("id", ids).is("followed_up_bf_at", null);
+    if (error) throw new Error("Enregistrement impossible");
+    return { ok: true, count: count ?? 0 };
   });
