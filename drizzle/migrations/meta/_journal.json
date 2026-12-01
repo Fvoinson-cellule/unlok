@@ -183,6 +183,13 @@
       "when": 1796075573160,
       "tag": "0025_customers_black_friday_follow_up",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796117144993,
+      "tag": "0026_add_customers_followed_up_step2_at",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, CheckCheck, Copy, Download, Mail, Send } from "lucide-react";
+import { Check, CheckCheck, Copy, Download, FlaskConical, Mail, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { markBfFollowedUp, sendBfFollowUpSegment } from "@/lib/admin.functions";
-import { BF_OFFER_URL, getBfFollowUpGroups, type BfCustomer, type BfSegmentId } from "@/lib/bf-follow-up";
+import { markBfFollowedUp, sendBfFollowUpSegment, sendBfFollowUpTest } from "@/lib/admin.functions";
+import { BF_OFFER_URL, BF_TEST_RECIPIENT, getBfFollowUpGroups, type BfCustomer, type BfSegmentId } from "@/lib/bf-follow-up";
 import { BF_VISUALS, type BfVisualAsset } from "@/lib/bf-follow-up-email";
 
 export function BfFollowUps({ customers, code, onRefresh }: {
@@ -12,9 +12,11 @@ export function BfFollowUps({ customers, code, onRefresh }: {
   const groups = useMemo(() => getBfFollowUpGroups(customers), [customers]);
   const mark = useServerFn(markBfFollowedUp);
   const sendSegment = useServerFn(sendBfFollowUpSegment);
+  const sendTest = useServerFn(sendBfFollowUpTest);
   const [copied, setCopied] = useState<string | null>(null);
   const [busy, setBusy] = useState<BfSegmentId | null>(null);
   const [sending, setSending] = useState<BfSegmentId | null>(null);
+  const [testing, setTesting] = useState<BfSegmentId | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -77,10 +79,29 @@ export function BfFollowUps({ customers, code, onRefresh }: {
     }
   }
 
+  async function sendTestEmail(group: (typeof groups)[number]) {
+    setTesting(group.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await sendTest({ data: { code, segment: group.id } });
+      setNotice(`Email de test envoyé sur ${result.to} pour « ${group.label} ».`);
+    } catch {
+      setError("L'envoi du test via Gmail a échoué. Vérifie la connexion Gmail et réessaie.");
+    } finally {
+      setTesting(null);
+    }
+  }
+
+  const anyBusy = sending !== null || testing !== null || busy !== null;
+
   return (
-    <section className="mt-10 border-t border-border pt-8" aria-labelledby="bf-heading">
+    <section aria-labelledby="followups-heading">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="bf-heading" className="font-display text-3xl">Relances après Black Friday</h2>
+        <div>
+          <h2 id="followups-heading" className="font-display text-3xl">Relances par étape</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Les tests sont envoyés sur {BF_TEST_RECIPIENT} avec tous les visuels.</p>
+        </div>
         <span className="text-sm text-muted-foreground">{groups.reduce((count, group) => count + group.emails.length, 0)} contacts</span>
       </div>
       {notice && <p role="status" className="mb-4 text-sm text-primary">{notice}</p>}
@@ -88,46 +109,61 @@ export function BfFollowUps({ customers, code, onRefresh }: {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {groups.map((group) => (
           <article key={group.id} aria-label={group.label} className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-2xl">{group.label}</h3>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">{group.step}</span>
+                <h3 className="font-display text-2xl">{group.label}</h3>
+              </div>
               <span className="text-sm font-semibold text-primary">{group.emails.length} contacts</span>
             </div>
+            <p className="mb-4 text-xs text-muted-foreground">{group.audience}</p>
             <div className="flex flex-wrap gap-2">
-              <Button disabled={!group.ids.length || sending !== null || busy !== null} onClick={() => sendGroup(group)}>
+              <Button disabled={!group.ids.length || anyBusy} onClick={() => sendGroup(group)}>
                 <Send />{sending === group.id ? "Envoi en cours…" : "Envoyer automatiquement"}
               </Button>
-              {group.gmailUrl ? <Button variant="outline" asChild><a href={group.gmailUrl} target="_blank" rel="noopener noreferrer"><Mail />Ouvrir dans Gmail</a></Button>
-                : <Button variant="outline" disabled><Mail />Ouvrir dans Gmail</Button>}
-              <Button variant="outline" onClick={() => copy(`${group.id}:subject`, group.subject)}>
-                {copied === `${group.id}:subject` ? <Check /> : <Copy />}{copied === `${group.id}:subject` ? "Objet copié" : "Copier l'objet"}
-              </Button>
-              <Button variant="outline" onClick={() => copy(`${group.id}:body`, group.body)}>
-                {copied === `${group.id}:body` ? <Check /> : <Copy />}{copied === `${group.id}:body` ? "Texte copié" : "Copier le texte"}
+              <Button variant="outline" disabled={anyBusy} onClick={() => sendTestEmail(group)}>
+                <FlaskConical />{testing === group.id ? "Envoi du test…" : "M'envoyer un test"}
               </Button>
             </div>
-            <p className="mt-6 text-sm font-semibold">{group.subject}</p>
-            <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{group.body}</p>
-            <div className="mt-6 space-y-6">
-              {BF_VISUALS[group.id].map((asset, index) => {
-                const key = `${group.id}:${index}`;
-                return <figure key={key}>
-                  <img src={asset.url} alt={asset.label} loading="lazy" className="block h-auto w-full" />
-                  <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">{asset.label}</span>
-                    <Button size="sm" variant="outline" disabled={downloading !== null} onClick={() => download(asset, key)} aria-label={`Télécharger ${asset.label}`}>
-                      <Download />{downloading === key ? "Téléchargement…" : "Télécharger"}
-                    </Button>
-                  </figcaption>
-                </figure>;
-              })}
-            </div>
-            <div className="mt-6 border-t border-border pt-4">
-              <a href={BF_OFFER_URL} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary">{BF_OFFER_URL}</a>
-              <Button className="mt-3" size="sm" variant="ghost" onClick={() => copy(`${group.id}:url`, BF_OFFER_URL)}><Copy />{copied === `${group.id}:url` ? "Lien copié" : "Copier le lien du bouton"}</Button>
-            </div>
-            <Button className="mt-4" variant="outline" disabled={!group.ids.length || busy !== null || sending !== null} onClick={() => markGroup(group)}>
-              <CheckCheck />{busy === group.id ? "Enregistrement…" : "Marquer comme relancé"}
-            </Button>
+            <details className="mt-5 border-t border-border pt-3">
+              <summary className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-foreground">
+                Aperçu du message, visuels et options manuelles
+              </summary>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {group.gmailUrl ? <Button size="sm" variant="outline" asChild><a href={group.gmailUrl} target="_blank" rel="noopener noreferrer"><Mail />Ouvrir dans Gmail</a></Button>
+                  : <Button size="sm" variant="outline" disabled><Mail />Ouvrir dans Gmail</Button>}
+                <Button size="sm" variant="outline" onClick={() => copy(`${group.id}:subject`, group.subject)}>
+                  {copied === `${group.id}:subject` ? <Check /> : <Copy />}{copied === `${group.id}:subject` ? "Objet copié" : "Copier l'objet"}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => copy(`${group.id}:body`, group.body)}>
+                  {copied === `${group.id}:body` ? <Check /> : <Copy />}{copied === `${group.id}:body` ? "Texte copié" : "Copier le texte"}
+                </Button>
+                <Button size="sm" variant="outline" disabled={!group.ids.length || anyBusy} onClick={() => markGroup(group)}>
+                  <CheckCheck />{busy === group.id ? "Enregistrement…" : "Marquer comme relancé"}
+                </Button>
+              </div>
+              <p className="mt-5 text-sm font-semibold">{group.subject}</p>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{group.body}</p>
+              <div className="mt-5 space-y-5">
+                {BF_VISUALS[group.id].map((asset, index) => {
+                  const key = `${group.id}:${index}`;
+                  return <figure key={key}>
+                    <img src={asset.url} alt={asset.label} loading="lazy" className="block h-auto w-full" />
+                    <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">{asset.label}</span>
+                      <Button size="sm" variant="outline" disabled={downloading !== null} onClick={() => download(asset, key)} aria-label={`Télécharger ${asset.label}`}>
+                        <Download />{downloading === key ? "Téléchargement…" : "Télécharger"}
+                      </Button>
+                    </figcaption>
+                  </figure>;
+                })}
+              </div>
+              <div className="mt-5 border-t border-border pt-4">
+                <a href={BF_OFFER_URL} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary">{BF_OFFER_URL}</a>
+                <Button className="mt-2" size="sm" variant="ghost" onClick={() => copy(`${group.id}:url`, BF_OFFER_URL)}><Copy />{copied === `${group.id}:url` ? "Lien copié" : "Copier le lien du bouton"}</Button>
+              </div>
+              <p className="mt-3 min-w-0 break-all text-xs text-muted-foreground">{group.emails.length ? group.emails.join(", ") : "Aucun contact dans ce groupe."}</p>
+            </details>
           </article>
         ))}
       </div>

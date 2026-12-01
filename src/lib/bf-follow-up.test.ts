@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getBfFollowUpGroups, getBfMarkIds, type BfCustomer, type BfSegmentId } from "./bf-follow-up";
+import { BF_TEST_RECIPIENT, getBfFollowUpGroups, getBfMarkIds, getFollowUpColumn, type BfCustomer, type BfSegmentId } from "./bf-follow-up";
 
 function customer(id: string, email: string, overrides: Partial<BfCustomer> = {}): BfCustomer {
-  return { id, email, segment: "coach", detail: "Extrait Tir", source_id: `video-tir:${email}`, amount_cents: null, followed_up_at: null, followed_up_bf_at: null, created_at: "2026-11-30T21:00:00Z", ...overrides };
+  return { id, email, segment: "coach", detail: "Extrait Tir", source_id: `video-tir:${email}`, amount_cents: null, followed_up_at: null, followed_up_bf_at: null, followed_up_step2_at: null, created_at: "2026-11-30T21:00:00Z", ...overrides };
 }
 const purchase = (id: string, email: string, detail: string, amount = 1490) => customer(id, email, { detail, source_id: `stripe:${id}`, amount_cents: amount });
 function emails(rows: BfCustomer[], id: BfSegmentId) { return getBfFollowUpGroups(rows).find((g) => g.id === id)?.emails; }
@@ -23,16 +23,37 @@ describe("Post Black Friday exclusive segments", () => {
   it("prioritizes 3, 4, 1, 2 and emits only one segment per normalized email", () => {
     const rows = [customer("1", " Coach@example.com "), customer("2", "coach@example.com", { detail: "Extrait RAMP", source_id: "video-ramp:coach@example.com" }), purchase("3", "buyer@example.com", "Book Tir"), customer("4", "buyer@example.com")];
     expect(getBfFollowUpGroups(rows).map(({ id, emails, ids }) => ({ id, emails, ids }))).toEqual([
-      { id: 3, emails: ["buyer@example.com"], ids: ["3", "4"] }, { id: 4, emails: [], ids: [] },
-      { id: 1, emails: ["coach@example.com"], ids: ["1", "2"] }, { id: 2, emails: [], ids: [] },
+      { id: 1, emails: ["coach@example.com"], ids: ["1", "2"] },
+      { id: 2, emails: [], ids: [] },
+      { id: 5, emails: [], ids: [] },
+      { id: 6, emails: [], ids: [] },
+      { id: 3, emails: ["buyer@example.com"], ids: ["3", "4"] },
+      { id: 4, emails: [], ids: [] },
     ]);
   });
   it("excludes combined packs, owners of both books and opposite excerpt holders from cross selling", () => {
     const rows = [purchase("1", "pack@example.com", "Pack Book RAMP + Book Tir", 2490), purchase("2", "both@example.com", "Book Tir"), purchase("3", "both@example.com", "Book RAMP"), purchase("4", "t@example.com", "Book Tir"), customer("5", "t@example.com", { detail: "Extrait RAMP", source_id: "video-ramp:t@example.com" }), purchase("6", "r@example.com", "Book RAMP"), customer("7", "r@example.com")];
     expect(getBfFollowUpGroups(rows).flatMap((g) => g.emails)).toEqual([]);
   });
-  it("excludes an email when any of its records is already marked after Black Friday", () => {
-    expect(getBfFollowUpGroups([customer("1", "done@example.com"), customer("2", "DONE@example.com", { followed_up_bf_at: "2026-12-01T10:00:00Z" })]).flatMap((g) => g.emails)).toEqual([]);
+  it("moves excerpt leads to step 2 after step 1, then excludes them after step 2 or purchase", () => {
+    const step1DoneTir = [customer("1", "done@example.com"), customer("2", "DONE@example.com", { followed_up_bf_at: "2026-12-01T10:00:00Z" })];
+    expect(emails(step1DoneTir, 1)).toEqual([]);
+    expect(emails(step1DoneTir, 5)).toEqual(["done@example.com"]);
+
+    const step1DoneRamp = [customer("3", "ramp@example.com", { detail: "Extrait RAMP", source_id: "video-ramp:ramp@example.com", followed_up_bf_at: "2026-12-01T10:00:00Z" })];
+    expect(emails(step1DoneRamp, 6)).toEqual(["ramp@example.com"]);
+
+    const step2Done = [...step1DoneTir, customer("4", "done@example.com", { followed_up_step2_at: "2026-12-03T10:00:00Z" })];
+    expect(getBfFollowUpGroups(step2Done).flatMap((g) => g.emails)).toEqual([]);
+
+    const boughtAfterStep1 = [...step1DoneTir, purchase("5", "done@example.com", "Book Tir")];
+    expect(getBfFollowUpGroups(boughtAfterStep1).flatMap((g) => g.emails)).toEqual([]);
+  });
+  it("routes test emails to f.voinson@gmail.com and maps step 2 segments to followed_up_step2_at", () => {
+    expect(BF_TEST_RECIPIENT).toBe("f.voinson@gmail.com");
+    expect(getFollowUpColumn(1)).toBe("followed_up_bf_at");
+    expect(getFollowUpColumn(5)).toBe("followed_up_step2_at");
+    expect(getFollowUpColumn(6)).toBe("followed_up_step2_at");
   });
   it("excludes non book contacts and blank addresses", () => {
     expect(getBfFollowUpGroups([customer("1", "club@example.com", { segment: "club" }), customer("2", "player@example.com", { segment: "joueur" }), customer("3", " "), customer("4", "unknown@example.com", { detail: "Contact", source_id: null })]).flatMap((g) => g.emails)).toEqual([]);

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getBfFollowUpGroups, getBfMarkIds, isBfSegmentId, type BfSegmentId } from "./bf-follow-up";
+import { BF_TEST_RECIPIENT, getBfFollowUpGroups, getBfMarkIds, getFollowUpColumn, isBfSegmentId, type BfSegmentId } from "./bf-follow-up";
 import { buildBfFollowUpEmail, createGmailRawMessage } from "./bf-follow-up-email";
 
 function check(code: unknown) {
@@ -77,9 +77,12 @@ export const markBfFollowedUp = createServerFn({ method: "POST" })
     if (readError) throw new Error("Lecture impossible");
     const ids = getBfMarkIds(customers ?? [], data.segment, data.ids);
     if (!ids.length) return { ok: true, count: 0 };
+    const column = getFollowUpColumn(data.segment);
+    const now = new Date().toISOString();
+    const patch = column === "followed_up_step2_at" ? { followed_up_step2_at: now } : { followed_up_bf_at: now };
     const { error, count } = await supabaseAdmin.from("customers")
-      .update({ followed_up_bf_at: new Date().toISOString() }, { count: "exact" })
-      .in("id", ids).is("followed_up_bf_at", null);
+      .update(patch, { count: "exact" })
+      .in("id", ids).is(column, null);
     if (error) throw new Error("Enregistrement impossible");
     return { ok: true, count: count ?? 0 };
   });
@@ -133,14 +136,36 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
         .filter((c) => sentEmails.has(c.email.trim().toLowerCase()))
         .map((c) => c.id);
       if (idsToMark.length) {
+        const column = getFollowUpColumn(data.segment);
+        const now = new Date().toISOString();
+        const patch = column === "followed_up_step2_at" ? { followed_up_step2_at: now } : { followed_up_bf_at: now };
         const { error: markError } = await supabaseAdmin
           .from("customers")
-          .update({ followed_up_bf_at: new Date().toISOString() })
+          .update(patch)
           .in("id", idsToMark)
-          .is("followed_up_bf_at", null);
+          .is(column, null);
         if (markError) console.error("BF follow up mark error:", markError);
       }
     }
 
     return { ok: true, sent: sentEmails.size, failed };
+  });
+
+export const sendBfFollowUpTest = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string; segment: BfSegmentId }) => {
+    if (!isBfSegmentId(d.segment)) throw new Error("segment");
+    return d;
+  })
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { subject, text, html } = buildBfFollowUpEmail(data.segment);
+    const { sendGmailMessage } = await import("./gmail.server");
+    const raw = createGmailRawMessage({
+      to: BF_TEST_RECIPIENT,
+      subject: `Test · ${subject}`,
+      text,
+      html,
+    });
+    await sendGmailMessage(raw);
+    return { ok: true, to: BF_TEST_RECIPIENT };
   });

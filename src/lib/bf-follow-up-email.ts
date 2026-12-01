@@ -20,6 +20,8 @@ const cta: BfVisualAsset = { url: voirBooks.url, label: "Voir les books", filena
 export const BF_VISUALS: Record<BfSegmentId, BfVisualAsset[]> = {
   1: [{ url: bannerTir.url, label: "Bannière Tir", filename: "Banniere-1-relance-Tir.png" }, tir, prices, cta],
   2: [{ url: bannerRamp.url, label: "Bannière RAMP", filename: "Banniere-2-relance-RAMP.png" }, ramp, prices, cta],
+  5: [{ url: bannerCrossRamp.url, label: "Bannière échauffement", filename: "Banniere-3-RAMP-pour-ceux-du-Tir.png" }, ramp, prices, cta],
+  6: [{ url: bannerCrossTir.url, label: "Bannière séances de tir", filename: "Banniere-4-Tir-pour-ceux-du-RAMP.png" }, tir, prices, cta],
   3: [{ url: bannerCrossRamp.url, label: "Bannière échauffement", filename: "Banniere-3-RAMP-pour-ceux-du-Tir.png" }, ramp, cta],
   4: [{ url: bannerCrossTir.url, label: "Bannière séances de tir", filename: "Banniere-4-Tir-pour-ceux-du-RAMP.png" }, tir, cta],
 };
@@ -32,6 +34,14 @@ const EMAIL_COPY: Record<BfSegmentId, { intro: string; body: string; priceLine?:
   2: {
     intro: "Tu as téléchargé l'extrait du Book RAMP. Je voulais savoir si tu as pu l'utiliser pour préparer tes échauffements.",
     body: "Le Book complet, c'est 40 échauffements, 10 par lettre R A M P. Chacun assemble le sien comme il faut.",
+  },
+  5: {
+    intro: "Tu as téléchargé l'extrait du Book Tir récemment. Si tu veux aussi structurer tes débuts de séance sans perdre de temps, j'ai conçu un deuxième book dédié à l'échauffement.",
+    body: "Le Book RAMP, c'est 40 échauffements en 4 familles (10 par lettre R A M P) que j'utilise avec mes équipes. Tu pioches et tu assembles ta séance en quelques minutes.",
+  },
+  6: {
+    intro: "Tu as téléchargé l'extrait du Book RAMP récemment. Si tu veux aussi renouveler ton travail sur le tir avec tes joueurs, j'ai conçu un deuxième book dédié au tir.",
+    body: "Le Book Tir, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.",
   },
   3: {
     intro: "Merci d'avoir pris le Book Tir. Tes séances de tir sont prêtes, et pour l'échauffement ?",

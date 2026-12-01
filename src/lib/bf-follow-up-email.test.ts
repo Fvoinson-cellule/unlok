@@ -9,12 +9,15 @@ function decodeBase64Url(input: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-describe("Post Black Friday automated HTML emails", () => {
-  it("builds HTML and plain text with HTTPS visuals, offer link and no dashes for all 4 segments", () => {
+describe("Step automated HTML emails", () => {
+  it("builds HTML and plain text with HTTPS visuals, offer link and no dashes for all 6 steps", () => {
     for (const id of BF_SEGMENT_IDS) {
       const email = buildBfFollowUpEmail(id);
       expect(email.subject).toBe(BF_TEMPLATES[id].subject);
       expect(email.text).toBe(BF_TEMPLATES[id].body);
+      expect(BF_TEMPLATES[id].step).not.toMatch(/[-—–]/);
+      expect(BF_TEMPLATES[id].label).not.toMatch(/[-—–]/);
+      expect(BF_TEMPLATES[id].audience).not.toMatch(/[-—–]/);
       expect(email.subject).not.toMatch(/[-—–]/);
       expect(email.text).not.toMatch(/[-—–]/);
       expect(email.html).toContain(BF_OFFER_URL);
@@ -24,6 +27,8 @@ describe("Post Black Friday automated HTML emails", () => {
     }
     expect(BF_VISUALS[1]).toHaveLength(4);
     expect(BF_VISUALS[2]).toHaveLength(4);
+    expect(BF_VISUALS[5]).toHaveLength(4);
+    expect(BF_VISUALS[6]).toHaveLength(4);
     expect(BF_VISUALS[3]).toHaveLength(3);
     expect(BF_VISUALS[4]).toHaveLength(3);
   });

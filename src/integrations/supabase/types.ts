@@ -21,6 +21,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           club?: string | null
           created_at?: string
@@ -51,6 +52,7 @@ export type Database = {
           slot_id: string
           stripe_subscription_id: string | null
         }
+        ComputedFields: never
         Insert: {
           booking_type: string
           card_id?: string | null
@@ -126,6 +128,7 @@ export type Database = {
           total_sessions: number
           used_sessions: number
         }
+        ComputedFields: never
         Insert: {
           card_type: string
           checkout_session_id?: string | null
@@ -173,6 +176,7 @@ export type Database = {
           trial_price_eur: number
           trial_stripe_url: string
         }
+        ComputedFields: never
         Insert: {
           booking_open?: boolean
           capacity?: number
@@ -219,11 +223,13 @@ export type Database = {
           email: string
           followed_up_at: string | null
           followed_up_bf_at: string | null
+          followed_up_step2_at: string | null
           id: string
           name: string | null
           segment: string
           source_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number | null
           created_at?: string
@@ -231,6 +237,7 @@ export type Database = {
           email: string
           followed_up_at?: string | null
           followed_up_bf_at?: string | null
+          followed_up_step2_at?: string | null
           id?: string
           name?: string | null
           segment: string
@@ -243,6 +250,7 @@ export type Database = {
           email?: string
           followed_up_at?: string | null
           followed_up_bf_at?: string | null
+          followed_up_step2_at?: string | null
           id?: string
           name?: string | null
           segment?: string
@@ -259,6 +267,7 @@ export type Database = {
           phone: string | null
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -305,6 +314,7 @@ export type Database = {
           stripe_url: string
           time_label: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           created_at?: string
@@ -342,6 +352,7 @@ export type Database = {
           role: string | null
           topic: string
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean
           created_at?: string
@@ -370,6 +381,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           checkout_session_id?: string | null
           created_at?: string
@@ -402,6 +414,7 @@ export type Database = {
           trial_price_eur: number | null
           trial_stripe_url: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       coaching_upcoming_sessions: {
@@ -415,6 +428,7 @@ export type Database = {
           session_date: string | null
           slot_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       discovery_availability: {
@@ -430,6 +444,7 @@ export type Database = {
           stripe_url: string | null
           time_label: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }

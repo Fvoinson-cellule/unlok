@@ -6,6 +6,7 @@ import { CheckCheck, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BfFollowUps } from "@/components/bf-follow-ups";
 import { deleteCustomers, getAdminData, markCustomerFollowedUp, moderateReview } from "@/lib/admin.functions";
+import { getBfFollowUpGroups } from "@/lib/bf-follow-up";
 import { getBookFollowUpGroups, getDueFollowUps } from "@/lib/follow-up";
 
 export const Route = createFileRoute("/admin")({
@@ -52,6 +53,10 @@ function Admin() {
 
   const dueFollowUps = useMemo(() => getDueFollowUps(data?.customers ?? []), [data]);
   const followUpGroups = useMemo(() => getBookFollowUpGroups(dueFollowUps), [dueFollowUps]);
+  const stepFollowUpCount = useMemo(
+    () => getBfFollowUpGroups(data?.customers ?? []).reduce((sum, group) => sum + group.emails.length, 0),
+    [data],
+  );
   const rows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === tab), [data, tab]);
   const emails = useMemo(() => [...new Set(rows.map((r) => r.email))], [rows]);
 
@@ -127,7 +132,7 @@ function Admin() {
       <div className="mt-6 flex flex-wrap gap-2">
         <button onClick={() => setTab("relance")}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === "relance" ? "bg-primary text-primary-foreground" : "border border-border"}`}>
-          À relancer (J+2) · {dueFollowUps.length}
+          Relances · {stepFollowUpCount}
         </button>
         {SEGMENTS.map((s) => {
           const n = new Set(data.customers.filter((c) => c.segment === s.key).map((c) => c.email)).size;
@@ -141,55 +146,62 @@ function Admin() {
       </div>
       {tab === "relance" ? (
         <div className="mt-6 grid gap-3">
-          <div className="grid gap-4 border-b border-border pb-6 sm:grid-cols-2">
-            {followUpGroups.map((group) => {
-              const label = group.kind === "tir" ? "Tir" : "RAMP";
-              return (
-                <div key={group.kind} className="min-w-0">
-                  <h2 className="mb-3 font-display text-2xl">Book {label} · {group.emails.length}</h2>
+          <BfFollowUps customers={data.customers} code={code} onRefresh={() => refresh()} />
+          <details className="mt-8 rounded-xl border border-border p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-muted-foreground hover:text-foreground">
+              Suivi individuel J+2 ({dueFollowUps.length})
+            </summary>
+            <div className="mt-4 grid gap-3">
+              <div className="grid gap-4 border-b border-border pb-6 sm:grid-cols-2">
+                {followUpGroups.map((group) => {
+                  const label = group.kind === "tir" ? "Tir" : "RAMP";
+                  return (
+                    <div key={group.kind} className="min-w-0">
+                      <h3 className="mb-3 font-display text-2xl">Book {label} · {group.emails.length}</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {group.gmailUrl ? (
+                          <Button asChild>
+                            <a href={group.gmailUrl} target="_blank" rel="noopener noreferrer">
+                              <Mail aria-hidden="true" />Relancer tous les {label}
+                            </a>
+                          </Button>
+                        ) : (
+                          <Button disabled><Mail aria-hidden="true" />Relancer tous les {label}</Button>
+                        )}
+                        <Button variant="outline" disabled={!group.ids.length || markingId !== null}
+                          onClick={() => handleMarkGroup(group)}>
+                          <CheckCheck aria-hidden="true" />
+                          {markingId === group.kind ? "Enregistrement…" : `Valider les relances ${label}`}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {dueFollowUps.map((item) => (
+                <div key={item.customer.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span className="rounded bg-primary/15 px-2 py-0.5 font-semibold text-primary">{item.label}</span>
+                      <span>Inscrit le {new Date(item.customer.created_at).toLocaleDateString("fr-FR")} · J+{item.daysSince}</span>
+                    </div>
+                    <p className="mt-1 truncate text-sm font-semibold">{item.customer.email}</p>
+                  </div>
                   <div className="flex flex-wrap gap-2">
-                    {group.gmailUrl ? (
-                      <Button asChild>
-                        <a href={group.gmailUrl} target="_blank" rel="noopener noreferrer">
-                          <Mail aria-hidden="true" />Relancer tous les {label}
-                        </a>
-                      </Button>
-                    ) : (
-                      <Button disabled><Mail aria-hidden="true" />Relancer tous les {label}</Button>
-                    )}
-                    <Button variant="outline" disabled={!group.ids.length || markingId !== null}
-                      onClick={() => handleMarkGroup(group)}>
-                      <CheckCheck aria-hidden="true" />
-                      {markingId === group.kind ? "Enregistrement…" : `Valider les relances ${label}`}
-                    </Button>
+                    <a href={item.gmailUrl} target="_blank" rel="noopener noreferrer"
+                      className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                      Relancer
+                    </a>
+                    <button className={btn} disabled={markingId !== null}
+                      onClick={() => handleMarkFollowedUp(item.customer.id)}>
+                      {markingId === item.customer.id ? "Enregistrement…" : "Marquer comme relancé"}
+                    </button>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-          {dueFollowUps.map((item) => (
-            <div key={item.customer.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="rounded bg-primary/15 px-2 py-0.5 font-semibold text-primary">{item.label}</span>
-                  <span>Inscrit le {new Date(item.customer.created_at).toLocaleDateString("fr-FR")} · J+{item.daysSince}</span>
-                </div>
-                <p className="mt-1 truncate text-sm font-semibold">{item.customer.email}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <a href={item.gmailUrl} target="_blank" rel="noopener noreferrer"
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-                  Relancer
-                </a>
-                <button className={btn} disabled={markingId !== null}
-                  onClick={() => handleMarkFollowedUp(item.customer.id)}>
-                  {markingId === item.customer.id ? "Enregistrement…" : "Marquer comme relancé"}
-                </button>
-              </div>
+              ))}
+              {!dueFollowUps.length && <p className="text-sm text-muted-foreground">Aucun contact à relancer individuellement aujourd'hui.</p>}
             </div>
-          ))}
-          {!dueFollowUps.length && <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">Aucun contact à relancer aujourd'hui.</p>}
-          <BfFollowUps customers={data.customers} code={code} onRefresh={() => refresh()} />
+          </details>
         </div>
       ) : (
         <>

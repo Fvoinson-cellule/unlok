@@ -1,0 +1,1 @@
+ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS followed_up_step2_at TIMESTAMPTZ NULL;
