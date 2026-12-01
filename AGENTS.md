@@ -24,4 +24,4 @@
 - Sales discount references use bookPriceCents at the offer end date and the shared live clock so crossed prices and promotion labels disappear with the discount.
 - All checkout session creators use checkoutPaymentMethods for the same card and wallet policy, avoiding secondary methods on sibling flows.
 - Post Black Friday follow-ups use email-level exclusive segments in bf-follow-up, recheck eligibility before bulk marking followed_up_bf_at, and leave J+2 unchanged; this prevents duplicate recipients and stale purchase targeting.
-- Admin campaign visuals use CDN asset pointers and blob downloads, while Gmail composition stays plain text with Bcc and no signature; this preserves manual delivery and original image proportions.
+- Post Black Friday automated follow-ups send individual multipart HTML+text emails with HTTPS CDN visuals through the Gmail connector gateway and mark followed_up_bf_at only for succeeded recipients, keeping manual Gmail composition and downloads as fallback.

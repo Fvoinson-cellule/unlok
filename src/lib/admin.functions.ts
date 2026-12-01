@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getBfMarkIds, isBfSegmentId, type BfSegmentId } from "./bf-follow-up";
+import { getBfFollowUpGroups, getBfMarkIds, isBfSegmentId, type BfSegmentId } from "./bf-follow-up";
+import { buildBfFollowUpEmail, createGmailRawMessage } from "./bf-follow-up-email";
 
 function check(code: unknown) {
   const expected = process.env["ADMIN_CODE"];
@@ -81,4 +82,65 @@ export const markBfFollowedUp = createServerFn({ method: "POST" })
       .in("id", ids).is("followed_up_bf_at", null);
     if (error) throw new Error("Enregistrement impossible");
     return { ok: true, count: count ?? 0 };
+  });
+
+export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string; segment: BfSegmentId; ids: string[] }) => {
+    if (!isBfSegmentId(d.segment) || !Array.isArray(d.ids) || d.ids.length > 5000 || !d.ids.every((id) => /^[0-9a-f-]{36}$/i.test(id))) throw new Error("ids");
+    return d;
+  })
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: customers, error: readError } = await supabaseAdmin
+      .from("customers")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(5000);
+    if (readError) throw new Error("Lecture impossible");
+
+    const rows = customers ?? [];
+    const group = getBfFollowUpGroups(rows).find((g) => g.id === data.segment);
+    if (!group || !group.emails.length) return { ok: true, sent: 0, failed: 0 };
+
+    const selected = new Set(data.ids);
+    const eligibleEmails = new Set(
+      rows
+        .filter((c) => selected.has(c.id) && group.ids.includes(c.id))
+        .map((c) => c.email.trim().toLowerCase()),
+    );
+    const recipients = group.emails.filter((email) => eligibleEmails.has(email));
+    if (!recipients.length) return { ok: true, sent: 0, failed: 0 };
+
+    const { subject, text, html } = buildBfFollowUpEmail(data.segment);
+    const { sendGmailMessage } = await import("./gmail.server");
+
+    const sentEmails = new Set<string>();
+    let failed = 0;
+    for (const email of recipients) {
+      try {
+        const raw = createGmailRawMessage({ to: email, subject, text, html });
+        await sendGmailMessage(raw);
+        sentEmails.add(email);
+      } catch (err) {
+        console.error(`BF follow up send error for ${email}:`, err);
+        failed += 1;
+      }
+    }
+
+    if (sentEmails.size) {
+      const idsToMark = rows
+        .filter((c) => sentEmails.has(c.email.trim().toLowerCase()))
+        .map((c) => c.id);
+      if (idsToMark.length) {
+        const { error: markError } = await supabaseAdmin
+          .from("customers")
+          .update({ followed_up_bf_at: new Date().toISOString() })
+          .in("id", idsToMark)
+          .is("followed_up_bf_at", null);
+        if (markError) console.error("BF follow up mark error:", markError);
+      }
+    }
+
+    return { ok: true, sent: sentEmails.size, failed };
   });
