@@ -12,7 +12,7 @@ export const BF_REVIEW_URL = "https://unlokbasketball.com/coach#avis";
 export const BF_TEST_RECIPIENT = "f.voinson@gmail.com";
 export const STEP1_DELAY_DAYS = 2;
 export const STEP2_DELAY_DAYS = 5;
-export const REVIEW_DELAY_DAYS = 2;
+export const REVIEW_DELAY_DAYS = 3;
 
 export const BF_TEMPLATES: Record<BfSegmentId, { step: string; label: string; audience: string; subject: string; body: string }> = {
   1: {
@@ -58,9 +58,9 @@ export const BF_TEMPLATES: Record<BfSegmentId, { step: string; label: string; au
     body: "Salut,\n\nMerci d'avoir pris le Book RAMP. Tes échauffements sont prêts, et pour le tir ?\n\nLe Book Tir, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes.\n\nBook Tir : 14,90 €\n\nTu le trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   7: {
-    step: "Avis · J+2",
+    step: "Avis · J+3",
     label: "Demande d'avis clients",
-    audience: "Acheteurs d'un book ou du pack il y a au moins 2 jours (date seule)",
+    audience: "Acheteurs d'un book ou du pack depuis au moins 3 jours (date seule), tant que la demande n'a pas encore été envoyée",
     subject: "Ton avis compte sur les books Unlok",
     body: "Salut,\n\nMerci encore pour ta confiance sur les books Unlok. J'espère que tu as déjà pu tester des exercices avec ton équipe.\n\nSi tu as deux minutes, ton retour sur le terrain aide énormément d'autres coachs à découvrir la méthode.\n\nTu peux poster ton avis directement ici : https://unlokbasketball.com/coach#avis\n\nMerci d'avance et bonne séance,\n\nSportivement,",
   },

@@ -41,7 +41,7 @@ describe("Post Black Friday exclusive segments", () => {
     expect(emails([fiveDaysLateNight, fourDaysEarlyMorning, step1SameDay], 5, nowLate)).toEqual(["j5@example.com"]);
   });
   it("prioritizes 3, 4, 1, 2 and also includes eligible buyers in segment 7 review request", () => {
-    const rows = [customer("1", " Coach@example.com "), customer("2", "coach@example.com", { detail: "Extrait RAMP", source_id: "video-ramp:coach@example.com" }), purchase("3", "buyer@example.com", "Book Tir"), customer("4", "buyer@example.com")];
+    const rows = [customer("1", " Coach@example.com "), customer("2", "coach@example.com", { detail: "Extrait RAMP", source_id: "video-ramp:coach@example.com" }), purchase("3", "buyer@example.com", "Book Tir", 1490, "2026-11-28T10:00:00+01:00"), customer("4", "buyer@example.com")];
     expect(getBfFollowUpGroups(rows, NOW).map(({ id, emails, ids }) => ({ id, emails, ids }))).toEqual([
       { id: 1, emails: ["coach@example.com"], ids: ["1", "2"] },
       { id: 2, emails: [], ids: [] },
@@ -53,17 +53,18 @@ describe("Post Black Friday exclusive segments", () => {
     ]);
   });
   it("excludes combined packs, owners of both books and opposite excerpt holders from cross selling", () => {
-    const rows = [purchase("1", "pack@example.com", "Pack Book RAMP + Book Tir", 2490), purchase("2", "both@example.com", "Book Tir"), purchase("3", "both@example.com", "Book RAMP"), purchase("4", "t@example.com", "Book Tir"), customer("5", "t@example.com", { detail: "Extrait RAMP", source_id: "video-ramp:t@example.com" }), purchase("6", "r@example.com", "Book RAMP"), customer("7", "r@example.com")];
+    const rows = [purchase("1", "pack@example.com", "Pack Book RAMP + Book Tir", 2490, "2026-11-27T10:00:00+01:00"), purchase("2", "both@example.com", "Book Tir", 1490, "2026-11-27T10:00:00+01:00"), purchase("3", "both@example.com", "Book RAMP", 1490, "2026-11-27T10:00:00+01:00"), purchase("4", "t@example.com", "Book Tir", 1490, "2026-11-27T10:00:00+01:00"), customer("5", "t@example.com", { detail: "Extrait RAMP", source_id: "video-ramp:t@example.com" }), purchase("6", "r@example.com", "Book RAMP", 1490, "2026-11-27T10:00:00+01:00"), customer("7", "r@example.com")];
     expect(getBfFollowUpGroups(rows, NOW).filter((g) => g.id !== 7).flatMap((g) => g.emails)).toEqual([]);
     expect(emails(rows, 7)).toEqual(["both@example.com", "pack@example.com", "r@example.com", "t@example.com"]);
   });
-  it("includes buyers at J+2 in review request segment 7 and excludes them once followed_up_review_at is set", () => {
+  it("includes buyers from J+3 in review request segment 7, keeps them while never asked, and drops them once followed_up_review_at is set", () => {
     const rows = [
-      purchase("1", "ready@example.com", "Pack Book RAMP + Book Tir", 2490, "2026-11-29T23:50:00+01:00"),
-      purchase("2", "too-soon@example.com", "Book Tir", 1490, "2026-11-30T08:00:00+01:00"),
-      { ...purchase("3", "already@example.com", "Book RAMP", 1490, "2026-11-25T10:00:00+01:00"), followed_up_review_at: "2026-11-28T10:00:00+01:00" },
+      purchase("1", "ready@example.com", "Pack Book RAMP + Book Tir", 2490, "2026-11-28T23:50:00+01:00"),
+      purchase("2", "too-soon@example.com", "Book Tir", 1490, "2026-11-29T08:00:00+01:00"),
+      purchase("3", "long-ago@example.com", "Book RAMP", 1490, "2026-11-10T08:00:00+01:00"),
+      { ...purchase("4", "already@example.com", "Book RAMP", 1490, "2026-11-25T10:00:00+01:00"), followed_up_review_at: "2026-11-28T10:00:00+01:00" },
     ];
-    expect(emails(rows, 7)).toEqual(["ready@example.com"]);
+    expect(emails(rows, 7)).toEqual(["long-ago@example.com", "ready@example.com"]);
   });
   it("moves excerpt leads to step 2 after step 1, then excludes them after step 2 or purchase", () => {
     const step1DoneTir = [customer("1", "done@example.com", { created_at: "2026-11-26T10:00:00+01:00" }), customer("2", "DONE@example.com", { created_at: "2026-11-26T10:00:00+01:00", followed_up_bf_at: "2026-11-28T10:00:00+01:00" })];
