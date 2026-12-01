@@ -223,6 +223,7 @@ export type Database = {
           email: string
           followed_up_at: string | null
           followed_up_bf_at: string | null
+          followed_up_review_at: string | null
           followed_up_step2_at: string | null
           id: string
           name: string | null
@@ -237,6 +238,7 @@ export type Database = {
           email: string
           followed_up_at?: string | null
           followed_up_bf_at?: string | null
+          followed_up_review_at?: string | null
           followed_up_step2_at?: string | null
           id?: string
           name?: string | null
@@ -250,6 +252,7 @@ export type Database = {
           email?: string
           followed_up_at?: string | null
           followed_up_bf_at?: string | null
+          followed_up_review_at?: string | null
           followed_up_step2_at?: string | null
           id?: string
           name?: string | null

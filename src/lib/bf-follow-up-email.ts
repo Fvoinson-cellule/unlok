@@ -1,4 +1,4 @@
-import { BF_OFFER_URL, BF_TEMPLATES, type BfSegmentId } from "./bf-follow-up";
+import { BF_OFFER_URL, BF_REVIEW_URL, BF_TEMPLATES, type BfSegmentId } from "./bf-follow-up";
 import bannerTir from "@/assets/Banniere-1-relance-Tir.png.asset.json";
 import bannerRamp from "@/assets/Banniere-2-relance-RAMP.png.asset.json";
 import bannerCrossRamp from "@/assets/Banniere-3-RAMP-pour-ceux-du-Tir.png.asset.json";
@@ -24,6 +24,7 @@ export const BF_VISUALS: Record<BfSegmentId, BfVisualAsset[]> = {
   6: [{ url: bannerCrossTir.url, label: "Bannière séances de tir", filename: "Banniere-4-Tir-pour-ceux-du-RAMP.png" }, tir, prices, cta],
   3: [{ url: bannerCrossRamp.url, label: "Bannière échauffement", filename: "Banniere-3-RAMP-pour-ceux-du-Tir.png" }, ramp, cta],
   4: [{ url: bannerCrossTir.url, label: "Bannière séances de tir", filename: "Banniere-4-Tir-pour-ceux-du-RAMP.png" }, tir, cta],
+  7: [],
 };
 
 const EMAIL_COPY: Record<BfSegmentId, { intro: string; body: string; priceLine?: string }> = {
@@ -53,6 +54,10 @@ const EMAIL_COPY: Record<BfSegmentId, { intro: string; body: string; priceLine?:
     body: "Le Book Tir, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes.",
     priceLine: "Book Tir : 14,90 €",
   },
+  7: {
+    intro: "Merci encore pour ta confiance sur les books Unlok. J'espère que tu as déjà pu tester des exercices avec ton équipe.",
+    body: "Si tu as deux minutes, ton retour sur le terrain aide énormément d'autres coachs à découvrir la méthode.",
+  },
 };
 
 function escapeHtml(value: string): string {
@@ -70,6 +75,26 @@ function absoluteAssetUrl(path: string): string {
 export function buildBfFollowUpEmail(segment: BfSegmentId): { subject: string; text: string; html: string } {
   const template = BF_TEMPLATES[segment];
   const copy = EMAIL_COPY[segment];
+
+  if (segment === 7) {
+    const html = [
+      `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /></head>`,
+      `<body style="margin:0;padding:0;background-color:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111111;">`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#ffffff;">`,
+      `<tr><td align="center" style="padding:20px 12px;">`,
+      `<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;border-collapse:collapse;">`,
+      `<tr><td style="padding:0 0 14px 0;font-size:16px;line-height:1.6;color:#111111;">Salut,</td></tr>`,
+      `<tr><td style="padding:0 0 14px 0;font-size:16px;line-height:1.6;color:#111111;">${escapeHtml(copy.intro)}</td></tr>`,
+      `<tr><td style="padding:0 0 24px 0;font-size:16px;line-height:1.6;color:#111111;">${escapeHtml(copy.body)}</td></tr>`,
+      `<tr><td align="center" style="padding:4px 0 16px 0;"><a href="${BF_REVIEW_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#FD4005;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:6px;">Poster mon avis sur Unlok</a></td></tr>`,
+      `<tr><td align="center" style="padding:0 0 24px 0;font-size:14px;line-height:1.5;"><a href="${BF_REVIEW_URL}" target="_blank" rel="noopener noreferrer" style="color:#FD4005;font-weight:700;text-decoration:underline;">Accéder à la page d'avis sur unlokbasketball.com</a></td></tr>`,
+      `<tr><td style="padding:0 0 14px 0;font-size:16px;line-height:1.6;color:#111111;">Merci d'avance et bonne séance,</td></tr>`,
+      `<tr><td style="padding:0;font-size:16px;line-height:1.6;color:#111111;">Sportivement,</td></tr>`,
+      `</table></td></tr></table></body></html>`,
+    ].join("");
+    return { subject: template.subject, text: template.body, html };
+  }
+
   const assets = BF_VISUALS[segment];
   const banner = assets[0]!;
   const fiches = assets[1]!;

@@ -79,7 +79,12 @@ export const markBfFollowedUp = createServerFn({ method: "POST" })
     if (!ids.length) return { ok: true, count: 0 };
     const column = getFollowUpColumn(data.segment);
     const now = new Date().toISOString();
-    const patch = column === "followed_up_step2_at" ? { followed_up_step2_at: now } : { followed_up_bf_at: now };
+    const patch =
+      column === "followed_up_step2_at"
+        ? { followed_up_step2_at: now }
+        : column === "followed_up_review_at"
+          ? { followed_up_review_at: now }
+          : { followed_up_bf_at: now };
     const { error, count } = await supabaseAdmin.from("customers")
       .update(patch, { count: "exact" })
       .in("id", ids).is(column, null);
@@ -138,7 +143,12 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
       if (idsToMark.length) {
         const column = getFollowUpColumn(data.segment);
         const now = new Date().toISOString();
-        const patch = column === "followed_up_step2_at" ? { followed_up_step2_at: now } : { followed_up_bf_at: now };
+        const patch =
+          column === "followed_up_step2_at"
+            ? { followed_up_step2_at: now }
+            : column === "followed_up_review_at"
+              ? { followed_up_review_at: now }
+              : { followed_up_bf_at: now };
         const { error: markError } = await supabaseAdmin
           .from("customers")
           .update(patch)

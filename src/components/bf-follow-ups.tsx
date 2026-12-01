@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, CheckCheck, Copy, Download, FlaskConical, Mail, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { markBfFollowedUp, sendBfFollowUpSegment, sendBfFollowUpTest } from "@/lib/admin.functions";
-import { BF_OFFER_URL, BF_TEST_RECIPIENT, getBfFollowUpGroups, type BfCustomer, type BfSegmentId } from "@/lib/bf-follow-up";
+import { BF_OFFER_URL, BF_REVIEW_URL, BF_TEST_RECIPIENT, getBfFollowUpGroups, type BfCustomer, type BfSegmentId } from "@/lib/bf-follow-up";
 import { BF_VISUALS, type BfVisualAsset } from "@/lib/bf-follow-up-email";
 
 export function BfFollowUps({ customers, code, onRefresh }: {
@@ -144,24 +144,31 @@ export function BfFollowUps({ customers, code, onRefresh }: {
               </div>
               <p className="mt-5 text-sm font-semibold">{group.subject}</p>
               <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{group.body}</p>
-              <div className="mt-5 space-y-5">
-                {BF_VISUALS[group.id].map((asset, index) => {
-                  const key = `${group.id}:${index}`;
-                  return <figure key={key}>
-                    <img src={asset.url} alt={asset.label} loading="lazy" className="block h-auto w-full" />
-                    <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">{asset.label}</span>
-                      <Button size="sm" variant="outline" disabled={downloading !== null} onClick={() => download(asset, key)} aria-label={`Télécharger ${asset.label}`}>
-                        <Download />{downloading === key ? "Téléchargement…" : "Télécharger"}
-                      </Button>
-                    </figcaption>
-                  </figure>;
-                })}
-              </div>
-              <div className="mt-5 border-t border-border pt-4">
-                <a href={BF_OFFER_URL} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary">{BF_OFFER_URL}</a>
-                <Button className="mt-2" size="sm" variant="ghost" onClick={() => copy(`${group.id}:url`, BF_OFFER_URL)}><Copy />{copied === `${group.id}:url` ? "Lien copié" : "Copier le lien du bouton"}</Button>
-              </div>
+              {BF_VISUALS[group.id].length > 0 && (
+                <div className="mt-5 space-y-5">
+                  {BF_VISUALS[group.id].map((asset, index) => {
+                    const key = `${group.id}:${index}`;
+                    return <figure key={key}>
+                      <img src={asset.url} alt={asset.label} loading="lazy" className="block h-auto w-full" />
+                      <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs text-muted-foreground">{asset.label}</span>
+                        <Button size="sm" variant="outline" disabled={downloading !== null} onClick={() => download(asset, key)} aria-label={`Télécharger ${asset.label}`}>
+                          <Download />{downloading === key ? "Téléchargement…" : "Télécharger"}
+                        </Button>
+                      </figcaption>
+                    </figure>;
+                  })}
+                </div>
+              )}
+              {(() => {
+                const targetUrl = group.id === 7 ? BF_REVIEW_URL : BF_OFFER_URL;
+                return (
+                  <div className="mt-5 border-t border-border pt-4">
+                    <a href={targetUrl} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary">{targetUrl}</a>
+                    <Button className="mt-2" size="sm" variant="ghost" onClick={() => copy(`${group.id}:url`, targetUrl)}><Copy />{copied === `${group.id}:url` ? "Lien copié" : "Copier le lien du bouton"}</Button>
+                  </div>
+                );
+              })()}
               <p className="mt-3 min-w-0 break-all text-xs text-muted-foreground">{group.emails.length ? group.emails.join(", ") : "Aucun contact dans ce groupe."}</p>
             </details>
           </article>

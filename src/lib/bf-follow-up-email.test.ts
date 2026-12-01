@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BF_OFFER_URL, BF_SEGMENT_IDS, BF_TEMPLATES } from "./bf-follow-up";
+import { BF_OFFER_URL, BF_REVIEW_URL, BF_SEGMENT_IDS, BF_TEMPLATES } from "./bf-follow-up";
 import { BF_EMAIL_ORIGIN, BF_VISUALS, buildBfFollowUpEmail, createGmailRawMessage } from "./bf-follow-up-email";
 
 function decodeBase64Url(input: string): string {
@@ -10,7 +10,7 @@ function decodeBase64Url(input: string): string {
 }
 
 describe("Step automated HTML emails", () => {
-  it("builds HTML and plain text with HTTPS visuals, offer link and no dashes for all 6 steps", () => {
+  it("builds HTML and plain text with HTTPS visuals, links and no dashes for all 7 steps", () => {
     for (const id of BF_SEGMENT_IDS) {
       const email = buildBfFollowUpEmail(id);
       expect(email.subject).toBe(BF_TEMPLATES[id].subject);
@@ -20,7 +20,7 @@ describe("Step automated HTML emails", () => {
       expect(BF_TEMPLATES[id].audience).not.toMatch(/[-—–]/);
       expect(email.subject).not.toMatch(/[-—–]/);
       expect(email.text).not.toMatch(/[-—–]/);
-      expect(email.html).toContain(BF_OFFER_URL);
+      expect(email.html).toContain(id === 7 ? BF_REVIEW_URL : BF_OFFER_URL);
       for (const asset of BF_VISUALS[id]) {
         expect(email.html).toContain(`${BF_EMAIL_ORIGIN}${asset.url}`);
       }
@@ -31,6 +31,7 @@ describe("Step automated HTML emails", () => {
     expect(BF_VISUALS[6]).toHaveLength(4);
     expect(BF_VISUALS[3]).toHaveLength(3);
     expect(BF_VISUALS[4]).toHaveLength(3);
+    expect(BF_VISUALS[7]).toHaveLength(0);
   });
 
   it("encodes a valid multipart/alternative Gmail MIME payload with UTF-8 accents and euro sign", () => {
