@@ -120,8 +120,9 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
     const recipients = group.emails.filter((email) => eligibleEmails.has(email));
     if (!recipients.length) return { ok: true, sent: 0, failed: 0 };
 
-    const { subject, text, html } = buildBfFollowUpEmail(data.segment);
-    const { sendGmailMessage } = await import("./gmail.server");
+    const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
+    const signatureHtml = await getGmailSignature();
+    const { subject, text, html } = buildBfFollowUpEmail(data.segment, signatureHtml);
 
     const sentEmails = new Set<string>();
     let failed = 0;
@@ -168,8 +169,9 @@ export const sendBfFollowUpTest = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     check(data.code);
-    const { subject, text, html } = buildBfFollowUpEmail(data.segment);
-    const { sendGmailMessage } = await import("./gmail.server");
+    const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
+    const signatureHtml = await getGmailSignature();
+    const { subject, text, html } = buildBfFollowUpEmail(data.segment, signatureHtml);
     const raw = createGmailRawMessage({
       to: BF_TEST_RECIPIENT,
       subject: `Test · ${subject}`,

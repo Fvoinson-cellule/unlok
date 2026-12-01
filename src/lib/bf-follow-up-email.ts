@@ -72,9 +72,61 @@ function absoluteAssetUrl(path: string): string {
   return path.startsWith("http") ? path : `${BF_EMAIL_ORIGIN}${path}`;
 }
 
-export function buildBfFollowUpEmail(segment: BfSegmentId): { subject: string; text: string; html: string } {
+function sanitizeSignatureHtml(rawHtml: string): string {
+  return rawHtml
+    .trim()
+    .split(/(<[^>]+>)/g)
+    .map((part) => (part.startsWith("<") ? part : part.replace(/\s*[-—–]\s*/g, " ").replace(/ {2,}/g, " ")))
+    .join("");
+}
+
+function signatureHtmlToText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:div|p|tr|li)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function buildClosing(baseText: string, signatureHtml?: string | null): { text: string; htmlRows: string } {
+  const cleanHtml = signatureHtml?.trim() ? sanitizeSignatureHtml(signatureHtml) : "";
+  if (!cleanHtml) {
+    return {
+      text: baseText,
+      htmlRows: `<tr><td style="padding:0;font-size:16px;line-height:1.6;color:#111111;">Sportivement,</td></tr>`,
+    };
+  }
+
+  const signatureText = signatureHtmlToText(cleanHtml);
+  const hasClosing = /sportivement/i.test(signatureText);
+  const text = hasClosing
+    ? baseText.replace(/\n*Sportivement,\s*$/i, signatureText ? `\n\n${signatureText}` : "")
+    : signatureText
+      ? `${baseText}\n\n${signatureText}`
+      : baseText;
+
+  const signatureRow = `<tr><td style="padding:${hasClosing ? "4px" : "12px"} 0 0 0;font-size:16px;line-height:1.6;color:#111111;">${cleanHtml}</td></tr>`;
+  const htmlRows = hasClosing
+    ? signatureRow
+    : `<tr><td style="padding:0;font-size:16px;line-height:1.6;color:#111111;">Sportivement,</td></tr>${signatureRow}`;
+
+  return { text, htmlRows };
+}
+
+export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: string | null): { subject: string; text: string; html: string } {
   const template = BF_TEMPLATES[segment];
   const copy = EMAIL_COPY[segment];
+  const closing = buildClosing(template.body, signatureHtml);
 
   if (segment === 7) {
     const html = [
@@ -89,10 +141,10 @@ export function buildBfFollowUpEmail(segment: BfSegmentId): { subject: string; t
       `<tr><td align="center" style="padding:4px 0 16px 0;"><a href="${BF_REVIEW_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#FD4005;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:6px;">Poster mon avis sur Unlok</a></td></tr>`,
       `<tr><td align="center" style="padding:0 0 24px 0;font-size:14px;line-height:1.5;"><a href="${BF_REVIEW_URL}" target="_blank" rel="noopener noreferrer" style="color:#FD4005;font-weight:700;text-decoration:underline;">Accéder à la page d'avis sur unlokbasketball.com</a></td></tr>`,
       `<tr><td style="padding:0 0 14px 0;font-size:16px;line-height:1.6;color:#111111;">Merci d'avance et bonne séance,</td></tr>`,
-      `<tr><td style="padding:0;font-size:16px;line-height:1.6;color:#111111;">Sportivement,</td></tr>`,
+      closing.htmlRows,
       `</table></td></tr></table></body></html>`,
     ].join("");
-    return { subject: template.subject, text: template.body, html };
+    return { subject: template.subject, text: closing.text, html };
   }
 
   const assets = BF_VISUALS[segment];
@@ -126,11 +178,11 @@ export function buildBfFollowUpEmail(segment: BfSegmentId): { subject: string; t
     `<tr><td align="center" style="padding:4px 0 12px 0;"><a href="${BF_OFFER_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;"><img src="${absoluteAssetUrl(ctaAsset.url)}" alt="${escapeHtml(ctaAsset.label)}" width="280" style="display:block;width:100%;max-width:280px;height:auto;border:0;" /></a></td></tr>`,
     `<tr><td align="center" style="padding:0 0 24px 0;font-size:14px;line-height:1.5;"><a href="${BF_OFFER_URL}" target="_blank" rel="noopener noreferrer" style="color:#FD4005;font-weight:700;text-decoration:underline;">Voir les books sur unlokbasketball.com</a></td></tr>`,
     `<tr><td style="padding:0 0 14px 0;font-size:16px;line-height:1.6;color:#111111;">Une question ? Réponds simplement à ce mail, je lis tout.</td></tr>`,
-    `<tr><td style="padding:0;font-size:16px;line-height:1.6;color:#111111;">Sportivement,</td></tr>`,
+    closing.htmlRows,
     `</table></td></tr></table></body></html>`,
   ].join("");
 
-  return { subject: template.subject, text: template.body, html };
+  return { subject: template.subject, text: closing.text, html };
 }
 
 function utf8ToBase64(input: string): string {
