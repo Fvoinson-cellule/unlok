@@ -3,6 +3,7 @@ import { calendarDaysSince, detectFollowUpKind, type FollowUpCustomer } from "./
 export const BF_SEGMENT_IDS = [1, 2, 5, 6, 3, 4, 7] as const;
 export type BfSegmentId = (typeof BF_SEGMENT_IDS)[number];
 export type BfCustomer = FollowUpCustomer & {
+  name?: string | null;
   followed_up_bf_at: string | null;
   followed_up_step2_at?: string | null;
   followed_up_review_at?: string | null;

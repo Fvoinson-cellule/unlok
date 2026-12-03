@@ -2,12 +2,10 @@ import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { CheckCheck, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, Copy, Download, Mail, Search, Trash2 } from "lucide-react";
 import { BfFollowUps } from "@/components/bf-follow-ups";
-import { deleteCustomers, getAdminData, markCustomerFollowedUp, moderateReview } from "@/lib/admin.functions";
+import { deleteCustomers, getAdminData, moderateReview } from "@/lib/admin.functions";
 import { getBfFollowUpGroups } from "@/lib/bf-follow-up";
-import { getBookFollowUpGroups, getDueFollowUps } from "@/lib/follow-up";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -34,41 +32,87 @@ const SEGMENTS = [
   { key: "club", label: "Clubs", hint: "Ebook gratuit" },
 ] as const;
 
+type TabKey = "relance" | "avis" | (typeof SEGMENTS)[number]["key"];
+type CustomerRow = Data["customers"][number];
+
+function getContactBadge(row: CustomerRow): { label: string; paid: boolean } {
+  const detail = (row.detail ?? "").toLowerCase();
+  if (row.amount_cents != null) {
+    if (detail.includes("pack") || (detail.includes("tir") && detail.includes("ramp"))) {
+      return { label: "Pack complet", paid: true };
+    }
+    if (detail.includes("tir")) return { label: "Book Tir", paid: true };
+    if (detail.includes("ramp")) return { label: "Book RAMP", paid: true };
+    return { label: "Client", paid: true };
+  }
+  if (detail.includes("extrait")) {
+    if (detail.includes("tir")) return { label: "Extrait Tir", paid: false };
+    if (detail.includes("ramp")) return { label: "Extrait RAMP", paid: false };
+    return { label: "Extrait gratuit", paid: false };
+  }
+  if (row.segment === "club") return { label: "Guide gratuit", paid: false };
+  if (row.segment === "joueur") return { label: "Séance", paid: false };
+  return { label: "Contact", paid: false };
+}
+
+function cleanDetail(detail: string | null): string | null {
+  if (!detail) return null;
+  const stripped = detail.replace(/\s*·\s*Consentement emails.*$/i, "").trim();
+  return stripped || null;
+}
+
 function Admin() {
   const load = useServerFn(getAdminData);
   const moderate = useServerFn(moderateReview);
   const remove = useServerFn(deleteCustomers);
-  const markFollowedUp = useServerFn(markCustomerFollowedUp);
   const [code, setCode] = useState("");
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"relance" | (typeof SEGMENTS)[number]["key"]>("relance");
+  const [tab, setTab] = useState<TabKey>("relance");
+  const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
-  const [markingId, setMarkingId] = useState<string | null>(null);
 
   async function refresh(c = code) {
     setError(null);
     try { setData(await load({ data: { code: c } })); } catch { setError("Code incorrect."); }
   }
 
-  const dueFollowUps = useMemo(() => getDueFollowUps(data?.customers ?? []), [data]);
-  const followUpGroups = useMemo(() => getBookFollowUpGroups(dueFollowUps), [dueFollowUps]);
   const stepFollowUpCount = useMemo(
     () => getBfFollowUpGroups(data?.customers ?? []).reduce((sum, group) => sum + group.emails.length, 0),
     [data],
   );
-  const rows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === tab), [data, tab]);
-  const emails = useMemo(() => [...new Set(rows.map((r) => r.email))], [rows]);
+  const recentCount = useMemo(() => {
+    const weekAgo = Date.now() - 7 * 86_400_000;
+    return new Set(
+      (data?.customers ?? [])
+        .filter((c) => new Date(c.created_at).getTime() >= weekAgo)
+        .map((c) => c.email.trim().toLowerCase()),
+    ).size;
+  }, [data]);
+  const pendingReviewsCount = useMemo(
+    () => (data?.reviews ?? []).filter((r) => !r.approved).length,
+    [data],
+  );
+
+  const segmentRows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === tab), [data, tab]);
+  const rows = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return segmentRows;
+    return segmentRows.filter((r) =>
+      `${r.email} ${r.name ?? ""} ${r.detail ?? ""}`.toLowerCase().includes(term),
+    );
+  }, [segmentRows, query]);
+  const emails = useMemo(() => [...new Set(segmentRows.map((r) => r.email))], [segmentRows]);
 
   const duplicates = useMemo(() => {
     const seen = new Set<string>();
-    return [...rows].reverse().filter((r) => {
+    return [...segmentRows].reverse().filter((r) => {
       const k = r.email.trim().toLowerCase();
       if (seen.has(k)) return true;
       seen.add(k);
       return false;
     }).map((r) => r.id);
-  }, [rows]);
+  }, [segmentRows]);
 
   async function removeIds(ids: string[], msg: string) {
     if (!ids.length || !confirm(msg)) return;
@@ -76,36 +120,8 @@ function Admin() {
     refresh();
   }
 
-  async function handleMarkFollowedUp(id: string) {
-    setMarkingId(id);
-    try {
-      await markFollowedUp({ data: { code, id } });
-      await refresh();
-    } catch {
-      alert("Impossible d'enregistrer la relance.");
-    } finally {
-      setMarkingId(null);
-    }
-  }
-
-  async function handleMarkGroup(group: (typeof followUpGroups)[number]) {
-    const label = group.kind === "tir" ? "Tir" : "RAMP";
-    if (!group.ids.length || !confirm(`As tu envoyé la relance ${label} dans Gmail aux ${group.emails.length} contacts ?`)) return;
-    setMarkingId(group.kind);
-    try {
-      for (const id of group.ids) {
-        await markFollowedUp({ data: { code, id } });
-      }
-    } catch {
-      alert("Certaines relances n'ont pas pu être enregistrées. Les contacts restants pourront être validés à nouveau.");
-    } finally {
-      await refresh();
-      setMarkingId(null);
-    }
-  }
-
   function csv() {
-    const lines = [["date", "email", "nom", "détail", "montant €"], ...rows.map((r) => [
+    const lines = [["date", "email", "nom", "détail", "montant €"], ...segmentRows.map((r) => [
       new Date(r.created_at).toLocaleDateString("fr-FR"), r.email, r.name ?? "", r.detail ?? "",
       r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : "",
     ])].map((l) => l.map((v) => `"${String(v).replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`).join(";"));
@@ -127,8 +143,26 @@ function Admin() {
 
   const btn = "rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary";
   return (
-    <main className="mx-auto max-w-6xl px-6 py-12 font-body">
-      <h1 className="font-display text-4xl">Mes clients</h1>
+    <main className="mx-auto max-w-5xl px-4 py-8 font-body sm:px-6 sm:py-12">
+      <h1 className="font-display text-4xl">Espace Unlok</h1>
+
+      <div className="mt-5 grid grid-cols-3 gap-3">
+        <button onClick={() => setTab("relance")}
+          className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-primary sm:p-4">
+          <p className="text-xs text-muted-foreground">Relances prêtes</p>
+          <p className="mt-1 font-display text-3xl text-primary">{stepFollowUpCount}</p>
+        </button>
+        <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
+          <p className="text-xs text-muted-foreground">Nouveaux (7 jours)</p>
+          <p className="mt-1 font-display text-3xl">{recentCount}</p>
+        </div>
+        <button onClick={() => setTab("avis")}
+          className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-primary sm:p-4">
+          <p className="text-xs text-muted-foreground">Avis en attente</p>
+          <p className={`mt-1 font-display text-3xl ${pendingReviewsCount > 0 ? "text-primary" : ""}`}>{pendingReviewsCount}</p>
+        </button>
+      </div>
+
       <div className="mt-6 flex flex-wrap gap-2">
         <button onClick={() => setTab("relance")}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === "relance" ? "bg-primary text-primary-foreground" : "border border-border"}`}>
@@ -137,121 +171,116 @@ function Admin() {
         {SEGMENTS.map((s) => {
           const n = new Set(data.customers.filter((c) => c.segment === s.key).map((c) => c.email)).size;
           return (
-            <button key={s.key} onClick={() => setTab(s.key)}
+            <button key={s.key} onClick={() => { setTab(s.key); setQuery(""); }}
               className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === s.key ? "bg-primary text-primary-foreground" : "border border-border"}`}>
-              {s.label} · {n} <span className="font-normal opacity-70">({s.hint})</span>
+              {s.label} · {n}
             </button>
           );
         })}
+        <button onClick={() => setTab("avis")}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === "avis" ? "bg-primary text-primary-foreground" : "border border-border"}`}>
+          Avis · {data.reviews.length}
+        </button>
       </div>
+
       {tab === "relance" ? (
-        <div className="mt-6 grid gap-3">
+        <div className="mt-6">
           <BfFollowUps customers={data.customers} code={code} onRefresh={() => refresh()} />
-          <details className="mt-8 rounded-xl border border-border p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-muted-foreground hover:text-foreground">
-              Suivi individuel J+2 ({dueFollowUps.length})
-            </summary>
-            <div className="mt-4 grid gap-3">
-              <div className="grid gap-4 border-b border-border pb-6 sm:grid-cols-2">
-                {followUpGroups.map((group) => {
-                  const label = group.kind === "tir" ? "Tir" : "RAMP";
-                  return (
-                    <div key={group.kind} className="min-w-0">
-                      <h3 className="mb-3 font-display text-2xl">Book {label} · {group.emails.length}</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {group.gmailUrl ? (
-                          <Button asChild>
-                            <a href={group.gmailUrl} target="_blank" rel="noopener noreferrer">
-                              <Mail aria-hidden="true" />Relancer tous les {label}
-                            </a>
-                          </Button>
-                        ) : (
-                          <Button disabled><Mail aria-hidden="true" />Relancer tous les {label}</Button>
-                        )}
-                        <Button variant="outline" disabled={!group.ids.length || markingId !== null}
-                          onClick={() => handleMarkGroup(group)}>
-                          <CheckCheck aria-hidden="true" />
-                          {markingId === group.kind ? "Enregistrement…" : `Valider les relances ${label}`}
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
+        </div>
+      ) : tab === "avis" ? (
+        <section className="mt-6 grid gap-3">
+          {data.reviews.map((r) => (
+            <div key={r.id} className="rounded-xl border border-border bg-card p-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-primary">{"★".repeat(r.rating)}</span>
+                <span className="rounded bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
+                  {r.topic === "ramp" ? "Book RAMP" : r.topic === "tir" ? "Book Tir" : "Séances"}
+                </span>
+                <b>{r.name}</b>
+                {r.role && <span className="text-muted-foreground">· {r.role}</span>}
+                <span className="ml-auto text-xs text-muted-foreground">{r.approved ? "En ligne" : "En attente"}</span>
               </div>
-              {dueFollowUps.map((item) => (
-                <div key={item.customer.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="mt-2 text-sm text-muted-foreground">{r.message}</p>
+              <div className="mt-3 flex gap-2">
+                {r.approved
+                  ? <button className={btn} onClick={async () => { await moderate({ data: { code, id: r.id, action: "hide" } }); refresh(); }}>Masquer</button>
+                  : <button className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={async () => { await moderate({ data: { code, id: r.id, action: "approve" } }); refresh(); }}>Publier</button>}
+                <button className={btn} onClick={async () => { if (confirm("Supprimer cet avis ?")) { await moderate({ data: { code, id: r.id, action: "delete" } }); refresh(); } }}>Supprimer</button>
+              </div>
+            </div>
+          ))}
+          {!data.reviews.length && <p className="text-sm text-muted-foreground">Aucun avis pour l'instant.</p>}
+        </section>
+      ) : (
+        <section className="mt-6">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Rechercher un nom, un email ou un produit…"
+              className="w-full rounded-lg border border-border bg-card py-2.5 pl-9 pr-4 text-sm outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button className={`${btn} inline-flex items-center gap-1.5`} onClick={async () => { await navigator.clipboard.writeText(emails.join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+              {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copié !" : `Copier les ${emails.length} emails`}
+            </button>
+            <a className={`${btn} inline-flex items-center gap-1.5`} target="_blank" rel="noopener noreferrer" href={`https://mail.google.com/mail/?authuser=unlok.basketball@gmail.com&view=cm&fs=1&bcc=${encodeURIComponent(emails.join(","))}`}>
+              <Mail className="h-4 w-4" />Ouvrir dans Gmail
+            </a>
+            <button className={`${btn} inline-flex items-center gap-1.5`} onClick={csv}>
+              <Download className="h-4 w-4" />Excel
+            </button>
+            {duplicates.length > 0 && (
+              <button className={`${btn} inline-flex items-center gap-1.5`} onClick={() => removeIds(duplicates, `Supprimer ${duplicates.length} doublon(s) ? Le plus ancien de chaque email est gardé.`)}>
+                <Trash2 className="h-4 w-4" />Doublons ({duplicates.length})
+              </button>
+            )}
+          </div>
+
+          <div className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {rows.map((r) => {
+              const badge = getContactBadge(r);
+              const detail = cleanDetail(r.detail);
+              return (
+                <div key={r.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span className="rounded bg-primary/15 px-2 py-0.5 font-semibold text-primary">{item.label}</span>
-                      <span>Inscrit le {new Date(item.customer.created_at).toLocaleDateString("fr-FR")} · J+{item.daysSince}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded px-2 py-0.5 text-xs font-semibold ${badge.paid ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground"}`}>
+                        {badge.label}
+                      </span>
+                      {r.name && <span className="font-semibold">{r.name}</span>}
+                      <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("fr-FR")}</span>
                     </div>
-                    <p className="mt-1 truncate text-sm font-semibold">{item.customer.email}</p>
+                    <p className="mt-1 truncate text-sm text-foreground">{r.email}</p>
+                    {detail && <p className="mt-0.5 truncate text-xs text-muted-foreground">{detail}</p>}
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <a href={item.gmailUrl} target="_blank" rel="noopener noreferrer"
-                      className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-                      Relancer
-                    </a>
-                    <button className={btn} disabled={markingId !== null}
-                      onClick={() => handleMarkFollowedUp(item.customer.id)}>
-                      {markingId === item.customer.id ? "Enregistrement…" : "Marquer comme relancé"}
+                  <div className="flex shrink-0 items-center gap-4">
+                    <span className={`text-sm font-semibold ${badge.paid ? "text-primary" : "text-muted-foreground"}`}>
+                      {r.amount_cents != null ? `${(r.amount_cents / 100).toFixed(2)} €` : "Gratuit"}
+                    </span>
+                    <button
+                      className="text-xs text-muted-foreground hover:text-destructive"
+                      onClick={() => removeIds([r.id], `Supprimer ${r.email} ?`)}
+                    >
+                      Supprimer
                     </button>
                   </div>
                 </div>
-              ))}
-              {!dueFollowUps.length && <p className="text-sm text-muted-foreground">Aucun contact à relancer individuellement aujourd'hui.</p>}
-            </div>
-          </details>
-        </div>
-      ) : (
-        <>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a className={btn} href={`mailto:unlok.basketball@gmail.com?bcc=${encodeURIComponent(emails.join(","))}`}>Écrire via mon appli</a>
-            <a className={btn} target="_blank" rel="noopener noreferrer" href={`https://mail.google.com/mail/?authuser=unlok.basketball@gmail.com&view=cm&fs=1&bcc=${encodeURIComponent(emails.join(","))}`}>Ouvrir dans Gmail</a>
-            <button className={btn} onClick={async () => { await navigator.clipboard.writeText(emails.join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-              {copied ? "Copié !" : `Copier les ${emails.length} emails`}
-            </button>
-            <button className={btn} onClick={csv}>Télécharger (Excel)</button>
-            <button className={btn} disabled={!duplicates.length} onClick={() => removeIds(duplicates, `Supprimer ${duplicates.length} doublon(s) ? Le plus ancien de chaque email est gardé.`)}>
-              Supprimer les doublons ({duplicates.length})
-            </button>
+              );
+            })}
+            {!rows.length && (
+              <p className="p-6 text-center text-sm text-muted-foreground">
+                {query.trim() ? "Aucun contact trouvé pour cette recherche." : "Aucun contact pour l'instant."}
+              </p>
+            )}
           </div>
-          <div className="mt-6 overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-left text-sm">
-              <thead className="text-muted-foreground"><tr><th className="p-3">Date</th><th className="p-3">Email</th><th className="p-3">Nom</th><th className="p-3">Détail</th><th className="p-3">Montant</th><th className="p-3"></th></tr></thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border align-top">
-                    <td className="p-3 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("fr-FR")}</td>
-                    <td className="p-3">{r.email}</td><td className="p-3">{r.name}</td>
-                    <td className="p-3 text-muted-foreground">{r.detail}</td>
-                    <td className="p-3 whitespace-nowrap">{r.amount_cents != null ? `${(r.amount_cents / 100).toFixed(2)} €` : "Gratuit"}</td>
-                    <td className="p-3"><button className="text-xs text-muted-foreground underline hover:text-destructive" onClick={() => removeIds([r.id], `Supprimer ${r.email} ?`)}>Supprimer</button></td>
-                  </tr>
-                ))}
-                {!rows.length && <tr><td className="p-3 text-muted-foreground" colSpan={6}>Aucun contact pour l'instant.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        </>
+        </section>
       )}
-
-      <h2 className="mt-16 font-display text-3xl">Avis clients</h2>
-      <div className="mt-4 grid gap-3">
-        {data.reviews.map((r) => (
-          <div key={r.id} className="rounded-xl border border-border p-4">
-            <div className="text-sm"><span className="text-primary">{"★".repeat(r.rating)}</span> <span className="rounded bg-primary/15 px-2 py-0.5 text-xs text-primary">{r.topic === "ramp" ? "Book RAMP" : r.topic === "tir" ? "Book Tir" : "Séances"}</span> <b>{r.name}</b> {r.role && `· ${r.role}`} · {r.approved ? "En ligne" : "En attente"}</div>
-            <p className="mt-2 text-sm text-muted-foreground">{r.message}</p>
-            <div className="mt-3 flex gap-2">
-              {r.approved
-                ? <button className={btn} onClick={async () => { await moderate({ data: { code, id: r.id, action: "hide" } }); refresh(); }}>Masquer</button>
-                : <button className={btn} onClick={async () => { await moderate({ data: { code, id: r.id, action: "approve" } }); refresh(); }}>Publier</button>}
-              <button className={btn} onClick={async () => { if (confirm("Supprimer cet avis ?")) { await moderate({ data: { code, id: r.id, action: "delete" } }); refresh(); } }}>Supprimer</button>
-            </div>
-          </div>
-        ))}
-        {!data.reviews.length && <p className="text-sm text-muted-foreground">Aucun avis pour l'instant.</p>}
-      </div>
     </main>
   );
 }
