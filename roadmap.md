@@ -63,4 +63,4 @@
 
 
 - [x] Étendre l’offre au Pack à 19,90 € et afficher Tir à 9,90 € sur Coach et les pages de vente jusqu’au 8/12 à 17h.
-- [ ] Vérifier les prix, la fin automatique et publier.
+- [x] Vérifier les prix et la fin automatique, puis demander la publication.
