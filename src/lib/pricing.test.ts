@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookPriceCents, isBlackFriday, orderTotal, pricePerPerson } from "./pricing";
+import { bookPriceCents, isBlackFriday, isTirPromo, orderTotal, pricePerPerson } from "./pricing";
 
 describe("grille tarifaire", () => {
   it("individuel : 50 / 240 / 450", () => {
@@ -30,6 +30,24 @@ describe("grille tarifaire", () => {
     expect(bookPriceCents("tir", new Date("2026-12-01T00:00:00+01:00"))).toBe(1490);
     expect(bookPriceCents("tir", new Date("2027-01-01T00:30:00+01:00"))).toBe(1490);
     expect(bookPriceCents("tir", new Date("2028-06-01T12:00:00+02:00"))).toBe(1490);
+  });
+  it("offre limitée Book Tir : 9,90 € pendant la fenêtre puis 14,90 € à 17h00 pile", () => {
+    const before = new Date("2026-12-07T15:59:59+01:00");
+    const start = new Date("2026-12-07T16:00:00+01:00");
+    const during = new Date("2026-12-07T17:00:00+01:00");
+    const lastMinute = new Date("2026-12-08T16:59:00+01:00");
+    const end = new Date("2026-12-08T17:00:00+01:00");
+    expect(isTirPromo(before)).toBe(false);
+    expect(isTirPromo(start)).toBe(true);
+    expect(isTirPromo(end)).toBe(false);
+    expect(bookPriceCents("tir", during)).toBe(990);
+    expect(bookPriceCents("tir", lastMinute)).toBe(990);
+    expect(bookPriceCents("tir", end)).toBe(1490);
+  });
+  it("RAMP et pack conservent leurs tarifs normaux pendant l'offre Book Tir", () => {
+    const during = new Date("2026-12-08T16:59:00+01:00");
+    expect(bookPriceCents("ramp", during)).toBe(1490);
+    expect(bookPriceCents("pack", during)).toBe(2490);
   });
   it("pack : tarif normal permanent à 24,90 € après Black Friday", () => {
     expect(bookPriceCents("pack", new Date("2026-12-01T00:00:00+01:00"))).toBe(2490);

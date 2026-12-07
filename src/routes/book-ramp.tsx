@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { canonicalHead, bookCatalogStructuredData } from "@/lib/seo";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
 import { Button } from "@/components/ui/button";
-import { SalesExperience, SalesPrice, SalesSavings, SalesOffer, SalesBuy, SalesReceipt, SalesExcerpt } from "@/components/book-sales-ui";
+import { SalesExperience, SalesPrice, SalesPackDescription, SalesOffer, SalesBuy, SalesReceipt, SalesExcerpt } from "@/components/book-sales-ui";
 import logo from "@/assets/vente-logo.png.asset.json";
 import sheets from "@/assets/vente-maquette_ramp.jpg.asset.json";
 import phone from "@/assets/vente-telephone_ramp_gpt.jpg.asset.json";
@@ -215,7 +215,7 @@ function BookSalesPage() {
 <span className="sales-s47">{"Le plus populaire"}</span>
 <div className="k sales-s5">{"Pack RAMP + Book de Tir"}</div>
 <div className="h sales-s43"><SalesPrice pack detailed /></div>
-<p className="sales-s48">{"L’échauffement et le tir, les deux books. "}<SalesSavings />{" de moins qu’en les achetant séparément."}</p>
+<p className="sales-s48"><SalesPackDescription /></p>
 <SalesBuy pack className="btn btn-or sales-s45">{"Acheter le pack des 2 books"}</SalesBuy>
 </div>
 </div>

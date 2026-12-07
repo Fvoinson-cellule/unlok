@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
-import { BLACK_FRIDAY_ENDS_AT, bookPriceCents, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
+import { BLACK_FRIDAY_ENDS_AT, bookPriceCents, isBlackFriday, isTirPromo, type BookKey, type BookProduct } from "@/lib/pricing";
 import { consumeExcerptDownload, hasVideoAccess } from "@/lib/extrait-video-access";
 import { downloadPurchasedFiles } from "@/lib/purchased-downloads";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
@@ -11,6 +11,12 @@ import tirPdf from "@/assets/Extrait-Book-Tir-Unlok.pdf.asset.json";
 import rampPdf from "@/assets/Echauffement-defensif-RAMP-Unlok.pdf.asset.json";
 
 const SalesContext = createContext<{ book: BookKey; search: ExtraitSearch; now: Date; purchase: (product: BookProduct) => void } | null>(null);
+const TIR_PROMO_LABEL = "Offre jusqu'au 8 décembre, 17h";
+function salesDiscount(product: BookProduct, now: Date) {
+  if (isBlackFriday(now)) return "blackFriday";
+  if (product === "tir" && isTirPromo(now)) return "tirPromo";
+  return null;
+}
 function salesAmount(cents: number) {
   return `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }
@@ -38,12 +44,16 @@ export function SalesExperience({ book, search, children }: { book: BookKey; sea
   useEffect(() => {
     if (search.session_id) document.getElementById("prix")?.scrollIntoView();
   }, [search.session_id]);
+  const dialogProduct = product ?? book;
+  const dialogTirPromo = dialogProduct === "tir" && isTirPromo(now);
+  const dialogPrice = bookPriceCents(dialogProduct, now);
+  const dialogRegularPrice = bookPriceCents(dialogProduct, BLACK_FRIDAY_ENDS_AT);
   return <SalesContext.Provider value={{ book, search, now, purchase: setProduct }}>
     <div ref={root} className="book-sales"><SalesOffer banner />{children}</div>
     <Dialog open={product !== null} onOpenChange={(open) => { if (!open) setProduct(null); }}>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto bg-background text-foreground">
-        <DialogTitle className="font-display text-3xl">{product === "pack" ? "Pack RAMP + Book de Tir" : book === "tir" ? "Book de Tir" : "Pack RAMP"} · {salesAmount(bookPriceCents(product ?? book, now))}</DialogTitle>
-        <DialogDescription>Paiement sécurisé. Téléchargement des PDF après confirmation.</DialogDescription>
+        <DialogTitle className="font-display text-3xl">{product === "pack" ? "Pack RAMP + Book de Tir" : book === "tir" ? "Book de Tir" : "Pack RAMP"} · {dialogTirPromo && <del className="mr-3 text-xl font-normal text-muted-foreground"><span className="sr-only">Tarif habituel : </span>{salesAmount(dialogRegularPrice)}</del>}{salesAmount(dialogPrice)}</DialogTitle>
+        <DialogDescription>Paiement sécurisé. Téléchargement des PDF après confirmation.{dialogTirPromo && <span className="mt-2 block font-semibold text-primary">{TIR_PROMO_LABEL}</span>}</DialogDescription>
         {product && <CheckoutForm key={product} product={product} currentBook={book} returnPath={book === "tir" ? "/book-tir" : "/book-ramp"} />}
       </DialogContent>
     </Dialog>
@@ -55,23 +65,33 @@ export function SalesPrice({ pack = false, detailed = false }: { pack?: boolean;
   const product = pack ? "pack" : book;
   const current = bookPriceCents(product, now);
   const regular = bookPriceCents(product, BLACK_FRIDAY_ENDS_AT);
-  const discounted = isBlackFriday(now);
+  const discount = salesDiscount(product, now);
+  const discounted = discount !== null;
   return <span className={detailed ? "sales-price sales-price-detail" : "sales-price"}>
     {discounted && <span className="sales-price-reference"><span className="sr-only">Tarif habituel : </span><del>{salesAmount(regular)}</del></span>}
-    <span className={discounted ? "sales-price-current sales-price-discount" : "sales-price-current"}><span className="sr-only">{discounted ? "Prix Black Friday : " : "Prix : "}</span>{salesAmount(current)}</span>
-    {discounted && detailed && <span className="sales-price-note">Black Friday · {salesAmount(regular - current)} d’économie</span>}
+    <span className={discounted ? "sales-price-current sales-price-discount" : "sales-price-current"}><span className="sr-only">{discount === "blackFriday" ? "Prix Black Friday : " : discount === "tirPromo" ? "Prix en offre limitée : " : "Prix : "}</span>{salesAmount(current)}</span>
+    {discount === "blackFriday" && detailed && <span className="sales-price-note">Black Friday · {salesAmount(regular - current)} d’économie</span>}
+    {discount === "tirPromo" && detailed && <span className="sales-price-note">{TIR_PROMO_LABEL}</span>}
   </span>;
 }
-export function SalesSavings() {
-  const { now } = useSales();
-  return <>{salesAmount(bookPriceCents("tir", now) + bookPriceCents("ramp", now) - bookPriceCents("pack", now))}</>;
+export function SalesPackDescription() {
+  const { book, now } = useSales();
+  const savings = bookPriceCents("tir", now) + bookPriceCents("ramp", now) - bookPriceCents("pack", now);
+  const introduction = book === "tir" ? "Les deux books : l’échauffement RAMP et le tir. " : "L’échauffement et le tir, les deux books. ";
+  if (savings <= 0) return <>{introduction}{"Le pack reste au tarif normal de "}{salesAmount(bookPriceCents("pack", now))}{"."}</>;
+  return <>{introduction}{salesAmount(savings)}{" de moins qu’en les achetant séparément."}</>;
 }
 export function SalesOffer({ banner = false }: { banner?: boolean }) {
-  const { now } = useSales();
-  return isBlackFriday(now) ? <div className={banner ? "sales-offer-banner" : "sales-offer"}>
+  const { book, now } = useSales();
+  if (isBlackFriday(now)) return <div className={banner ? "sales-offer-banner" : "sales-offer"}>
     <strong>Black Friday · Dernier jour</strong>
     <span>Tarifs remisés jusqu’au 30 novembre à 23h59</span>
-  </div> : null;
+  </div>;
+  if (book === "tir" && isTirPromo(now)) return <div className={banner ? "sales-offer-banner" : "sales-offer"}>
+    <strong>Offre limitée sur le Book Tir</strong>
+    <span>{TIR_PROMO_LABEL}</span>
+  </div>;
+  return null;
 }
 export function SalesBuy({ pack = false, className, children }: { pack?: boolean; className?: string; children: ReactNode }) {
   const { book, purchase } = useSales();

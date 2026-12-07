@@ -7,6 +7,12 @@ describe("SEO des books", () => {
     expect(data.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["9.90", "9.90", "17.90"]);
     expect(data.itemListElement.every((entry) => entry.item.offers.priceValidUntil === "2026-11-30")).toBe(true);
   });
+  it("reflète l'offre limitée du Book Tir sans modifier RAMP ni le pack", () => {
+    const during = bookCatalogStructuredData(new Date("2026-12-08T16:59:00+01:00"));
+    expect(during.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "9.90", "24.90"]);
+    const after = bookCatalogStructuredData(new Date("2026-12-08T17:00:00+01:00"));
+    expect(after.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "14.90", "24.90"]);
+  });
   it("reflète les prix permanents : 14,90 / 14,90 / 24,90 sans expiration", () => {
     const data = bookCatalogStructuredData(new Date("2027-06-01T18:00:00+02:00"));
     expect(data.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "14.90", "24.90"]);
