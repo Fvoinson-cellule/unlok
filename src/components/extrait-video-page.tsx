@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useBookClock } from "@/hooks/use-book-clock";
 import { Check, Download } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { ReviewsSection } from "@/components/reviews-section";
@@ -7,7 +8,7 @@ import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { BOOKS, BOOK_PACK, isBlackFriday, type BookKey } from "@/lib/pricing";
+import { BOOKS, BOOK_PACK, formatBookPrice, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey } from "@/lib/pricing";
 import { hasVideoAccess, consumeExcerptDownload } from "@/lib/extrait-video-access";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
 
@@ -39,13 +40,15 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
   const [unlocked, setUnlocked] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [pdfStatus, setPdfStatus] = useState<"idle" | "loading" | "started" | "failed">("idle");
-  const [blackFriday, setBlackFriday] = useState(() => isBlackFriday());
+  const now = useBookClock();
+  const blackFriday = isBlackFriday(now);
+  const promo = isTirPromo(now);
+  const bookDiscount = blackFriday || (config.book === "tir" && promo);
   const returned = Boolean(search.session_id && search.product);
   const bookInfo = BOOKS[config.book];
 
   useEffect(() => {
     setUnlocked(hasVideoAccess(config.book));
-    setBlackFriday(isBlackFriday());
     setHydrated(true);
   }, [config.book]);
 
@@ -114,11 +117,11 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                   <p className="font-mono text-xs uppercase text-muted-foreground">{bookInfo.label} · PDF</p>
                   <h2 className="mt-3 font-display text-3xl">{config.bookCard.title}</h2>
                   <div className="mt-5 flex flex-wrap items-end gap-3">
-                    <span className="font-display text-5xl text-primary">{blackFriday ? bookInfo.blackFridayPrice : bookInfo.regularPrice}</span>
-                    {blackFriday && <span className="pb-1 text-muted-foreground line-through">{bookInfo.regularPrice}</span>}
+                    <span className="font-display text-5xl text-primary">{formatBookPrice(config.book, now)}</span>
+                    {bookDiscount && <span className="pb-1 text-muted-foreground line-through">{bookInfo.regularPrice}</span>}
                   </div>
-                  {blackFriday ? (
-                    <p className="mt-2 text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre</p>
+                  {bookDiscount ? (
+                    <p className="mt-2 text-sm font-semibold text-primary">{blackFriday ? "Offre Black Friday jusqu’au 30 novembre" : TIR_PROMO_LABEL}</p>
                   ) : null}
                   <p className="mb-6 mt-4 text-sm leading-6 text-muted-foreground">{config.bookCard.description}</p>
                   {search.session_id && search.product === config.book ? <BookDownload product={config.book} sessionId={search.session_id} /> : <CheckoutForm product={config.book} currentBook={config.book} returnPath={config.returnPath} />}
@@ -128,11 +131,13 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                   <p className="font-mono text-xs uppercase text-primary">Les deux books · 2 PDF</p>
                   <h2 className="mt-3 font-display text-3xl">{config.packCard.title}</h2>
                   <div className="mt-5 flex flex-wrap items-end gap-3">
-                    <span className="font-display text-5xl text-primary">{blackFriday ? BOOK_PACK.blackFridayPrice : BOOK_PACK.price}</span>
-                    <span className="pb-1 text-muted-foreground line-through">{blackFriday ? BOOK_PACK.price : "29,80 €"}</span>
+                    <span className="font-display text-5xl text-primary">{formatBookPrice("pack", now)}</span>
+                    <span className="pb-1 text-muted-foreground line-through">{blackFriday || promo ? BOOK_PACK.price : "29,80 €"}</span>
                   </div>
                   {blackFriday ? (
                     <p className="mt-2 text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre · 8 € de plus pour deux books</p>
+                  ) : promo ? (
+                    <p className="mt-2 text-sm font-semibold text-primary">{TIR_PROMO_LABEL}</p>
                   ) : (
                     <p className="mt-2 text-sm font-semibold text-primary">10 € de plus pour deux books</p>
                   )}

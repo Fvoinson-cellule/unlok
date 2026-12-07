@@ -22,6 +22,7 @@
 - Grouped book follow-ups derive recipients and record IDs from the existing due list, deduplicate emails in Bcc, and reuse the existing mark function only after explicit send confirmation; this keeps eligibility and manual delivery behavior consistent without new server permissions.
 - Standalone book sales pages share book-sales-ui for consent, PDF unlock, checkout and live price refresh; scoped sales styles preserve existing routes.
 - Sales discount references use bookPriceCents at the offer end date and the shared live clock so crossed prices and promotion labels disappear with the discount.
+- All book sales and excerpt pages use useBookClock for live offer refresh and bookPriceCents for displayed prices, preventing stale prices across sibling funnels.
 - All checkout session creators use checkoutPaymentMethods for the same card and wallet policy, avoiding secondary methods on sibling flows.
 - Post Black Friday follow-ups use email-level exclusive segments in bf-follow-up, recheck eligibility before bulk marking followed_up_bf_at, and leave J+2 unchanged; this prevents duplicate recipients and stale purchase targeting.
 - Post Black Friday automated follow-ups send individual multipart HTML+text emails with HTTPS CDN visuals through the Gmail connector gateway and mark followed_up_bf_at only for succeeded recipients, keeping manual Gmail composition and downloads as fallback.

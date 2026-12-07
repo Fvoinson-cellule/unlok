@@ -60,3 +60,7 @@
 - [x] Ajouter le Book Tir et le pack aux paiements, téléchargements et contacts admin.
 - [x] Renommer les entrées du menu en Joueur, Coach et Club, puis vérifier les parcours.
 - [x] Ajouter l'onglet À relancer (J+2) dans l'espace admin avec lien Gmail pré-rempli et bouton Marquer comme relancé.
+
+
+- [x] Étendre l’offre au Pack à 19,90 € et afficher Tir à 9,90 € sur Coach et les pages de vente jusqu’au 8/12 à 17h.
+- [ ] Vérifier les prix, la fin automatique et publier.

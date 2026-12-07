@@ -1,6 +1,6 @@
 import { canonicalHead, bookCatalogStructuredData } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useBookClock } from "@/hooks/use-book-clock";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
@@ -8,7 +8,7 @@ import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { Download } from "lucide-react";
 import { videoSource } from "@/lib/extrait-video.schema";
-import { BOOKS, BOOK_PACK, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
+import { BOOKS, BOOK_PACK, formatBookPrice, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
 
 type CoachSearch = { book?: BookKey | undefined; product?: BookProduct | undefined; session_id?: string | undefined; src?: string | undefined };
 
@@ -20,9 +20,9 @@ export const Route = createFileRoute("/coach")({
     meta: [
       ...canonicalHead("/coach").meta,
       { title: "Books pour coachs · RAMP, Tir et pack · Unlok" },
-      { name: "description", content: "Books RAMP et Tir pour préparer tes entraînements : extraits PDF gratuits et vidéos, books à 14,90 €, ou pack des deux à 24,90 €." },
+      { name: "description", content: "Books RAMP et Tir pour préparer tes entraînements : extraits PDF gratuits et vidéos, Book Tir, Book RAMP et pack des deux books." },
       { property: "og:title", content: "Books RAMP et Tir pour coachs · Unlok" },
-      { property: "og:description", content: "70 exercices prêts à l'emploi, deux extraits gratuits et un pack des deux books à 24,90 €." },
+      { property: "og:description", content: "70 exercices prêts à l'emploi, deux extraits gratuits et un pack des deux books." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -73,10 +73,10 @@ function Coach() {
   const book = search.book ?? "ramp";
   const content = CONTENT[book];
   const returnedProduct = search.product ?? book;
-  const [blackFriday, setBlackFriday] = useState(() => isBlackFriday());
-  useEffect(() => {
-    setBlackFriday(isBlackFriday());
-  }, []);
+  const now = useBookClock();
+  const blackFriday = isBlackFriday(now);
+  const promo = isTirPromo(now);
+  const bookDiscount = blackFriday || (book === "tir" && promo);
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground antialiased selection:bg-primary/20">
@@ -126,11 +126,11 @@ function Coach() {
                 <span className="size-1.5 rounded-full bg-primary" /> {content.badge}
               </div>
               <div className="mt-5 flex flex-wrap items-end gap-3">
-                {blackFriday ? (
+                {bookDiscount ? (
                   <>
-                    <span className="font-display text-5xl text-primary">{BOOKS[book].blackFridayPrice}</span>
+                    <span className="font-display text-5xl text-primary">{formatBookPrice(book, now)}</span>
                     <span className="pb-1 text-lg text-muted-foreground line-through">{BOOKS[book].regularPrice}</span>
-                    <span className="w-full text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre</span>
+                    <span className="w-full text-sm font-semibold text-primary">{blackFriday ? "Offre Black Friday jusqu’au 30 novembre" : TIR_PROMO_LABEL}</span>
                   </>
                 ) : <span className="font-display text-5xl text-primary">{BOOKS[book].regularPrice}</span>}
               </div>
@@ -164,9 +164,9 @@ function Coach() {
               {blackFriday ? "Offre Black Friday · Pack RAMP + Tir" : "Pack RAMP + Tir"}
             </div>
             <div className="mb-6 mt-3 flex flex-wrap items-end gap-3">
-              <span className="font-display text-5xl text-primary">{blackFriday ? BOOK_PACK.blackFridayPrice : BOOK_PACK.price}</span>
-              <span className="pb-1 text-lg text-muted-foreground line-through">{blackFriday ? BOOK_PACK.price : "29,80 €"}</span>
-              {blackFriday && <span className="w-full text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre</span>}
+              <span className="font-display text-5xl text-primary">{formatBookPrice("pack", now)}</span>
+              <span className="pb-1 text-lg text-muted-foreground line-through">{blackFriday || promo ? BOOK_PACK.price : "29,80 €"}</span>
+              {(blackFriday || promo) && <span className="w-full text-sm font-semibold text-primary">{blackFriday ? "Offre Black Friday jusqu’au 30 novembre" : TIR_PROMO_LABEL}</span>}
             </div>
             {search.session_id && returnedProduct === "pack"
               ? <BookDownload product="pack" sessionId={search.session_id} />

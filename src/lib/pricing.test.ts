@@ -44,10 +44,16 @@ describe("grille tarifaire", () => {
     expect(bookPriceCents("tir", lastMinute)).toBe(990);
     expect(bookPriceCents("tir", end)).toBe(1490);
   });
-  it("RAMP et pack conservent leurs tarifs normaux pendant l'offre Book Tir", () => {
+  it("RAMP conserve son tarif normal pendant l'offre", () => {
     const during = new Date("2026-12-08T16:59:00+01:00");
     expect(bookPriceCents("ramp", during)).toBe(1490);
-    expect(bookPriceCents("pack", during)).toBe(2490);
+  });
+  it("Pack à 19,90 € pendant la même fenêtre puis 24,90 € à 17h00 pile", () => {
+    expect(bookPriceCents("pack", new Date("2026-12-07T15:59:59+01:00"))).toBe(2490);
+    expect(bookPriceCents("pack", new Date("2026-12-07T16:00:00+01:00"))).toBe(1990);
+    expect(bookPriceCents("pack", new Date("2026-12-07T17:00:00+01:00"))).toBe(1990);
+    expect(bookPriceCents("pack", new Date("2026-12-08T16:59:00+01:00"))).toBe(1990);
+    expect(bookPriceCents("pack", new Date("2026-12-08T17:00:00+01:00"))).toBe(2490);
   });
   it("pack : tarif normal permanent à 24,90 € après Black Friday", () => {
     expect(bookPriceCents("pack", new Date("2026-12-01T00:00:00+01:00"))).toBe(2490);

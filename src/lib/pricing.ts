@@ -52,7 +52,7 @@ export function formatEuro(n: number): string {
 
 // Books numériques : tarifs normaux permanents, hors offres limitées.
 // Offre Black Friday du 27/11/2026 au 30/11/2026 inclus : books à 9,90 €, pack à 17,90 €.
-// Offre Book Tir du 07/12/2026 à 16h00 au 08/12/2026 à 17h00 exclu : 9,90 €.
+// Offre du 07/12/2026 à 16h00 au 08/12/2026 à 17h00 exclu : Tir 9,90 €, pack 19,90 €.
 // Hors offres, le pack reste à 24,90 € et donne accès aux deux PDF.
 export type BookKey = "ramp" | "tir";
 export type BookProduct = BookKey | "pack";
@@ -61,6 +61,7 @@ export const BLACK_FRIDAY_STARTS_AT = new Date("2026-11-27T00:00:00+01:00");
 export const BLACK_FRIDAY_ENDS_AT = new Date("2026-12-01T00:00:00+01:00");
 export const TIR_PROMO_STARTS_AT = new Date("2026-12-07T16:00:00+01:00");
 export const TIR_PROMO_ENDS_AT = new Date("2026-12-08T17:00:00+01:00");
+export const TIR_PROMO_LABEL = "Offre jusqu’au 8/12 à 17h";
 export const BOOKS = {
   ramp: {
     label: "Book RAMP",
@@ -101,10 +102,15 @@ export function isBookProduct(value: unknown): value is BookProduct {
 export function bookPriceCents(product: BookProduct, now: Date = new Date()): number {
   if (isBlackFriday(now)) return product === "pack" ? BOOK_PACK.blackFridayPriceCents : 990;
   if (product === "tir" && isTirPromo(now)) return 990;
+  if (product === "pack" && isTirPromo(now)) return 1990;
   if (product === "pack") return BOOK_PACK.priceCents;
   return 1490;
 }
 
 export function rampPriceCents(now: Date = new Date()): number {
   return bookPriceCents("ramp", now);
+}
+
+export function formatBookPrice(product: BookProduct, now: Date = new Date()): string {
+  return `${(bookPriceCents(product, now) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }

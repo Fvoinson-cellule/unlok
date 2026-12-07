@@ -3,18 +3,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
-import { BLACK_FRIDAY_ENDS_AT, bookPriceCents, isBlackFriday, isTirPromo, type BookKey, type BookProduct } from "@/lib/pricing";
+import { BLACK_FRIDAY_ENDS_AT, TIR_PROMO_LABEL, bookPriceCents, isBlackFriday, isTirPromo, type BookKey, type BookProduct } from "@/lib/pricing";
 import { consumeExcerptDownload, hasVideoAccess } from "@/lib/extrait-video-access";
 import { downloadPurchasedFiles } from "@/lib/purchased-downloads";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
+import { useBookClock } from "@/hooks/use-book-clock";
 import tirPdf from "@/assets/Extrait-Book-Tir-Unlok.pdf.asset.json";
 import rampPdf from "@/assets/Echauffement-defensif-RAMP-Unlok.pdf.asset.json";
 
 const SalesContext = createContext<{ book: BookKey; search: ExtraitSearch; now: Date; purchase: (product: BookProduct) => void } | null>(null);
-const TIR_PROMO_LABEL = "Offre jusqu'au 8 décembre, 17h";
+
 function salesDiscount(product: BookProduct, now: Date) {
   if (isBlackFriday(now)) return "blackFriday";
-  if (product === "tir" && isTirPromo(now)) return "tirPromo";
+  if ((product === "tir" || product === "pack") && isTirPromo(now)) return "tirPromo";
   return null;
 }
 function salesAmount(cents: number) {
@@ -28,24 +29,21 @@ function useSales() {
 
 export function SalesExperience({ book, search, children }: { book: BookKey; search: ExtraitSearch; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const [now, setNow] = useState(() => new Date());
+  const now = useBookClock();
   const [product, setProduct] = useState<BookProduct | null>(null);
   useEffect(() => {
-    const tick = () => setNow(new Date());
-    tick();
-    const interval = window.setInterval(tick, 1000);
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); }
     }), { threshold: 0.08 });
     root.current?.querySelectorAll(".sales-reveal").forEach((el) => observer.observe(el));
     root.current?.classList.add("sales-motion");
-    return () => { window.clearInterval(interval); observer.disconnect(); };
+    return () => { observer.disconnect(); };
   }, [book]);
   useEffect(() => {
     if (search.session_id) document.getElementById("prix")?.scrollIntoView();
   }, [search.session_id]);
   const dialogProduct = product ?? book;
-  const dialogTirPromo = dialogProduct === "tir" && isTirPromo(now);
+  const dialogTirPromo = (dialogProduct === "tir" || dialogProduct === "pack") && isTirPromo(now);
   const dialogPrice = bookPriceCents(dialogProduct, now);
   const dialogRegularPrice = bookPriceCents(dialogProduct, BLACK_FRIDAY_ENDS_AT);
   return <SalesContext.Provider value={{ book, search, now, purchase: setProduct }}>
@@ -82,13 +80,13 @@ export function SalesPackDescription() {
   return <>{introduction}{salesAmount(savings)}{" de moins qu’en les achetant séparément."}</>;
 }
 export function SalesOffer({ banner = false }: { banner?: boolean }) {
-  const { book, now } = useSales();
+  const { now } = useSales();
   if (isBlackFriday(now)) return <div className={banner ? "sales-offer-banner" : "sales-offer"}>
     <strong>Black Friday · Dernier jour</strong>
     <span>Tarifs remisés jusqu’au 30 novembre à 23h59</span>
   </div>;
-  if (book === "tir" && isTirPromo(now)) return <div className={banner ? "sales-offer-banner" : "sales-offer"}>
-    <strong>Offre limitée sur le Book Tir</strong>
+  if (isTirPromo(now)) return <div className={banner ? "sales-offer-banner" : "sales-offer"}>
+    <strong>Offre limitée sur le Book Tir et le Pack</strong>
     <span>{TIR_PROMO_LABEL}</span>
   </div>;
   return null;
