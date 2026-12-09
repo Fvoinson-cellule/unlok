@@ -6,6 +6,7 @@ import { Check, Copy, Download, Mail, Search, Trash2 } from "lucide-react";
 import { BfFollowUps } from "@/components/bf-follow-ups";
 import { deleteCustomers, getAdminData, moderateReview } from "@/lib/admin.functions";
 import { getBfFollowUpGroups } from "@/lib/bf-follow-up";
+import { countYesterdayContacts } from "@/lib/admin-stats";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -89,6 +90,7 @@ function Admin() {
         .map((c) => c.email.trim().toLowerCase()),
     ).size;
   }, [data]);
+  const yesterdayCount = useMemo(() => countYesterdayContacts(data?.customers ?? []), [data]);
   const pendingReviewsCount = useMemo(
     () => (data?.reviews ?? []).filter((r) => !r.approved).length,
     [data],
@@ -146,7 +148,7 @@ function Admin() {
     <main className="mx-auto max-w-5xl px-4 py-8 font-body sm:px-6 sm:py-12">
       <h1 className="font-display text-4xl">Espace Unlok</h1>
 
-      <div className="mt-5 grid grid-cols-3 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <button onClick={() => setTab("relance")}
           className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-primary sm:p-4">
           <p className="text-xs text-muted-foreground">Relances prêtes</p>
@@ -155,6 +157,10 @@ function Admin() {
         <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
           <p className="text-xs text-muted-foreground">Nouveaux (7 jours)</p>
           <p className="mt-1 font-display text-3xl">{recentCount}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
+          <p className="text-xs text-muted-foreground">Nouveaux (hier)</p>
+          <p className="mt-1 font-display text-3xl">{yesterdayCount}</p>
         </div>
         <button onClick={() => setTab("avis")}
           className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-primary sm:p-4">

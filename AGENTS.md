@@ -26,3 +26,4 @@
 - All checkout session creators use checkoutPaymentMethods for the same card and wallet policy, avoiding secondary methods on sibling flows.
 - Post Black Friday follow-ups use email-level exclusive segments in bf-follow-up, recheck eligibility before bulk marking followed_up_bf_at, and leave J+2 unchanged; this prevents duplicate recipients and stale purchase targeting.
 - Post Black Friday automated follow-ups send individual multipart HTML+text emails with HTTPS CDN visuals through the Gmail connector gateway and mark followed_up_bf_at only for succeeded recipients, keeping manual Gmail composition and downloads as fallback.
+- Admin yesterday statistics use admin-stats and the shared Paris calendar day helper, deduplicating normalized emails to match the existing contact counter.
