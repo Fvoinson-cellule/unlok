@@ -75,7 +75,7 @@ export const getBookDownload = createServerFn({ method: "POST" })
       }
       if (product === "tir" || product === "pack") {
         const asset = (await import("@/assets/Book-Tir-Unlok.pdf.asset.json")).default;
-        downloads.push({ label: "Book Tir · 30 exercices", url: asset.url, filename: "Book-Tir-Unlok.pdf" });
+        downloads.push({ label: "Book Tir · 40 exercices", url: asset.url, filename: "Book-Tir-Unlok.pdf" });
       }
       return { downloads };
     } catch (error) {

@@ -24,7 +24,7 @@ const RAMP_CONFIG: ExtraitVideoConfig = {
   },
   packCard: {
     title: "Book RAMP + Book Tir",
-    items: ["40 échauffements RAMP", "30 exercices de tir"],
+    items: ["40 échauffements RAMP", "40 exercices de tir"],
   },
 };
 

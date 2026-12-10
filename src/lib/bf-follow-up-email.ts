@@ -30,7 +30,7 @@ export const BF_VISUALS: Record<BfSegmentId, BfVisualAsset[]> = {
 const EMAIL_COPY: Record<BfSegmentId, { intro: string; body: string; priceLine?: string }> = {
   1: {
     intro: "Tu as téléchargé l'extrait du Book Tir. Je voulais savoir si tu as pu le tester avec tes joueurs.",
-    body: "Le Book complet, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.",
+    body: "Le Book complet, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.",
   },
   2: {
     intro: "Tu as téléchargé l'extrait du Book RAMP. Je voulais savoir si tu as pu l'utiliser pour préparer tes échauffements.",
@@ -42,7 +42,7 @@ const EMAIL_COPY: Record<BfSegmentId, { intro: string; body: string; priceLine?:
   },
   6: {
     intro: "Tu as téléchargé l'extrait du Book RAMP récemment. Si tu veux aussi renouveler ton travail sur le tir avec tes joueurs, j'ai conçu un deuxième book dédié au tir.",
-    body: "Le Book Tir, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.",
+    body: "Le Book Tir, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.",
   },
   3: {
     intro: "Merci d'avoir pris le Book Tir. Tes séances de tir sont prêtes, et pour l'échauffement ?",
@@ -51,7 +51,7 @@ const EMAIL_COPY: Record<BfSegmentId, { intro: string; body: string; priceLine?:
   },
   4: {
     intro: "Merci d'avoir pris le Book RAMP. Tes échauffements sont prêts, et pour le tir ?",
-    body: "Le Book Tir, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes.",
+    body: "Le Book Tir, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes.",
     priceLine: "Book Tir : 14,90 €",
   },
   7: {

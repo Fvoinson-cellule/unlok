@@ -21,7 +21,7 @@ export const BF_TEMPLATES: Record<BfSegmentId, { step: string; label: string; au
     label: "Relance Extrait Tir",
     audience: "Extrait Tir téléchargé il y a au moins 2 jours (date seule), sans achat",
     subject: "Tu as testé l'extrait du Book Tir ?",
-    body: "Salut,\n\nTu as téléchargé l'extrait du Book Tir. Je voulais savoir si tu as pu le tester avec tes joueurs.\n\nLe Book complet, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
+    body: "Salut,\n\nTu as téléchargé l'extrait du Book Tir. Je voulais savoir si tu as pu le tester avec tes joueurs.\n\nLe Book complet, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   2: {
     step: "Étape 1 · J+2",
@@ -42,7 +42,7 @@ export const BF_TEMPLATES: Record<BfSegmentId, { step: string; label: string; au
     label: "Découverte Tir après extrait RAMP",
     audience: "Extrait RAMP téléchargé il y a au moins 5 jours (date seule), étape 1 envoyée, sans achat",
     subject: "Et pour tes séances de tir ?",
-    body: "Salut,\n\nTu as téléchargé l'extrait du Book RAMP récemment. Si tu veux aussi renouveler ton travail sur le tir avec tes joueurs, j'ai conçu un deuxième book dédié au tir.\n\nLe Book Tir, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
+    body: "Salut,\n\nTu as téléchargé l'extrait du Book RAMP récemment. Si tu veux aussi renouveler ton travail sur le tir avec tes joueurs, j'ai conçu un deuxième book dédié au tir.\n\nLe Book Tir, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   3: {
     step: "Clients",
@@ -56,7 +56,7 @@ export const BF_TEMPLATES: Record<BfSegmentId, { step: string; label: string; au
     label: "Tir pour acheteurs du Book RAMP",
     audience: "Coachs ayant acheté le Book RAMP seul",
     subject: "Et tes séances de tir ?",
-    body: "Salut,\n\nMerci d'avoir pris le Book RAMP. Tes échauffements sont prêts, et pour le tir ?\n\nLe Book Tir, c'est 30 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes.\n\nBook Tir : 14,90 €\n\nTu le trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
+    body: "Salut,\n\nMerci d'avoir pris le Book RAMP. Tes échauffements sont prêts, et pour le tir ?\n\nLe Book Tir, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes.\n\nBook Tir : 14,90 €\n\nTu le trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   7: {
     step: "Avis · J+3",

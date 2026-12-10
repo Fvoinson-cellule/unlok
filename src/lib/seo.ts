@@ -46,7 +46,7 @@ export function bookCatalogStructuredData(now = new Date()) {
         "@type": "Product",
         "@id": `${SITE_ORIGIN}/coach#${product}`,
         name: product === "pack" ? BOOK_PACK.label : BOOKS[product].label,
-        description: product === "pack" ? "Book RAMP et Book Tir : deux PDF, 70 ressources basket." : product === "ramp" ? "40 échauffements basket au format PDF." : "30 exercices de tir et une boîte à outils au format PDF.",
+        description: product === "pack" ? "Book RAMP et Book Tir : deux PDF, 80 ressources basket." : product === "ramp" ? "40 échauffements basket au format PDF." : "40 exercices de tir et une boîte à outils au format PDF.",
         brand: { "@type": "Brand", name: "Unlok" },
         offers: {
           "@type": "Offer",

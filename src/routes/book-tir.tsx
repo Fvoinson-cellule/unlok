@@ -13,10 +13,10 @@ export const Route = createFileRoute("/book-tir")({
   links: canonicalHead("/book-tir").links,
   scripts: [{ type: "application/ld+json", children: JSON.stringify(bookCatalogStructuredData()) }],
   meta: [...canonicalHead("/book-tir").meta,
-   { title: "Book de Tir · 30 exercices basket · Unlok" },
-   { name: "description", content: "30 exercices de tir, des fiches PDF prêtes à animer et un extrait gratuit pour tes entraînements." },
-   { property: "og:title", content: "Book de Tir · 30 exercices basket · Unlok" },
-   { property: "og:description", content: "30 exercices de tir, des fiches PDF prêtes à animer et un extrait gratuit pour tes entraînements." },
+   { title: "Book de Tir · 40 exercices basket · Unlok" },
+   { name: "description", content: "40 exercices de tir, des fiches PDF prêtes à animer et un extrait gratuit pour tes entraînements." },
+   { property: "og:title", content: "Book de Tir · 40 exercices basket · Unlok" },
+   { property: "og:description", content: "40 exercices de tir, des fiches PDF prêtes à animer et un extrait gratuit pour tes entraînements." },
    { property: "og:type", content: "website" },
    { name: "twitter:card", content: "summary_large_image" }]
  }),
@@ -36,7 +36,7 @@ function BookSalesPage() {
 </div>
 <div className="sales-s7">
 <div className="k sales-s8">{"Le Book de Tir"}</div>
-<h1 className="h sales-s9 sales-reveal"><span className="sales-s10">{"30 exercices"}</span>{" de tir pour tes entraînements"}</h1>
+<h1 className="h sales-s9 sales-reveal"><span className="sales-s10">{"40 exercices"}</span>{" de tir pour tes entraînements"}</h1>
 <p className="sales-s11">{"Des fiches prêtes à animer, tirées de mes séances. Pour tous les niveaux, jeunes et seniors."}</p>
 <div className="sales-s12">
 <Button asChild variant="ghost"><a className="btn btn-or" href="#prix">{"Acheter le Book de Tir, "}<SalesPrice /></a></Button>
@@ -132,7 +132,7 @@ function BookSalesPage() {
 <div className="sales-s41">
 <div className="k sales-s42">{"Book de Tir"}</div>
 <div className="h sales-s43"><SalesPrice detailed /></div>
-<p className="sales-s44">{"30 exercices de tir et la boîte à outils de 10 leviers."}</p>
+<p className="sales-s44">{"40 exercices de tir et la boîte à outils de 10 leviers."}</p>
 <SalesBuy className="btn btn-or sales-s45">{"Acheter le Book de Tir"}</SalesBuy>
 </div>
 <div className="sales-s46">

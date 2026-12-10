@@ -22,7 +22,7 @@ export const Route = createFileRoute("/coach")({
       { title: "Books pour coachs · RAMP, Tir et pack · Unlok" },
       { name: "description", content: "Books RAMP et Tir pour préparer tes entraînements : extraits PDF gratuits et vidéos, Book Tir, Book RAMP et pack des deux books." },
       { property: "og:title", content: "Books RAMP et Tir pour coachs · Unlok" },
-      { property: "og:description", content: "70 exercices prêts à l'emploi, deux extraits gratuits et un pack des deux books." },
+      { property: "og:description", content: "80 exercices prêts à l'emploi, deux extraits gratuits et un pack des deux books." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -52,16 +52,16 @@ const CONTENT = {
     ],
   },
   tir: {
-    title: "30 exercices de tir.",
+    title: "40 exercices de tir.",
     description: "Des exercices pour tous les niveaux, jeunes et seniors, avec le but, la durée, le matériel, les consignes d'animation et des évolutions.",
-    badge: "Book complet · 30 exercices",
-    downloadNote: "PDF de 34 pages, téléchargement immédiat après paiement.",
+    badge: "Book complet · 40 exercices",
+    downloadNote: "PDF de 44 pages, téléchargement immédiat après paiement.",
     sectionEyebrow: "Dans le Book Tir",
     sectionTitle: "3 catégories + une boîte à outils.",
     steps: [
-      ["01", "Précision et rythme", "12 exercices pour travailler la gestuelle, la répétition et le rythme, seul ou à deux."],
-      ["02", "Tir sous opposition", "10 exercices pour lire son défenseur et tirer sous pression."],
-      ["03", "Tir en équipe et jeux", "8 jeux compétitifs pour tirer sous la pression du score et des coéquipiers."],
+      ["01", "Précision et rythme", "14 exercices pour travailler la gestuelle, la répétition et le rythme, seul ou à deux."],
+      ["02", "Tir sous opposition", "15 exercices pour lire son défenseur et tirer sous pression."],
+      ["03", "Tir en équipe et jeux", "11 jeux compétitifs pour tirer sous la pression du score et des coéquipiers."],
       ["+", "Boîte à outils & bonus", "10 leviers pour faire évoluer chaque exercice."],
     ],
   },
@@ -151,7 +151,7 @@ function Coach() {
             <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">La formule la plus complète</div>
             <h2 className="mt-4 font-display text-4xl tracking-tight md:text-5xl">Le pack des deux books.</h2>
             <p className="mt-4 max-w-[52ch] text-muted-foreground">
-              40 échauffements RAMP + 30 exercices de tir : 70 ressources pour construire tes séances, avec deux PDF à télécharger.
+              40 échauffements RAMP + 40 exercices de tir : 80 ressources pour construire tes séances, avec deux PDF à télécharger.
             </p>
             <ul className="mt-6 space-y-2 text-sm">
               <li><span className="mr-2 text-primary">✓</span> Book RAMP complet</li>

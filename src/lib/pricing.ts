@@ -71,7 +71,7 @@ export const BOOKS = {
   },
   tir: {
     label: "Book Tir",
-    checkoutName: "Book Tir UNLOK · 30 exercices (PDF)",
+    checkoutName: "Book Tir UNLOK · 40 exercices (PDF)",
     blackFridayPrice: "9,90 €",
     regularPrice: "14,90 €",
   },
