@@ -51,7 +51,9 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   const digitalProduct = session.metadata?.product;
   if (digitalProduct === "ramp" || digitalProduct === "tir" || digitalProduct === "pack") {
     const detail = digitalProduct === "ramp" ? "Book RAMP" : digitalProduct === "tir" ? "Book Tir" : "Pack Book RAMP + Book Tir";
-    await addCustomer("coach", detail);
+    // Le code promo validé par le serveur à la création du paiement est conservé avec la vente.
+    const promoCode = String(session.metadata?.promo_code ?? "");
+    await addCustomer("coach", /^[A-Z0-9]{3,20}$/.test(promoCode) ? `${detail} · code ${promoCode}` : detail);
     return;
   }
 

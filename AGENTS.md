@@ -27,3 +27,5 @@
 - Post Black Friday follow-ups use email-level exclusive segments in bf-follow-up, recheck eligibility before bulk marking followed_up_bf_at, and leave J+2 unchanged; this prevents duplicate recipients and stale purchase targeting.
 - Post Black Friday automated follow-ups send individual multipart HTML+text emails with HTTPS CDN visuals through the Gmail connector gateway and mark followed_up_bf_at only for succeeded recipients, keeping manual Gmail composition and downloads as fallback.
 - Admin yesterday statistics use admin-stats and the shared Paris calendar day helper, deduplicating normalized emails to match the existing contact counter.
+- Book promo codes are decided only by checkBookPromo in pricing.ts with a server-supplied time; the browser displays the server result and bookCheckoutParams refuses checkout for a rejected code, so displayed and charged prices match and the browser clock never sets a price.
+- A validated promo code travels in Stripe session metadata and the payment webhook appends it to customers.detail, because the sales table has no dedicated column and existing readers match detail by substring.

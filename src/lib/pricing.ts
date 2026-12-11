@@ -98,13 +98,47 @@ export function isBookProduct(value: unknown): value is BookProduct {
   return value === "ramp" || value === "tir" || value === "pack";
 }
 
-/** Prix en centimes d'un book ou du pack à une date donnée. */
-export function bookPriceCents(product: BookProduct, now: Date = new Date()): number {
+function publicBookPriceCents(product: BookProduct, now: Date): number {
   if (isBlackFriday(now)) return product === "pack" ? BOOK_PACK.blackFridayPriceCents : 990;
   if (product === "tir" && isTirPromo(now)) return 990;
   if (product === "pack" && isTirPromo(now)) return 1990;
   if (product === "pack") return BOOK_PACK.priceCents;
   return 1490;
+}
+
+// Code promo AVENT26 : Book RAMP à 9,90 € du lundi 14/12/2026 à 12h00 au mardi 15/12/2026 à 12h00 exclu (heure de Paris).
+// La validité se décide uniquement côté serveur : le navigateur affiche le résultat renvoyé, jamais son propre calcul.
+export const AVENT_CODE = "AVENT26";
+export const AVENT_STARTS_AT = new Date("2026-12-14T12:00:00+01:00");
+export const AVENT_ENDS_AT = new Date("2026-12-15T12:00:00+01:00");
+export const AVENT_PRICE_CENTS = 990;
+
+export type BookPromoResult =
+  | { status: "none" }
+  | { status: "valid"; code: string; priceCents: number; regularPriceCents: number }
+  | { status: "refused"; message: string };
+
+/** Code saisi, sans tenir compte des majuscules, des minuscules et des espaces autour. */
+export function normalizePromoCode(value: unknown): string {
+  return typeof value === "string" ? value.trim().toUpperCase() : "";
+}
+
+/** Décision unique pour un code promo : accepté avec son prix, ou refusé avec le message à afficher. */
+export function checkBookPromo(product: BookProduct, rawCode: unknown, now: Date): BookPromoResult {
+  const code = normalizePromoCode(rawCode);
+  if (!code) return { status: "none" };
+  if (code !== AVENT_CODE) return { status: "refused", message: "Ce code n'est pas valide." };
+  if (product !== "ramp") return { status: "refused", message: "Ce code est valable uniquement pour le Book RAMP." };
+  if (now < AVENT_STARTS_AT) return { status: "refused", message: "Ce code est valable à partir du lundi 14 décembre à 12h." };
+  if (now >= AVENT_ENDS_AT) return { status: "refused", message: "Ce code n'est plus valable." };
+  const regularPriceCents = publicBookPriceCents(product, now);
+  return { status: "valid", code, priceCents: Math.min(regularPriceCents, AVENT_PRICE_CENTS), regularPriceCents };
+}
+
+/** Prix en centimes d'un book ou du pack à une date donnée, avec un éventuel code promo. */
+export function bookPriceCents(product: BookProduct, now: Date = new Date(), promoCode?: unknown): number {
+  const promo = checkBookPromo(product, promoCode, now);
+  return promo.status === "valid" ? promo.priceCents : publicBookPriceCents(product, now);
 }
 
 export function rampPriceCents(now: Date = new Date()): number {

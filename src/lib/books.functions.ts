@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
-import { BOOKS, BOOK_PACK, bookPriceCents, isBookProduct, type BookProduct } from "@/lib/pricing";
-import { checkoutPaymentMethods, checkoutWalletOptions } from "@/lib/payment-methods";
+import { checkBookPromo, isBookProduct, normalizePromoCode, type BookProduct, type BookPromoResult } from "@/lib/pricing";
+import { bookCheckoutParams } from "@/lib/book-checkout.server";
 
 type Download = { label: string; url: string; filename: string };
 
@@ -10,35 +10,32 @@ function cookieName(product: BookProduct) {
   return `book_${product}_cs`;
 }
 
+// Le serveur décide seul si un code promo est valable et à quel prix : le navigateur affiche ce résultat.
+export const checkBookPromoCode = createServerFn({ method: "POST" })
+  .inputValidator((data: { product: string; code: string }) => {
+    if (!isBookProduct(data.product)) throw new Error("Invalid product");
+    return { product: data.product, code: normalizePromoCode(data.code).slice(0, 40) };
+  })
+  .handler(async ({ data }): Promise<BookPromoResult> => checkBookPromo(data.product, data.code, new Date()));
+
 export const createBookCheckout = createServerFn({ method: "POST" })
-  .inputValidator((data: { product: string; email: string; returnUrl: string; environment: StripeEnv }) => {
+  .inputValidator((data: { product: string; email: string; returnUrl: string; environment: StripeEnv; promoCode?: string }) => {
     if (!isBookProduct(data.product)) throw new Error("Invalid product");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) throw new Error("Invalid email");
     if (!/^https?:\/\//.test(data.returnUrl)) throw new Error("Invalid returnUrl");
     if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid env");
-    return { ...data, product: data.product, email: data.email.trim().toLowerCase().slice(0, 100) };
+    return { ...data, product: data.product, email: data.email.trim().toLowerCase().slice(0, 100), promoCode: normalizePromoCode(data.promoCode).slice(0, 40) };
   })
-  .handler(async ({ data }): Promise<{ clientSecret: string } | { error: string }> => {
+  .handler(async ({ data }): Promise<{ clientSecret: string } | { error: string; promoRefused?: boolean }> => {
     const { assertSameOrigin } = await import("@/lib/return-url.server");
     assertSameOrigin(data.returnUrl);
     try {
       const product = data.product;
-      const name = product === "pack" ? BOOK_PACK.checkoutName : BOOKS[product].checkoutName;
+      // Un code refusé arrête la commande : le prix affiché et le prix débité restent identiques.
+      const checkout = bookCheckoutParams({ product, email: data.email, returnUrl: data.returnUrl, promoCode: data.promoCode }, new Date());
+      if ("error" in checkout) return { error: checkout.error, promoRefused: true };
       const stripe = createStripeClient(data.environment);
-      const session = await stripe.checkout.sessions.create({
-        line_items: [{
-          price_data: { currency: "eur", product_data: { name }, unit_amount: bookPriceCents(product) },
-          quantity: 1,
-        }],
-        mode: "payment",
-        payment_method_types: checkoutPaymentMethods(),
-        wallet_options: checkoutWalletOptions(),
-        ui_mode: "embedded_page",
-        return_url: data.returnUrl,
-        customer_email: data.email,
-        payment_intent_data: { description: name },
-        metadata: { product },
-      } as Parameters<typeof stripe.checkout.sessions.create>[0]);
+      const session = await stripe.checkout.sessions.create(checkout.params as unknown as Parameters<typeof stripe.checkout.sessions.create>[0]);
       // Lie ce paiement au navigateur de l'acheteur avant d'autoriser le téléchargement.
       setCookie(cookieName(product), session.id, { httpOnly: true, secure: true, sameSite: "none", path: "/", maxAge: 60 * 60 * 24 * 30 });
       return { clientSecret: session.client_secret ?? "" };

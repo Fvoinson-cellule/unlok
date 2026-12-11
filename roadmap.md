@@ -64,3 +64,6 @@
 
 - [x] Étendre l’offre au Pack à 19,90 € et afficher Tir à 9,90 € sur Coach et les pages de vente jusqu’au 8/12 à 17h.
 - [x] Vérifier les prix et la fin automatique, puis demander la publication.
+
+- [x] Ajouter le code AVENT26 sur le Book RAMP à 9,90 € du 14/12 à 12h au 15/12 à 12h, vérifié par le serveur et enregistré avec la vente.
+- [x] Vérifier les bornes horaires, le montant envoyé à Stripe et l'absence de 9,90 € sans code.

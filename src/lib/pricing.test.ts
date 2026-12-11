@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookPriceCents, isBlackFriday, isTirPromo, orderTotal, pricePerPerson } from "./pricing";
+import { bookPriceCents, checkBookPromo, isBlackFriday, isTirPromo, orderTotal, pricePerPerson } from "./pricing";
 
 describe("grille tarifaire", () => {
   it("individuel : 50 / 240 / 450", () => {
@@ -75,5 +75,47 @@ describe("grille tarifaire", () => {
     expect(bookPriceCents("pack", end)).toBe(1790);
     expect(bookPriceCents("tir", after)).toBe(1490);
     expect(bookPriceCents("pack", after)).toBe(2490);
+  });
+});
+
+describe("code promo AVENT26 sur le Book RAMP", () => {
+  const before = new Date("2026-12-14T11:59:00+01:00");
+  const start = new Date("2026-12-14T12:00:00+01:00");
+  const lastMinute = new Date("2026-12-15T11:59:00+01:00");
+  const end = new Date("2026-12-15T12:00:00+01:00");
+  it("lundi 14 : refusé à 11h59, accepté à 12h00", () => {
+    expect(checkBookPromo("ramp", "AVENT26", before)).toEqual({ status: "refused", message: "Ce code est valable à partir du lundi 14 décembre à 12h." });
+    expect(checkBookPromo("ramp", "AVENT26", start)).toEqual({ status: "valid", code: "AVENT26", priceCents: 990, regularPriceCents: 1490 });
+    expect(bookPriceCents("ramp", before, "AVENT26")).toBe(1490);
+    expect(bookPriceCents("ramp", start, "AVENT26")).toBe(990);
+  });
+  it("mardi 15 : accepté à 11h59, refusé à 12h00", () => {
+    expect(bookPriceCents("ramp", lastMinute, "AVENT26")).toBe(990);
+    expect(checkBookPromo("ramp", "AVENT26", end)).toEqual({ status: "refused", message: "Ce code n'est plus valable." });
+    expect(bookPriceCents("ramp", end, "AVENT26")).toBe(1490);
+  });
+  it("les bornes suivent l'heure de Paris, quel que soit le fuseau de la machine", () => {
+    expect(checkBookPromo("ramp", "AVENT26", new Date("2026-12-14T10:59:59Z")).status).toBe("refused");
+    expect(checkBookPromo("ramp", "AVENT26", new Date("2026-12-14T11:00:00Z")).status).toBe("valid");
+    expect(checkBookPromo("ramp", "AVENT26", new Date("2026-12-15T10:59:59Z")).status).toBe("valid");
+    expect(checkBookPromo("ramp", "AVENT26", new Date("2026-12-15T11:00:00Z")).status).toBe("refused");
+  });
+  it("accepte le code sans tenir compte des majuscules, minuscules et espaces autour", () => {
+    expect(bookPriceCents("ramp", start, "  avent26 ")).toBe(990);
+    expect(bookPriceCents("ramp", start, "Avent26")).toBe(990);
+  });
+  it("sans code ou avec un autre code, rien ne passe à 9,90 €", () => {
+    expect(bookPriceCents("ramp", start)).toBe(1490);
+    expect(bookPriceCents("ramp", start, "")).toBe(1490);
+    expect(bookPriceCents("ramp", start, "AVENT25")).toBe(1490);
+    expect(checkBookPromo("ramp", "AVENT25", start).status).toBe("refused");
+  });
+  it("ne s'applique ni au Book Tir ni au pack", () => {
+    expect(bookPriceCents("tir", start, "AVENT26")).toBe(1490);
+    expect(bookPriceCents("pack", start, "AVENT26")).toBe(2490);
+    expect(checkBookPromo("tir", "AVENT26", start).status).toBe("refused");
+    expect(checkBookPromo("pack", "AVENT26", start).status).toBe("refused");
+    expect(bookPriceCents("tir", start)).toBe(1490);
+    expect(bookPriceCents("pack", start)).toBe(2490);
   });
 });

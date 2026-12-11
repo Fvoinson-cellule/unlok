@@ -1,12 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
-import { createBookCheckout, getBookDownload } from "@/lib/books.functions";
-import type { BookKey, BookProduct } from "@/lib/pricing";
+import { checkBookPromoCode, createBookCheckout, getBookDownload } from "@/lib/books.functions";
+import type { BookKey, BookProduct, BookPromoResult } from "@/lib/pricing";
 import { getVideoEmail, VIDEO_EMAIL_EVENT } from "@/lib/extrait-video-access";
 import { claimPurchaseDownload, downloadPurchasedFiles } from "@/lib/purchased-downloads";
+
+function formatCents(cents: number) {
+  return `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+}
 
 export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { product: BookProduct; currentBook: BookKey; returnPath?: "/coach" | "/extrait-tir" | "/extrait-ramp" | "/book-tir" | "/book-ramp" }) {
   const [email, setEmail] = useState("");
@@ -15,6 +20,24 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && cgv;
+  // Code promo : réservé au Book RAMP. Le serveur valide le code et renvoie le prix, le navigateur ne calcule rien.
+  const hasPromoField = product === "ramp";
+  const checkPromo = useServerFn(checkBookPromoCode);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<BookPromoResult>({ status: "none" });
+  const [promoChecking, setPromoChecking] = useState(false);
+  const appliedCode = hasPromoField && promo.status === "valid" ? promo.code : "";
+
+  async function applyPromo(): Promise<BookPromoResult> {
+    if (!promoInput.trim()) { setPromo({ status: "none" }); return { status: "none" }; }
+    setPromoChecking(true);
+    let result: BookPromoResult;
+    try { result = await checkPromo({ data: { product, code: promoInput } }); }
+    catch { result = { status: "refused", message: "Impossible de vérifier ce code pour le moment. Réessaie." }; }
+    setPromo(result);
+    setPromoChecking(false);
+    return result;
+  }
 
   useEffect(() => {
     const prefill = () => {
@@ -30,11 +53,16 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
       data: {
         product,
         email,
+        promoCode: appliedCode,
         returnUrl: `${window.location.origin}${returnPath}?book=${currentBook}&product=${product}&session_id={CHECKOUT_SESSION_ID}`,
         environment: getStripeEnvironment(),
       },
     });
-    if ("error" in result) throw new Error(result.error);
+    if ("error" in result) {
+      // Code devenu invalide entre la saisie et le paiement : retour au formulaire avec le message du serveur.
+      if (result.promoRefused) { setPromo({ status: "refused", message: result.error }); setOpen(false); }
+      throw new Error(result.error);
+    }
     return result.clientSecret;
   }
 
@@ -49,8 +77,10 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
   }
 
   return (
-    <form onSubmit={(event) => {
+    <form onSubmit={async (event) => {
       event.preventDefault();
+      // Un code saisi est toujours revérifié par le serveur juste avant le paiement.
+      if (hasPromoField && promoInput.trim() && (await applyPromo()).status !== "valid") return;
       try { getStripeEnvironment(); setOpen(true); }
       catch { setErr("Le paiement n'est pas disponible ici. Écris à unlok.basketball@gmail.com."); }
     }} className="space-y-3">
@@ -59,6 +89,29 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
         <input type="email" autoComplete="email" required value={email} onChange={(event) => { setEmailEdited(true); setEmail(event.target.value); }}
           className="mt-1 w-full rounded-md border border-foreground/30 bg-background px-3 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />
       </label>
+      {hasPromoField && (
+        <div>
+          <label htmlFor={`promo-${returnPath}`} className="block text-sm text-muted-foreground">Code promo</label>
+          <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+            <input id={`promo-${returnPath}`} type="text" autoComplete="off" autoCapitalize="characters" maxLength={40} value={promoInput}
+              onChange={(event) => { setPromoInput(event.target.value); setPromo({ status: "none" }); }}
+              onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void applyPromo(); } }}
+              className="w-full min-w-0 rounded-md border border-foreground/30 bg-background px-3 py-3 uppercase text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />
+            <Button type="button" variant="outline" disabled={promoChecking || !promoInput.trim()} onClick={() => { void applyPromo(); }} className="h-auto shrink-0 px-4 py-3">
+              {promoChecking ? "Vérification" : "Appliquer"}
+            </Button>
+          </div>
+          <div role="status" aria-live="polite">
+            {promo.status === "valid" && (
+              <p className="mt-2 text-sm font-semibold text-primary">
+                Code {promo.code} appliqué : <del className="mr-1 font-normal text-muted-foreground"><span className="sr-only">Tarif habituel : </span>{formatCents(promo.regularPriceCents)}</del>
+                <span className="text-lg"><span className="sr-only">Prix avec le code : </span>{formatCents(promo.priceCents)}</span>
+              </p>
+            )}
+            {promo.status === "refused" && <p className="mt-2 text-sm text-destructive">{promo.message}</p>}
+          </div>
+        </div>
+      )}
       <label className="flex items-start gap-2 text-sm text-muted-foreground">
         <input type="checkbox" checked={cgv} onChange={(event) => setCgv(event.target.checked)} className="mt-1" />
         <span>J'accepte les <Link to="/cgv" className="underline">CGV</Link> et je demande l'accès immédiat au contenu numérique, en renonçant à mon droit de rétractation.</span>
