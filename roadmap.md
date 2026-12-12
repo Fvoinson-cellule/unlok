@@ -67,3 +67,6 @@
 
 - [x] Ajouter le code AVENT26 sur le Book RAMP à 9,90 € du 14/12 à 12h au 15/12 à 12h, vérifié par le serveur et enregistré avec la vente.
 - [x] Vérifier les bornes horaires, le montant envoyé à Stripe et l'absence de 9,90 € sans code.
+
+- [x] Réorganiser admin en tableau de bord, relances, contacts et avis, avec filtres et graphique.
+- [x] Vérifier les calculs et la navigation sur ordinateur et téléphone sans modifier les contacts.

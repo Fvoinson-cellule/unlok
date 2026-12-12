@@ -3,13 +3,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, Mail, Search, Trash2 } from "lucide-react";
+import { AdminDashboard } from "@/components/admin-dashboard";
 import { BfFollowUps } from "@/components/bf-follow-ups";
 import { deleteCustomers, getAdminData, moderateReview } from "@/lib/admin.functions";
 import { getBfFollowUpGroups } from "@/lib/bf-follow-up";
-import { countYesterdayContacts } from "@/lib/admin-stats";
+import { countYesterdayContacts, matchesContactFilter } from "@/lib/admin-stats";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
+  validateSearch: (search: Record<string, unknown>): { tab?: string; segment?: string; filter?: string; q?: string; period?: string } => ({
+    ...(typeof search["tab"] === "string" ? { tab: search["tab"] } : {}),
+    ...(typeof search["segment"] === "string" ? { segment: search["segment"] } : {}),
+    ...(typeof search["filter"] === "string" ? { filter: search["filter"] } : {}),
+    ...(typeof search["q"] === "string" ? { q: search["q"] } : {}),
+    ...(typeof search["period"] === "string" ? { period: search["period"] } : {}),
+  }),
   head: () => ({
     links: canonicalHead("/admin").links,
     meta: [
@@ -33,7 +41,7 @@ const SEGMENTS = [
   { key: "club", label: "Clubs", hint: "Ebook gratuit" },
 ] as const;
 
-type TabKey = "relance" | "avis" | (typeof SEGMENTS)[number]["key"];
+type TabKey = "dashboard" | "relance" | "contacts" | "avis";
 type CustomerRow = Data["customers"][number];
 
 function getContactBadge(row: CustomerRow): { label: string; paid: boolean } {
@@ -69,8 +77,15 @@ function Admin() {
   const [code, setCode] = useState("");
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabKey>("relance");
-  const [query, setQuery] = useState("");
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const tab: TabKey = search.tab === "relance" || search.tab === "contacts" || search.tab === "avis" ? search.tab : "dashboard";
+  const segment = search.segment === "joueur" || search.segment === "club" ? search.segment : "coach";
+  const filter = search.filter === "acheteurs" || search.filter === "extraits" ? search.filter : "tous";
+  const query = search.q ?? "";
+  const period = search.period === "7" || search.period === "tout" ? search.period : "30";
+  const setTab = (value: TabKey) => { void navigate({ search: (prev) => ({ ...prev, tab: value }) }); };
+  const setQuery = (value: string) => { void navigate({ search: (prev) => ({ ...prev, q: value }), replace: true }); };
   const [copied, setCopied] = useState(false);
 
   async function refresh(c = code) {
@@ -96,15 +111,16 @@ function Admin() {
     [data],
   );
 
-  const segmentRows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === tab), [data, tab]);
+  const segmentRows = useMemo(() => (data?.customers ?? []).filter((c) => c.segment === segment), [data, segment]);
   const rows = useMemo(() => {
     const term = query.trim().toLowerCase();
-    if (!term) return segmentRows;
-    return segmentRows.filter((r) =>
-      `${r.email} ${r.name ?? ""} ${r.detail ?? ""}`.toLowerCase().includes(term),
-    );
-  }, [segmentRows, query]);
-  const emails = useMemo(() => [...new Set(segmentRows.map((r) => r.email))], [segmentRows]);
+    const buyers = new Set((data?.customers ?? []).filter((r) => (r.amount_cents ?? 0) > 0).map((r) => r.email.trim().toLowerCase()));
+    return segmentRows.filter((r) => {
+      if (!matchesContactFilter(r, filter, buyers)) return false;
+      return !term || `${r.email} ${r.name ?? ""} ${r.detail ?? ""}`.toLowerCase().includes(term);
+    });
+  }, [segmentRows, query, filter, data]);
+  const emails = useMemo(() => [...new Set(rows.map((r) => r.email.trim().toLowerCase()))], [rows]);
 
   const duplicates = useMemo(() => {
     const seen = new Set<string>();
@@ -123,12 +139,12 @@ function Admin() {
   }
 
   function csv() {
-    const lines = [["date", "email", "nom", "détail", "montant €"], ...segmentRows.map((r) => [
+    const lines = [["date", "email", "nom", "détail", "montant €"], ...rows.map((r) => [
       new Date(r.created_at).toLocaleDateString("fr-FR"), r.email, r.name ?? "", r.detail ?? "",
       r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : "",
     ])].map((l) => l.map((v) => `"${String(v).replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`).join(";"));
     const url = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" }));
-    Object.assign(document.createElement("a"), { href: url, download: `unlok-${tab}.csv` }).click();
+    Object.assign(document.createElement("a"), { href: url, download: `unlok-${segment}.csv` }).click();
   }
 
   if (!data) return (
@@ -146,7 +162,11 @@ function Admin() {
   const btn = "rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary";
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 font-body sm:px-6 sm:py-12">
-      <h1 className="font-display text-4xl">Espace Unlok</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h1 className="font-display text-4xl">Espace Unlok</h1><p className="mt-2 text-sm text-muted-foreground">Ton activité, tes contacts et tes actions du jour</p></div>
+        <button className={btn} onClick={() => refresh()}>Actualiser</button>
+      </div>
+      {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <button onClick={() => setTab("relance")}
@@ -169,27 +189,13 @@ function Admin() {
         </button>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        <button onClick={() => setTab("relance")}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === "relance" ? "bg-primary text-primary-foreground" : "border border-border"}`}>
-          Relances · {stepFollowUpCount}
-        </button>
-        {SEGMENTS.map((s) => {
-          const n = new Set(data.customers.filter((c) => c.segment === s.key).map((c) => c.email)).size;
-          return (
-            <button key={s.key} onClick={() => { setTab(s.key); setQuery(""); }}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === s.key ? "bg-primary text-primary-foreground" : "border border-border"}`}>
-              {s.label} · {n}
-            </button>
-          );
-        })}
-        <button onClick={() => setTab("avis")}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold ${tab === "avis" ? "bg-primary text-primary-foreground" : "border border-border"}`}>
-          Avis · {data.reviews.length}
-        </button>
-      </div>
+      <nav className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:grid-cols-4" aria-label="Navigation admin">
+        {([{ key: "dashboard", label: "Tableau de bord" }, { key: "relance", label: `Relances · ${stepFollowUpCount}` }, { key: "contacts", label: "Contacts" }, { key: "avis", label: `Avis · ${data.reviews.length}` }] as const).map((item) => <button key={item.key} onClick={() => setTab(item.key)} aria-current={tab === item.key ? "page" : undefined} className={`rounded-lg px-3 py-3 text-sm font-semibold ${tab === item.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{item.label}</button>)}
+      </nav>
 
-      {tab === "relance" ? (
+      {tab === "dashboard" ? (
+        <AdminDashboard customers={data.customers} period={period} onPeriod={(value) => { void navigate({ search: (prev) => ({ ...prev, period: value }) }); }} />
+      ) : tab === "relance" ? (
         <div className="mt-6">
           <BfFollowUps customers={data.customers} code={code} onRefresh={() => refresh()} />
         </div>
@@ -219,6 +225,11 @@ function Admin() {
         </section>
       ) : (
         <section className="mt-6">
+          <h2 className="font-display text-3xl">Contacts</h2>
+          <div className="my-4 flex flex-wrap gap-2" role="group" aria-label="Catégories de contacts">
+            {SEGMENTS.map((s) => <button key={s.key} aria-pressed={segment === s.key} className={`${btn} ${segment === s.key ? "bg-primary text-primary-foreground" : ""}`} onClick={() => { void navigate({ search: (prev) => ({ ...prev, segment: s.key, filter: "tous", q: "" }) }); }}>{s.label} · {new Set(data.customers.filter((c) => c.segment === s.key).map((c) => c.email.trim().toLowerCase())).size}</button>)}
+          </div>
+          {segment === "coach" && <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtres des coachs">{[{ key: "tous", label: "Tous" }, { key: "acheteurs", label: "Acheteurs uniquement" }, { key: "extraits", label: "Extraits sans achat" }].map((f) => <button key={f.key} aria-pressed={filter === f.key} className={`${btn} ${filter === f.key ? "border-primary text-primary" : ""}`} onClick={() => { void navigate({ search: (prev) => ({ ...prev, filter: f.key }) }); }}>{f.label}</button>)}</div>}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -230,6 +241,7 @@ function Admin() {
             />
           </div>
 
+          <p className="mt-3 text-xs text-muted-foreground">{rows.length} enregistrements affichés · {emails.length} contacts uniques. Les inscriptions et achats restent distincts.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className={`${btn} inline-flex items-center gap-1.5`} onClick={async () => { await navigator.clipboard.writeText(emails.join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
               {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}

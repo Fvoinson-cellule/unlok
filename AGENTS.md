@@ -29,3 +29,4 @@
 - Admin yesterday statistics use admin-stats and the shared Paris calendar day helper, deduplicating normalized emails to match the existing contact counter.
 - Book promo codes are decided only by checkBookPromo in pricing.ts with a server-supplied time; the browser displays the server result and bookCheckoutParams refuses checkout for a rejected code, so displayed and charged prices match and the browser clock never sets a price.
 - A validated promo code travels in Stripe session metadata and the payment webhook appends it to customers.detail, because the sales table has no dedicated column and existing readers match detail by substring.
+- Admin dashboard aggregates first normalized-email inscriptions separately from all positive-amount sales, using Paris calendar days; filters and navigation live in URL search parameters so viewing never deletes event history or claims purchase attribution.
