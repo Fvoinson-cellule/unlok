@@ -20,8 +20,8 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && cgv;
-  // Code promo : réservé au Book RAMP. Le serveur valide le code et renvoie le prix, le navigateur ne calcule rien.
-  const hasPromoField = product === "ramp";
+  // Code promo : RAMP et Pack. Le serveur valide le code et renvoie le prix, le navigateur ne calcule rien.
+  const hasPromoField = product === "ramp" || product === "pack";
   const checkPromo = useServerFn(checkBookPromoCode);
   const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState<BookPromoResult>({ status: "none" });
@@ -91,9 +91,9 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
       </label>
       {hasPromoField && (
         <div>
-          <label htmlFor={`promo-${returnPath}`} className="block text-sm text-muted-foreground">Code promo</label>
+          <label htmlFor={`promo-${product}-${returnPath}`} className="block text-sm text-muted-foreground">Code promo</label>
           <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-            <input id={`promo-${returnPath}`} type="text" autoComplete="off" autoCapitalize="characters" maxLength={40} value={promoInput}
+            <input id={`promo-${product}-${returnPath}`} type="text" autoComplete="off" autoCapitalize="characters" maxLength={40} value={promoInput}
               onChange={(event) => { setPromoInput(event.target.value); setPromo({ status: "none" }); }}
               onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void applyPromo(); } }}
               className="w-full min-w-0 rounded-md border border-foreground/30 bg-background px-3 py-3 uppercase text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />

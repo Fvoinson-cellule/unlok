@@ -106,12 +106,13 @@ function publicBookPriceCents(product: BookProduct, now: Date): number {
   return 1490;
 }
 
-// Code promo AVENT26 : Book RAMP à 9,90 € du lundi 14/12/2026 à 12h00 au mardi 15/12/2026 à 12h00 exclu (heure de Paris).
+// Code promo AVENT26 : RAMP à 9,90 €, Pack à 19,90 €, du 14/12/2026 à 12h00 au 15/12/2026 à 12h00 exclu (heure de Paris).
 // La validité se décide uniquement côté serveur : le navigateur affiche le résultat renvoyé, jamais son propre calcul.
 export const AVENT_CODE = "AVENT26";
 export const AVENT_STARTS_AT = new Date("2026-12-14T12:00:00+01:00");
 export const AVENT_ENDS_AT = new Date("2026-12-15T12:00:00+01:00");
 export const AVENT_PRICE_CENTS = 990;
+export const AVENT_PACK_PRICE_CENTS = 1990;
 
 export type BookPromoResult =
   | { status: "none" }
@@ -128,11 +129,12 @@ export function checkBookPromo(product: BookProduct, rawCode: unknown, now: Date
   const code = normalizePromoCode(rawCode);
   if (!code) return { status: "none" };
   if (code !== AVENT_CODE) return { status: "refused", message: "Ce code n'est pas valide." };
-  if (product !== "ramp") return { status: "refused", message: "Ce code est valable uniquement pour le Book RAMP." };
+  if (product === "tir") return { status: "refused", message: "Ce code est valable uniquement pour le Book RAMP ou le Pack Book RAMP + Book Tir, pas pour le Book Tir seul." };
   if (now < AVENT_STARTS_AT) return { status: "refused", message: "Ce code est valable à partir du lundi 14 décembre à 12h." };
   if (now >= AVENT_ENDS_AT) return { status: "refused", message: "Ce code n'est plus valable." };
   const regularPriceCents = publicBookPriceCents(product, now);
-  return { status: "valid", code, priceCents: Math.min(regularPriceCents, AVENT_PRICE_CENTS), regularPriceCents };
+  const promoPriceCents = product === "pack" ? AVENT_PACK_PRICE_CENTS : AVENT_PRICE_CENTS;
+  return { status: "valid", code, priceCents: Math.min(regularPriceCents, promoPriceCents), regularPriceCents };
 }
 
 /** Prix en centimes d'un book ou du pack à une date donnée, avec un éventuel code promo. */

@@ -7,6 +7,7 @@ import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { videoSource } from "@/lib/extrait-video.schema";
 import { BOOKS, BOOK_PACK, formatBookPrice, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
 
@@ -137,15 +138,19 @@ function Coach() {
               <div className="mt-6 flex-1">
                 {search.session_id && returnedProduct === book
                   ? <BookDownload product={book} sessionId={search.session_id} />
-                  : <CheckoutForm product={book} currentBook={book} />}
+                  : <CheckoutForm key={book} product={book} currentBook={book} />}
               </div>
+              {book === "ramp" && <Button type="button" className="mt-4 h-auto whitespace-normal bg-primary px-6 py-3 text-primary-foreground shadow-glow" onClick={() => {
+                document.getElementById("pack")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                document.getElementById("promo-pack-/coach")?.focus({ preventScroll: true });
+              }}>Acheter le pack</Button>}
               <p className="mt-4 text-xs text-muted-foreground">{content.downloadNote}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="relative overflow-hidden border-b border-primary/50 bg-gradient-to-br from-primary/20 via-card to-background">
+      <section id="pack" className="relative scroll-mt-6 overflow-hidden border-b border-primary/50 bg-gradient-to-br from-primary/20 via-card to-background">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-[1fr_0.8fr] md:items-center md:py-20">
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">La formule la plus complète</div>

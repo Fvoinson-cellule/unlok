@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Étendre AVENT26 au Pack et rendre son achat visible à côté du Book RAMP.
+- [x] Vérifier les bornes horaires, les prix serveur et les deux formulaires sur ordinateur et téléphone.
+
 - [x] Ajouter les quatre relances après Black Friday avec textes, visuels, Gmail et suivi séparé.
 - [x] Vérifier les segments et les actions sans envoi ni modification des vrais contacts.
 

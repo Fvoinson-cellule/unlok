@@ -78,7 +78,7 @@ describe("grille tarifaire", () => {
   });
 });
 
-describe("code promo AVENT26 sur le Book RAMP", () => {
+describe("code promo AVENT26 sur le Book RAMP et le Pack", () => {
   const before = new Date("2026-12-14T11:59:00+01:00");
   const start = new Date("2026-12-14T12:00:00+01:00");
   const lastMinute = new Date("2026-12-15T11:59:00+01:00");
@@ -110,11 +110,22 @@ describe("code promo AVENT26 sur le Book RAMP", () => {
     expect(bookPriceCents("ramp", start, "AVENT25")).toBe(1490);
     expect(checkBookPromo("ramp", "AVENT25", start).status).toBe("refused");
   });
-  it("ne s'applique ni au Book Tir ni au pack", () => {
+  it("Pack avec AVENT26 dans la fenêtre : 1990 centimes au lieu de 2490", () => {
+    expect(checkBookPromo("pack", "AVENT26", start)).toEqual({ status: "valid", code: "AVENT26", priceCents: 1990, regularPriceCents: 2490 });
+    expect(bookPriceCents("pack", start, "  avent26 ")).toBe(1990);
+    expect(bookPriceCents("pack", lastMinute, "AVENT26")).toBe(1990);
+    expect(bookPriceCents("pack", start)).toBe(2490);
+    expect(bookPriceCents("pack", start, "AVENT25")).toBe(2490);
+  });
+  it("Pack avec AVENT26 hors fenêtre : refusé avant le début et dès la fin", () => {
+    expect(checkBookPromo("pack", "AVENT26", before)).toEqual({ status: "refused", message: "Ce code est valable à partir du lundi 14 décembre à 12h." });
+    expect(checkBookPromo("pack", "AVENT26", end)).toEqual({ status: "refused", message: "Ce code n'est plus valable." });
+    expect(bookPriceCents("pack", before, "AVENT26")).toBe(2490);
+    expect(bookPriceCents("pack", end, "AVENT26")).toBe(2490);
+  });
+  it("ne s'applique pas au Book Tir seul", () => {
     expect(bookPriceCents("tir", start, "AVENT26")).toBe(1490);
-    expect(bookPriceCents("pack", start, "AVENT26")).toBe(2490);
-    expect(checkBookPromo("tir", "AVENT26", start).status).toBe("refused");
-    expect(checkBookPromo("pack", "AVENT26", start).status).toBe("refused");
+    expect(checkBookPromo("tir", "AVENT26", start)).toEqual({ status: "refused", message: "Ce code est valable uniquement pour le Book RAMP ou le Pack Book RAMP + Book Tir, pas pour le Book Tir seul." });
     expect(bookPriceCents("tir", start)).toBe(1490);
     expect(bookPriceCents("pack", start)).toBe(2490);
   });
