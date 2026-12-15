@@ -53,7 +53,8 @@ export function formatEuro(n: number): string {
 // Books numériques : tarifs normaux permanents, hors offres limitées.
 // Offre Black Friday du 27/11/2026 au 30/11/2026 inclus : books à 9,90 €, pack à 17,90 €.
 // Offre du 07/12/2026 à 16h00 au 08/12/2026 à 17h00 exclu : Tir 9,90 €, pack 19,90 €.
-// Hors offres, le pack reste à 24,90 € et donne accès aux deux PDF.
+// Hors offres, le pack est à 24,90 € jusqu'au 24/12/2026 inclus, puis définitivement à 19,90 €
+// à partir du 25/12/2026 à 00h00 (heure de Paris). Il donne accès aux deux PDF.
 export type BookKey = "ramp" | "tir";
 export type BookProduct = BookKey | "pack";
 
@@ -61,6 +62,7 @@ export const BLACK_FRIDAY_STARTS_AT = new Date("2026-11-27T00:00:00+01:00");
 export const BLACK_FRIDAY_ENDS_AT = new Date("2026-12-01T00:00:00+01:00");
 export const TIR_PROMO_STARTS_AT = new Date("2026-12-07T16:00:00+01:00");
 export const TIR_PROMO_ENDS_AT = new Date("2026-12-08T17:00:00+01:00");
+export const PACK_PRICE_CHANGES_AT = new Date("2026-12-25T00:00:00+01:00");
 export const TIR_PROMO_LABEL = "Offre jusqu’au 8/12 à 17h";
 export const BOOKS = {
   ramp: {
@@ -82,8 +84,11 @@ export const BOOK_PACK = {
   checkoutName: "Pack UNLOK · Book RAMP + Book Tir (2 PDF)",
   blackFridayPrice: "17,90 €",
   blackFridayPriceCents: 1790,
-  price: "24,90 €",
-  priceCents: 2490,
+  price: "19,90 €",
+  priceCents: 1990,
+  // Tarif normal appliqué jusqu'au 24/12/2026 inclus, aussi utilisé comme référence des offres passées.
+  formerPrice: "24,90 €",
+  formerPriceCents: 2490,
 } as const;
 
 export function isBlackFriday(now: Date = new Date()): boolean {
@@ -98,11 +103,16 @@ export function isBookProduct(value: unknown): value is BookProduct {
   return value === "ramp" || value === "tir" || value === "pack";
 }
 
+/** Tarif normal du pack à une date donnée : 24,90 € avant le 25/12/2026, 19,90 € ensuite. */
+export function packRegularPriceCents(now: Date = new Date()): number {
+  return now >= PACK_PRICE_CHANGES_AT ? BOOK_PACK.priceCents : BOOK_PACK.formerPriceCents;
+}
+
 function publicBookPriceCents(product: BookProduct, now: Date): number {
   if (isBlackFriday(now)) return product === "pack" ? BOOK_PACK.blackFridayPriceCents : 990;
   if (product === "tir" && isTirPromo(now)) return 990;
   if (product === "pack" && isTirPromo(now)) return 1990;
-  if (product === "pack") return BOOK_PACK.priceCents;
+  if (product === "pack") return packRegularPriceCents(now);
   return 1490;
 }
 
@@ -113,6 +123,37 @@ export const AVENT_STARTS_AT = new Date("2026-12-14T12:00:00+01:00");
 export const AVENT_ENDS_AT = new Date("2026-12-15T12:00:00+01:00");
 export const AVENT_PRICE_CENTS = 990;
 export const AVENT_PACK_PRICE_CENTS = 1990;
+
+// Code promo NOEL26 : Pack à 19,90 € uniquement, du 21/12/2026 à 00h00 au 24/12/2026 à 23h59 inclus (fin exclue le 25/12 à 00h00, heure de Paris).
+export const NOEL_CODE = "NOEL26";
+export const NOEL_STARTS_AT = new Date("2026-12-21T00:00:00+01:00");
+export const NOEL_ENDS_AT = new Date("2026-12-25T00:00:00+01:00");
+export const NOEL_PACK_PRICE_CENTS = 1990;
+
+// Un code = une ligne : sa fenêtre (fin exclue), le prix par produit accepté et ses messages de refus.
+type BookPromoRule = {
+  startsAt: Date;
+  endsAt: Date;
+  prices: Partial<Record<BookProduct, number>>;
+  productMessage: string;
+  beforeMessage: string;
+};
+const BOOK_PROMOS = new Map<string, BookPromoRule>([
+  [AVENT_CODE, {
+    startsAt: AVENT_STARTS_AT,
+    endsAt: AVENT_ENDS_AT,
+    prices: { ramp: AVENT_PRICE_CENTS, pack: AVENT_PACK_PRICE_CENTS },
+    productMessage: "Ce code est valable uniquement pour le Book RAMP ou le Pack Book RAMP + Book Tir, pas pour le Book Tir seul.",
+    beforeMessage: "Ce code est valable à partir du lundi 14 décembre à 12h.",
+  }],
+  [NOEL_CODE, {
+    startsAt: NOEL_STARTS_AT,
+    endsAt: NOEL_ENDS_AT,
+    prices: { pack: NOEL_PACK_PRICE_CENTS },
+    productMessage: "Ce code est valable uniquement pour le Pack Book RAMP + Book Tir.",
+    beforeMessage: "Ce code est valable à partir du lundi 21 décembre.",
+  }],
+]);
 
 export type BookPromoResult =
   | { status: "none" }
@@ -128,12 +169,13 @@ export function normalizePromoCode(value: unknown): string {
 export function checkBookPromo(product: BookProduct, rawCode: unknown, now: Date): BookPromoResult {
   const code = normalizePromoCode(rawCode);
   if (!code) return { status: "none" };
-  if (code !== AVENT_CODE) return { status: "refused", message: "Ce code n'est pas valide." };
-  if (product === "tir") return { status: "refused", message: "Ce code est valable uniquement pour le Book RAMP ou le Pack Book RAMP + Book Tir, pas pour le Book Tir seul." };
-  if (now < AVENT_STARTS_AT) return { status: "refused", message: "Ce code est valable à partir du lundi 14 décembre à 12h." };
-  if (now >= AVENT_ENDS_AT) return { status: "refused", message: "Ce code n'est plus valable." };
+  const rule = BOOK_PROMOS.get(code);
+  if (!rule) return { status: "refused", message: "Ce code n'est pas valide." };
+  const promoPriceCents = rule.prices[product];
+  if (promoPriceCents === undefined) return { status: "refused", message: rule.productMessage };
+  if (now < rule.startsAt) return { status: "refused", message: rule.beforeMessage };
+  if (now >= rule.endsAt) return { status: "refused", message: "Ce code n'est plus valable." };
   const regularPriceCents = publicBookPriceCents(product, now);
-  const promoPriceCents = product === "pack" ? AVENT_PACK_PRICE_CENTS : AVENT_PRICE_CENTS;
   return { status: "valid", code, priceCents: Math.min(regularPriceCents, promoPriceCents), regularPriceCents };
 }
 

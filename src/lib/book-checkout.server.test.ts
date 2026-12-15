@@ -39,4 +39,24 @@ describe("session Stripe des books", () => {
       .toEqual({ error: "Ce code n'est plus valable." });
     expect("error" in bookCheckoutParams({ ...base, product: "tir", promoCode: "AVENT26" }, during)).toBe(true);
   });
+  it("Pack avec NOEL26 du 21/12 au 24/12 à 23h59 : 1990 centimes envoyés à Stripe et code enregistré", () => {
+    expect(amount("pack", "NOEL26", new Date("2026-12-21T00:00:00+01:00"))).toEqual({ cents: 1990, metadata: { product: "pack", promo_code: "NOEL26" } });
+    expect(amount("pack", " noel26 ", new Date("2026-12-24T23:59:00+01:00")).cents).toBe(1990);
+  });
+  it("Pack sans code : 2490 centimes le 20/12 et le 21/12, 1990 centimes dès le 25/12 à 00h00", () => {
+    expect(amount("pack", undefined, new Date("2026-12-20T12:00:00+01:00"))).toEqual({ cents: 2490, metadata: { product: "pack" } });
+    expect(amount("pack", undefined, new Date("2026-12-21T12:00:00+01:00")).cents).toBe(2490);
+    expect(amount("pack", undefined, new Date("2026-12-25T00:00:00+01:00"))).toEqual({ cents: 1990, metadata: { product: "pack" } });
+  });
+  it("NOEL26 refusé arrête la commande : books seuls, avant le 21/12 et dès le 25/12", () => {
+    const start = new Date("2026-12-21T00:00:00+01:00");
+    expect(bookCheckoutParams({ ...base, product: "ramp", promoCode: "NOEL26" }, start)).toEqual({ error: "Ce code est valable uniquement pour le Pack Book RAMP + Book Tir." });
+    expect(bookCheckoutParams({ ...base, product: "tir", promoCode: "NOEL26" }, start)).toEqual({ error: "Ce code est valable uniquement pour le Pack Book RAMP + Book Tir." });
+    expect(bookCheckoutParams({ ...base, product: "pack", promoCode: "NOEL26" }, new Date("2026-12-20T23:59:59+01:00"))).toEqual({ error: "Ce code est valable à partir du lundi 21 décembre." });
+    expect(bookCheckoutParams({ ...base, product: "pack", promoCode: "NOEL26" }, new Date("2026-12-25T00:00:00+01:00"))).toEqual({ error: "Ce code n'est plus valable." });
+  });
+  it("books seuls sans code : 1490 centimes avant et après le 25/12", () => {
+    expect(amount("ramp", undefined, new Date("2026-12-25T00:00:00+01:00")).cents).toBe(1490);
+    expect(amount("tir", undefined, new Date("2026-12-25T00:00:00+01:00")).cents).toBe(1490);
+  });
 });

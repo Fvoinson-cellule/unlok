@@ -73,3 +73,6 @@
 
 - [x] Réorganiser admin en tableau de bord, relances, contacts et avis, avec filtres et graphique.
 - [x] Vérifier les calculs et la navigation sur ordinateur et téléphone sans modifier les contacts.
+
+- [x] Ajouter le code NOEL26 (Pack à 19,90 € du 21/12 au 24/12 inclus) et passer le Pack à 19,90 € sans prix barré dès le 25/12.
+- [x] Vérifier les sept cas demandés, le montant envoyé à Stripe et les pages avant et après le 25/12.

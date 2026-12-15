@@ -1,4 +1,5 @@
-import { BF_OFFER_URL, BF_REVIEW_URL, BF_TEMPLATES, type BfSegmentId } from "./bf-follow-up";
+import { BF_OFFER_URL, BF_REVIEW_URL, bfTemplate, type BfSegmentId } from "./bf-follow-up";
+import { PACK_PRICE_CHANGES_AT } from "./pricing";
 import bannerTir from "@/assets/Banniere-1-relance-Tir.png.asset.json";
 import bannerRamp from "@/assets/Banniere-2-relance-RAMP.png.asset.json";
 import bannerCrossRamp from "@/assets/Banniere-3-RAMP-pour-ceux-du-Tir.png.asset.json";
@@ -6,6 +7,7 @@ import bannerCrossTir from "@/assets/Banniere-4-Tir-pour-ceux-du-RAMP.png.asset.
 import fichesTir from "@/assets/Fiches-Tir.jpg.asset.json";
 import fichesRamp from "@/assets/Fiches-RAMP.jpg.asset.json";
 import tarifs from "@/assets/4-tarifs-prix-normal.png.asset.json";
+import tarifsPack1990 from "@/assets/4-tarifs-pack-1990.png.asset.json";
 import voirBooks from "@/assets/3-bouton-voir-les-books_1.png.asset.json";
 
 export const BF_EMAIL_ORIGIN = "https://unlokbasketball.com";
@@ -15,9 +17,11 @@ export type BfVisualAsset = { url: string; label: string; filename: string };
 const tir: BfVisualAsset = { url: fichesTir.url, label: "Fiches Tir", filename: "Fiches-Tir.jpg" };
 const ramp: BfVisualAsset = { url: fichesRamp.url, label: "Fiches RAMP", filename: "Fiches-RAMP.jpg" };
 const prices: BfVisualAsset = { url: tarifs.url, label: "Tarifs habituels", filename: "4-tarifs-prix-normal.png" };
+// Visuel des tarifs à partir du 25/12/2026 : pack à 19,90 €.
+const pricesPack1990: BfVisualAsset = { url: tarifsPack1990.url, label: "Tarifs habituels", filename: "4-tarifs-pack-1990.png" };
 const cta: BfVisualAsset = { url: voirBooks.url, label: "Voir les books", filename: "3-bouton-voir-les-books.png" };
 
-export const BF_VISUALS: Record<BfSegmentId, BfVisualAsset[]> = {
+const VISUALS: Record<BfSegmentId, BfVisualAsset[]> = {
   1: [{ url: bannerTir.url, label: "Bannière Tir", filename: "Banniere-1-relance-Tir.png" }, tir, prices, cta],
   2: [{ url: bannerRamp.url, label: "Bannière RAMP", filename: "Banniere-2-relance-RAMP.png" }, ramp, prices, cta],
   5: [{ url: bannerCrossRamp.url, label: "Bannière échauffement", filename: "Banniere-3-RAMP-pour-ceux-du-Tir.png" }, ramp, prices, cta],
@@ -59,6 +63,11 @@ const EMAIL_COPY: Record<BfSegmentId, { intro: string; body: string; priceLine?:
     body: "Si tu as deux minutes, ton retour sur le terrain aide énormément d'autres coachs à découvrir la méthode.",
   },
 };
+
+/** Visuels d'une relance, avec l'image des tarifs correspondant au prix du pack à la date donnée. */
+export function bfVisuals(segment: BfSegmentId, now: Date = new Date()): BfVisualAsset[] {
+  return VISUALS[segment].map((asset) => (asset === prices && now >= PACK_PRICE_CHANGES_AT ? pricesPack1990 : asset));
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -123,8 +132,8 @@ function buildClosing(baseText: string, signatureHtml?: string | null): { text: 
   return { text, htmlRows };
 }
 
-export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: string | null): { subject: string; text: string; html: string } {
-  const template = BF_TEMPLATES[segment];
+export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: string | null, now: Date = new Date()): { subject: string; text: string; html: string } {
+  const template = bfTemplate(segment, now);
   const copy = EMAIL_COPY[segment];
   const closing = buildClosing(template.body, signatureHtml);
 
@@ -147,7 +156,7 @@ export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: strin
     return { subject: template.subject, text: closing.text, html };
   }
 
-  const assets = BF_VISUALS[segment];
+  const assets = bfVisuals(segment, now);
   const banner = assets[0]!;
   const fiches = assets[1]!;
   const hasPrices = assets.length === 4;

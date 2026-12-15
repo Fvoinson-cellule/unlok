@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { markBfFollowedUp, sendBfFollowUpSegment, sendBfFollowUpTest } from "@/lib/admin.functions";
 import { BF_OFFER_URL, BF_REVIEW_URL, BF_TEST_RECIPIENT, getBfFollowUpGroups, type BfCustomer, type BfSegmentId } from "@/lib/bf-follow-up";
-import { BF_VISUALS, type BfVisualAsset } from "@/lib/bf-follow-up-email";
+import { bfVisuals, type BfVisualAsset } from "@/lib/bf-follow-up-email";
 
 type ContactInfo = { email: string; name: string | null; createdAt: string };
 
@@ -142,9 +142,9 @@ export function BfFollowUps({ customers, code, onRefresh }: {
         </div>
         <p className="mt-5 text-sm font-semibold">{group.subject}</p>
         <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{group.body}</p>
-        {BF_VISUALS[group.id].length > 0 && (
+        {bfVisuals(group.id).length > 0 && (
           <div className="mt-5 space-y-5">
-            {BF_VISUALS[group.id].map((asset, index) => {
+            {bfVisuals(group.id).map((asset, index) => {
               const key = `${group.id}:${index}`;
               return <figure key={key}>
                 <img src={asset.url} alt={asset.label} loading="lazy" className="block h-auto w-full rounded-md" />

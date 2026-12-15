@@ -116,14 +116,14 @@ function CGV() {
                   ))}
                   <tr>
                     <td className="px-4 py-3 text-foreground">{BOOK_PACK.label}</td>
-                    <td className="px-4 py-3">{BOOK_PACK.price}</td>
+                    <td className="px-4 py-3">{BOOK_PACK.formerPrice} jusqu’au 24 décembre 2026 inclus, puis {BOOK_PACK.price} à partir du 25 décembre 2026</td>
                     <td className="px-4 py-3">Achat unique, téléchargement des deux PDF après paiement.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p className="mt-3">
-              Offre Black Friday du 27 au 30 novembre 2026 inclus : {BOOKS.ramp.blackFridayPrice} par book et {BOOK_PACK.blackFridayPrice} pour le pack. Dès le 1er décembre, les tarifs normaux permanents s’appliquent : {BOOKS.ramp.regularPrice} par book et {BOOK_PACK.price} pour le pack.
+              Offre Black Friday du 27 au 30 novembre 2026 inclus : {BOOKS.ramp.blackFridayPrice} par book et {BOOK_PACK.blackFridayPrice} pour le pack. Dès le 1er décembre, les tarifs normaux permanents s’appliquent : {BOOKS.ramp.regularPrice} par book et {BOOK_PACK.formerPrice} pour le pack. À partir du 25 décembre 2026 à 00h00, heure de Paris, le tarif normal du pack est de {BOOK_PACK.price}.
             </p>
             <p className="mt-3">
               Chaque séance de coaching dure {SESSION_MINUTES} minutes. La carte 5 bénéficie d'une remise de 2 € par séance,

@@ -170,7 +170,7 @@ function Coach() {
             </div>
             <div className="mb-6 mt-3 flex flex-wrap items-end gap-3">
               <span className="font-display text-5xl text-primary">{formatBookPrice("pack", now)}</span>
-              <span className="pb-1 text-lg text-muted-foreground line-through">{blackFriday || promo ? BOOK_PACK.price : "29,80 €"}</span>
+              <span className="pb-1 text-lg text-muted-foreground line-through">{blackFriday || promo ? BOOK_PACK.formerPrice : "29,80 €"}</span>
               {(blackFriday || promo) && <span className="w-full text-sm font-semibold text-primary">{blackFriday ? "Offre Black Friday jusqu’au 30 novembre" : TIR_PROMO_LABEL}</span>}
             </div>
             {search.session_id && returnedProduct === "pack"

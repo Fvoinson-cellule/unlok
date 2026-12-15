@@ -104,7 +104,7 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
           <div role="status" aria-live="polite">
             {promo.status === "valid" && (
               <p className="mt-2 text-sm font-semibold text-primary">
-                Code {promo.code} appliqué : <del className="mr-1 font-normal text-muted-foreground"><span className="sr-only">Tarif habituel : </span>{formatCents(promo.regularPriceCents)}</del>
+                Code {promo.code} appliqué : {promo.regularPriceCents > promo.priceCents && <del className="mr-1 font-normal text-muted-foreground"><span className="sr-only">Tarif habituel : </span>{formatCents(promo.regularPriceCents)}</del>}
                 <span className="text-lg"><span className="sr-only">Prix avec le code : </span>{formatCents(promo.priceCents)}</span>
               </p>
             )}

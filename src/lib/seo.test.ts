@@ -13,9 +13,15 @@ describe("SEO des books", () => {
     const after = bookCatalogStructuredData(new Date("2026-12-08T17:00:00+01:00"));
     expect(after.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "14.90", "24.90"]);
   });
-  it("reflète les prix permanents : 14,90 / 14,90 / 24,90 sans expiration", () => {
-    const data = bookCatalogStructuredData(new Date("2027-06-01T18:00:00+02:00"));
+  it("garde le pack à 24,90 jusqu'au 24/12 inclus, sans tenir compte du code NOEL26", () => {
+    const data = bookCatalogStructuredData(new Date("2026-12-24T23:59:59+01:00"));
     expect(data.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "14.90", "24.90"]);
+  });
+  it("reflète les prix permanents dès le 25/12 : 14,90 / 14,90 / 19,90 sans expiration", () => {
+    const first = bookCatalogStructuredData(new Date("2026-12-25T00:00:00+01:00"));
+    expect(first.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "14.90", "19.90"]);
+    const data = bookCatalogStructuredData(new Date("2027-06-01T18:00:00+02:00"));
+    expect(data.itemListElement.map((entry) => entry.item.offers.price)).toEqual(["14.90", "14.90", "19.90"]);
     expect(data.itemListElement.every((entry) => !("priceValidUntil" in entry.item.offers))).toBe(true);
   });
   it("pointe la canonique sur la page elle-même et le domaine principal", () => {

@@ -8,7 +8,7 @@ import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { BOOKS, BOOK_PACK, formatBookPrice, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey } from "@/lib/pricing";
+import { BOOKS, BOOK_PACK, bookPriceCents, formatBookPrice, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey } from "@/lib/pricing";
 import { hasVideoAccess, consumeExcerptDownload } from "@/lib/extrait-video-access";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
 
@@ -132,14 +132,14 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                   <h2 className="mt-3 font-display text-3xl">{config.packCard.title}</h2>
                   <div className="mt-5 flex flex-wrap items-end gap-3">
                     <span className="font-display text-5xl text-primary">{formatBookPrice("pack", now)}</span>
-                    <span className="pb-1 text-muted-foreground line-through">{blackFriday || promo ? BOOK_PACK.price : "29,80 €"}</span>
+                    <span className="pb-1 text-muted-foreground line-through">{blackFriday || promo ? BOOK_PACK.formerPrice : "29,80 €"}</span>
                   </div>
                   {blackFriday ? (
                     <p className="mt-2 text-sm font-semibold text-primary">Offre Black Friday jusqu'au 30 novembre · 8 € de plus pour deux books</p>
                   ) : promo ? (
                     <p className="mt-2 text-sm font-semibold text-primary">{TIR_PROMO_LABEL}</p>
                   ) : (
-                    <p className="mt-2 text-sm font-semibold text-primary">10 € de plus pour deux books</p>
+                    <p className="mt-2 text-sm font-semibold text-primary">{((bookPriceCents("pack", now) - bookPriceCents(config.book, now)) / 100).toLocaleString("fr-FR")} € de plus pour deux books</p>
                   )}
                   <ul className="mb-6 mt-4 space-y-2 text-sm text-muted-foreground">
                     {config.packCard.items.map((item) => (

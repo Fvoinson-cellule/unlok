@@ -1,4 +1,5 @@
 import { calendarDaysSince, detectFollowUpKind, type FollowUpCustomer } from "./follow-up";
+import { packRegularPriceCents } from "./pricing";
 
 export const BF_SEGMENT_IDS = [1, 2, 5, 6, 3, 4, 7] as const;
 export type BfSegmentId = (typeof BF_SEGMENT_IDS)[number];
@@ -15,34 +16,35 @@ export const STEP1_DELAY_DAYS = 2;
 export const STEP2_DELAY_DAYS = 5;
 export const REVIEW_DELAY_DAYS = 3;
 
-export const BF_TEMPLATES: Record<BfSegmentId, { step: string; label: string; audience: string; subject: string; body: string }> = {
+// {PRIX_PACK} est remplacé par le tarif normal du pack à la date de l'envoi (bfTemplate).
+const TEMPLATES: Record<BfSegmentId, { step: string; label: string; audience: string; subject: string; body: string }> = {
   1: {
     step: "Étape 1 · J+2",
     label: "Relance Extrait Tir",
     audience: "Extrait Tir téléchargé il y a au moins 2 jours (date seule), sans achat",
     subject: "Tu as testé l'extrait du Book Tir ?",
-    body: "Salut,\n\nTu as téléchargé l'extrait du Book Tir. Je voulais savoir si tu as pu le tester avec tes joueurs.\n\nLe Book complet, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
+    body: "Salut,\n\nTu as téléchargé l'extrait du Book Tir. Je voulais savoir si tu as pu le tester avec tes joueurs.\n\nLe Book complet, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : {PRIX_PACK} (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   2: {
     step: "Étape 1 · J+2",
     label: "Relance Extrait RAMP",
     audience: "Extrait RAMP téléchargé il y a au moins 2 jours (date seule), sans achat",
     subject: "Tu as testé l'extrait du Book RAMP ?",
-    body: "Salut,\n\nTu as téléchargé l'extrait du Book RAMP. Je voulais savoir si tu as pu l'utiliser pour préparer tes échauffements.\n\nLe Book complet, c'est 40 échauffements, 10 par lettre R A M P. Chacun assemble le sien comme il faut.\n\nBook RAMP : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
+    body: "Salut,\n\nTu as téléchargé l'extrait du Book RAMP. Je voulais savoir si tu as pu l'utiliser pour préparer tes échauffements.\n\nLe Book complet, c'est 40 échauffements, 10 par lettre R A M P. Chacun assemble le sien comme il faut.\n\nBook RAMP : 14,90 €\nPack Tir + RAMP : {PRIX_PACK} (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   5: {
     step: "Étape 2 · J+5",
     label: "Découverte RAMP après extrait Tir",
     audience: "Extrait Tir téléchargé il y a au moins 5 jours (date seule), étape 1 envoyée, sans achat",
     subject: "Et pour tes échauffements en début de séance ?",
-    body: "Salut,\n\nTu as téléchargé l'extrait du Book Tir récemment. Si tu veux aussi structurer tes débuts de séance sans perdre de temps, j'ai conçu un deuxième book dédié à l'échauffement.\n\nLe Book RAMP, c'est 40 échauffements en 4 familles (10 par lettre R A M P) que j'utilise avec mes équipes. Tu pioches et tu assembles ta séance en quelques minutes.\n\nBook RAMP : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
+    body: "Salut,\n\nTu as téléchargé l'extrait du Book Tir récemment. Si tu veux aussi structurer tes débuts de séance sans perdre de temps, j'ai conçu un deuxième book dédié à l'échauffement.\n\nLe Book RAMP, c'est 40 échauffements en 4 familles (10 par lettre R A M P) que j'utilise avec mes équipes. Tu pioches et tu assembles ta séance en quelques minutes.\n\nBook RAMP : 14,90 €\nPack Tir + RAMP : {PRIX_PACK} (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   6: {
     step: "Étape 2 · J+5",
     label: "Découverte Tir après extrait RAMP",
     audience: "Extrait RAMP téléchargé il y a au moins 5 jours (date seule), étape 1 envoyée, sans achat",
     subject: "Et pour tes séances de tir ?",
-    body: "Salut,\n\nTu as téléchargé l'extrait du Book RAMP récemment. Si tu veux aussi renouveler ton travail sur le tir avec tes joueurs, j'ai conçu un deuxième book dédié au tir.\n\nLe Book Tir, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : 24,90 € (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
+    body: "Salut,\n\nTu as téléchargé l'extrait du Book RAMP récemment. Si tu veux aussi renouveler ton travail sur le tir avec tes joueurs, j'ai conçu un deuxième book dédié au tir.\n\nLe Book Tir, c'est 40 exercices de tir prêts à poser en séance, avec le but, la consigne et les variantes. Tu ouvres, tu choisis, tu fais.\n\nBook Tir : 14,90 €\nPack Tir + RAMP : {PRIX_PACK} (le plus populaire)\n\nTu les trouves ici : https://unlokbasketball.com/coach?src=autre\n\nUne question ? Réponds simplement à ce mail, je lis tout.\n\nSportivement,",
   },
   3: {
     step: "Clients",
@@ -100,6 +102,13 @@ function bookKinds(customer: BfCustomer): Set<"tir" | "ramp"> {
   return kinds;
 }
 
+/** Modèle d'une relance avec le tarif normal du pack en vigueur à la date donnée. */
+export function bfTemplate(id: BfSegmentId, now: Date = new Date()) {
+  const template = TEMPLATES[id];
+  const packPrice = `${(packRegularPriceCents(now) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  return { ...template, body: template.body.replaceAll("{PRIX_PACK}", packPrice) };
+}
+
 export function getBfFollowUpGroups(customers: BfCustomer[], now = new Date()) {
   const contacts = new Map<string, BfCustomer[]>();
   for (const customer of customers) {
@@ -110,7 +119,7 @@ export function getBfFollowUpGroups(customers: BfCustomer[], now = new Date()) {
     contacts.set(email, records);
   }
   const groups = BF_SEGMENT_IDS.map((id) => ({
-    id, ...BF_TEMPLATES[id], emails: [] as string[], ids: [] as string[], gmailUrl: null as string | null,
+    id, ...bfTemplate(id, now), emails: [] as string[], ids: [] as string[], gmailUrl: null as string | null,
   }));
   for (const [email, records] of contacts) {
     let step1SentAt: string | null = null;

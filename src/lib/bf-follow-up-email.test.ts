@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BF_OFFER_URL, BF_REVIEW_URL, BF_SEGMENT_IDS, BF_TEMPLATES } from "./bf-follow-up";
-import { BF_EMAIL_ORIGIN, BF_VISUALS, buildBfFollowUpEmail, createGmailRawMessage } from "./bf-follow-up-email";
+import { BF_OFFER_URL, BF_REVIEW_URL, BF_SEGMENT_IDS, bfTemplate } from "./bf-follow-up";
+import { BF_EMAIL_ORIGIN, bfVisuals, buildBfFollowUpEmail, createGmailRawMessage } from "./bf-follow-up-email";
 
 function decodeBase64Url(input: string): string {
   const padded = input.replaceAll("-", "+").replaceAll("_", "/") + "=".repeat((4 - (input.length % 4)) % 4);
@@ -9,29 +9,48 @@ function decodeBase64Url(input: string): string {
   return new TextDecoder().decode(bytes);
 }
 
+const before = new Date("2026-12-24T23:59:59+01:00");
+const after = new Date("2026-12-25T00:00:00+01:00");
+
 describe("Step automated HTML emails", () => {
+  it("annonce le pack à 24,90 € jusqu'au 24/12, puis à 19,90 € dès le 25/12, dans le texte et le visuel", () => {
+    for (const id of [1, 2, 5, 6] as const) {
+      const old = buildBfFollowUpEmail(id, null, before);
+      expect(old.text).toContain("Pack Tir + RAMP : 24,90 € (le plus populaire)");
+      expect(old.html).toContain("4-tarifs-prix-normal.png");
+      expect(old.html).not.toContain("4-tarifs-pack-1990.png");
+      const current = buildBfFollowUpEmail(id, null, after);
+      expect(current.text).toContain("Pack Tir + RAMP : 19,90 € (le plus populaire)");
+      expect(current.text).not.toContain("24,90");
+      expect(current.html).toContain("4-tarifs-pack-1990.png");
+      expect(current.html).not.toContain("4-tarifs-prix-normal.png");
+      expect(bfVisuals(id, after)).toHaveLength(4);
+    }
+  });
   it("builds HTML and plain text with HTTPS visuals, links and no dashes for all 7 steps", () => {
     for (const id of BF_SEGMENT_IDS) {
-      const email = buildBfFollowUpEmail(id);
-      expect(email.subject).toBe(BF_TEMPLATES[id].subject);
-      expect(email.text).toBe(BF_TEMPLATES[id].body);
-      expect(BF_TEMPLATES[id].step).not.toMatch(/[-—–]/);
-      expect(BF_TEMPLATES[id].label).not.toMatch(/[-—–]/);
-      expect(BF_TEMPLATES[id].audience).not.toMatch(/[-—–]/);
+      const email = buildBfFollowUpEmail(id, null, before);
+      const template = bfTemplate(id, before);
+      expect(email.subject).toBe(template.subject);
+      expect(email.text).toBe(template.body);
+      expect(email.text).not.toContain("{PRIX_PACK}");
+      expect(template.step).not.toMatch(/[-—–]/);
+      expect(template.label).not.toMatch(/[-—–]/);
+      expect(template.audience).not.toMatch(/[-—–]/);
       expect(email.subject).not.toMatch(/[-—–]/);
       expect(email.text).not.toMatch(/[-—–]/);
       expect(email.html).toContain(id === 7 ? BF_REVIEW_URL : BF_OFFER_URL);
-      for (const asset of BF_VISUALS[id]) {
+      for (const asset of bfVisuals(id, before)) {
         expect(email.html).toContain(`${BF_EMAIL_ORIGIN}${asset.url}`);
       }
     }
-    expect(BF_VISUALS[1]).toHaveLength(4);
-    expect(BF_VISUALS[2]).toHaveLength(4);
-    expect(BF_VISUALS[5]).toHaveLength(4);
-    expect(BF_VISUALS[6]).toHaveLength(4);
-    expect(BF_VISUALS[3]).toHaveLength(3);
-    expect(BF_VISUALS[4]).toHaveLength(3);
-    expect(BF_VISUALS[7]).toHaveLength(0);
+    expect(bfVisuals(1, before)).toHaveLength(4);
+    expect(bfVisuals(2, before)).toHaveLength(4);
+    expect(bfVisuals(5, before)).toHaveLength(4);
+    expect(bfVisuals(6, before)).toHaveLength(4);
+    expect(bfVisuals(3, before)).toHaveLength(3);
+    expect(bfVisuals(4, before)).toHaveLength(3);
+    expect(bfVisuals(7, before)).toHaveLength(0);
   });
 
   it("encodes a valid multipart/alternative Gmail MIME payload with UTF-8 accents and euro sign", () => {

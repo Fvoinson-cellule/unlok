@@ -55,10 +55,20 @@ describe("grille tarifaire", () => {
     expect(bookPriceCents("pack", new Date("2026-12-08T16:59:00+01:00"))).toBe(1990);
     expect(bookPriceCents("pack", new Date("2026-12-08T17:00:00+01:00"))).toBe(2490);
   });
-  it("pack : tarif normal permanent à 24,90 € après Black Friday", () => {
+  it("pack : 24,90 € après Black Friday jusqu'au 24/12, puis 19,90 € définitivement dès le 25/12 à 00h00", () => {
     expect(bookPriceCents("pack", new Date("2026-12-01T00:00:00+01:00"))).toBe(2490);
-    expect(bookPriceCents("pack", new Date("2027-01-01T00:30:00+01:00"))).toBe(2490);
-    expect(bookPriceCents("pack", new Date("2028-06-01T12:00:00+02:00"))).toBe(2490);
+    expect(bookPriceCents("pack", new Date("2026-12-20T12:00:00+01:00"))).toBe(2490);
+    expect(bookPriceCents("pack", new Date("2026-12-24T23:59:59+01:00"))).toBe(2490);
+    expect(bookPriceCents("pack", new Date("2026-12-25T00:00:00+01:00"))).toBe(1990);
+    expect(bookPriceCents("pack", new Date("2026-12-24T23:00:00Z"))).toBe(1990);
+    expect(bookPriceCents("pack", new Date("2027-01-01T00:30:00+01:00"))).toBe(1990);
+    expect(bookPriceCents("pack", new Date("2028-06-01T12:00:00+02:00"))).toBe(1990);
+  });
+  it("les books seuls restent à 14,90 € avant et après le changement de prix du pack", () => {
+    for (const date of ["2026-12-20T12:00:00+01:00", "2026-12-22T12:00:00+01:00", "2026-12-25T00:00:00+01:00"]) {
+      expect(bookPriceCents("ramp", new Date(date))).toBe(1490);
+      expect(bookPriceCents("tir", new Date(date))).toBe(1490);
+    }
   });
   it("offre Black Friday du 27 au 30 novembre inclus : books à 9,90 € et pack à 17,90 €", () => {
     const before = new Date("2026-11-26T23:59:59+01:00");
@@ -128,5 +138,55 @@ describe("code promo AVENT26 sur le Book RAMP et le Pack", () => {
     expect(checkBookPromo("tir", "AVENT26", start)).toEqual({ status: "refused", message: "Ce code est valable uniquement pour le Book RAMP ou le Pack Book RAMP + Book Tir, pas pour le Book Tir seul." });
     expect(bookPriceCents("tir", start)).toBe(1490);
     expect(bookPriceCents("pack", start)).toBe(2490);
+  });
+});
+
+describe("code promo NOEL26 sur le Pack", () => {
+  const before = new Date("2026-12-20T23:59:59+01:00");
+  const start = new Date("2026-12-21T00:00:00+01:00");
+  const lastMinute = new Date("2026-12-24T23:59:00+01:00");
+  const end = new Date("2026-12-25T00:00:00+01:00");
+  const packOnly = { status: "refused", message: "Ce code est valable uniquement pour le Pack Book RAMP + Book Tir." };
+  it("Pack le 20/12 : 24,90 €, et NOEL26 pas encore valable", () => {
+    expect(bookPriceCents("pack", new Date("2026-12-20T12:00:00+01:00"))).toBe(2490);
+    expect(checkBookPromo("pack", "NOEL26", before)).toEqual({ status: "refused", message: "Ce code est valable à partir du lundi 21 décembre." });
+    expect(bookPriceCents("pack", before, "NOEL26")).toBe(2490);
+  });
+  it("Pack le 21/12 avec NOEL26 : 19,90 € avec 24,90 € comme tarif habituel barré", () => {
+    expect(checkBookPromo("pack", "NOEL26", start)).toEqual({ status: "valid", code: "NOEL26", priceCents: 1990, regularPriceCents: 2490 });
+    expect(bookPriceCents("pack", start, "  noel26 ")).toBe(1990);
+    expect(bookPriceCents("pack", start, "Noel26")).toBe(1990);
+  });
+  it("Pack le 21/12 sans code : 24,90 €", () => {
+    expect(bookPriceCents("pack", start)).toBe(2490);
+    expect(bookPriceCents("pack", new Date("2026-12-23T12:00:00+01:00"), "")).toBe(2490);
+  });
+  it("NOEL26 sur le Book RAMP seul ou le Book Tir seul : refusé, prix inchangé", () => {
+    expect(checkBookPromo("ramp", "NOEL26", start)).toEqual(packOnly);
+    expect(checkBookPromo("tir", "NOEL26", start)).toEqual(packOnly);
+    expect(bookPriceCents("ramp", start, "NOEL26")).toBe(1490);
+    expect(bookPriceCents("tir", start, "NOEL26")).toBe(1490);
+  });
+  it("Pack le 24/12 à 23h59 avec NOEL26 : 19,90 €", () => {
+    expect(checkBookPromo("pack", "NOEL26", lastMinute)).toEqual({ status: "valid", code: "NOEL26", priceCents: 1990, regularPriceCents: 2490 });
+    expect(bookPriceCents("pack", new Date("2026-12-24T23:59:59+01:00"), "NOEL26")).toBe(1990);
+  });
+  it("Pack le 25/12 à 00h00 sans code : 19,90 €", () => {
+    expect(bookPriceCents("pack", end)).toBe(1990);
+  });
+  it("NOEL26 le 25/12 : refusé, le pack reste à son nouveau tarif normal", () => {
+    expect(checkBookPromo("pack", "NOEL26", end)).toEqual({ status: "refused", message: "Ce code n'est plus valable." });
+    expect(bookPriceCents("pack", end, "NOEL26")).toBe(1990);
+  });
+  it("les bornes suivent l'heure de Paris, quel que soit le fuseau de la machine", () => {
+    expect(checkBookPromo("pack", "NOEL26", new Date("2026-12-20T22:59:59Z")).status).toBe("refused");
+    expect(checkBookPromo("pack", "NOEL26", new Date("2026-12-20T23:00:00Z")).status).toBe("valid");
+    expect(checkBookPromo("pack", "NOEL26", new Date("2026-12-24T22:59:59Z")).status).toBe("valid");
+    expect(checkBookPromo("pack", "NOEL26", new Date("2026-12-24T23:00:00Z")).status).toBe("refused");
+  });
+  it("AVENT26 reste expiré pendant et après NOEL26", () => {
+    expect(checkBookPromo("pack", "AVENT26", start)).toEqual({ status: "refused", message: "Ce code n'est plus valable." });
+    expect(checkBookPromo("ramp", "AVENT26", end)).toEqual({ status: "refused", message: "Ce code n'est plus valable." });
+    expect(bookPriceCents("ramp", start, "AVENT26")).toBe(1490);
   });
 });
