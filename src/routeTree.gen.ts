@@ -16,6 +16,7 @@ import { Route as BookTirRouteImport } from './routes/book-tir'
 import { Route as CgvRouteImport } from './routes/cgv'
 import { Route as ClubsRouteImport } from './routes/clubs'
 import { Route as CoachRouteImport } from './routes/coach'
+import { Route as DesinscriptionRouteImport } from './routes/desinscription'
 import { Route as ExtraitRampRouteImport } from './routes/extrait-ramp'
 import { Route as ExtraitTirRouteImport } from './routes/extrait-tir'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
@@ -27,6 +28,7 @@ import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as PaiementIndexRouteImport } from './routes/paiement/index'
 import { Route as PaiementMerciRouteImport } from './routes/paiement/merci'
 import { Route as PaiementRetourRouteImport } from './routes/paiement/retour'
+import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api/public/unsubscribe'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -63,6 +65,11 @@ const ClubsRoute = ClubsRouteImport.update({
 const CoachRoute = CoachRouteImport.update({
   id: '/coach',
   path: '/coach',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesinscriptionRoute = DesinscriptionRouteImport.update({
+  id: '/desinscription',
+  path: '/desinscription',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExtraitRampRoute = ExtraitRampRouteImport.update({
@@ -120,6 +127,11 @@ const PaiementRetourRoute = PaiementRetourRouteImport.update({
   path: '/paiement/retour',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicUnsubscribeRoute = ApiPublicUnsubscribeRouteImport.update({
+  id: '/api/public/unsubscribe',
+  path: '/api/public/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -141,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
+  '/desinscription': typeof DesinscriptionRoute
   '/extrait-ramp': typeof ExtraitRampRoute
   '/extrait-tir': typeof ExtraitTirRoute
   '/mentions-legales': typeof MentionsLegalesRoute
@@ -152,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
   '/paiement/': typeof PaiementIndexRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -163,6 +177,7 @@ export interface FileRoutesByTo {
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
+  '/desinscription': typeof DesinscriptionRoute
   '/extrait-ramp': typeof ExtraitRampRoute
   '/extrait-tir': typeof ExtraitTirRoute
   '/mentions-legales': typeof MentionsLegalesRoute
@@ -174,6 +189,7 @@ export interface FileRoutesByTo {
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
   '/paiement': typeof PaiementIndexRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -186,6 +202,7 @@ export interface FileRoutesById {
   '/cgv': typeof CgvRoute
   '/clubs': typeof ClubsRoute
   '/coach': typeof CoachRoute
+  '/desinscription': typeof DesinscriptionRoute
   '/extrait-ramp': typeof ExtraitRampRoute
   '/extrait-tir': typeof ExtraitTirRoute
   '/mentions-legales': typeof MentionsLegalesRoute
@@ -197,6 +214,7 @@ export interface FileRoutesById {
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
   '/paiement/': typeof PaiementIndexRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -210,6 +228,7 @@ export interface FileRouteTypes {
     | '/cgv'
     | '/clubs'
     | '/coach'
+    | '/desinscription'
     | '/extrait-ramp'
     | '/extrait-tir'
     | '/mentions-legales'
@@ -221,6 +240,7 @@ export interface FileRouteTypes {
     | '/paiement/merci'
     | '/paiement/retour'
     | '/paiement/'
+    | '/api/public/unsubscribe'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -232,6 +252,7 @@ export interface FileRouteTypes {
     | '/cgv'
     | '/clubs'
     | '/coach'
+    | '/desinscription'
     | '/extrait-ramp'
     | '/extrait-tir'
     | '/mentions-legales'
@@ -243,6 +264,7 @@ export interface FileRouteTypes {
     | '/paiement/merci'
     | '/paiement/retour'
     | '/paiement'
+    | '/api/public/unsubscribe'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
   id:
@@ -254,6 +276,7 @@ export interface FileRouteTypes {
     | '/cgv'
     | '/clubs'
     | '/coach'
+    | '/desinscription'
     | '/extrait-ramp'
     | '/extrait-tir'
     | '/mentions-legales'
@@ -265,6 +288,7 @@ export interface FileRouteTypes {
     | '/paiement/merci'
     | '/paiement/retour'
     | '/paiement/'
+    | '/api/public/unsubscribe'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -277,6 +301,7 @@ export interface RootRouteChildren {
   CgvRoute: typeof CgvRoute
   ClubsRoute: typeof ClubsRoute
   CoachRoute: typeof CoachRoute
+  DesinscriptionRoute: typeof DesinscriptionRoute
   ExtraitRampRoute: typeof ExtraitRampRoute
   ExtraitTirRoute: typeof ExtraitTirRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
@@ -288,6 +313,7 @@ export interface RootRouteChildren {
   PaiementMerciRoute: typeof PaiementMerciRoute
   PaiementRetourRoute: typeof PaiementRetourRoute
   PaiementIndexRoute: typeof PaiementIndexRoute
+  ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -341,6 +367,13 @@ declare module '@tanstack/react-router' {
       path: '/coach'
       fullPath: '/coach'
       preLoaderRoute: typeof CoachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desinscription': {
+      id: '/desinscription'
+      path: '/desinscription'
+      fullPath: '/desinscription'
+      preLoaderRoute: typeof DesinscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/extrait-ramp': {
@@ -420,6 +453,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaiementRetourRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/unsubscribe': {
+      id: '/api/public/unsubscribe'
+      path: '/api/public/unsubscribe'
+      fullPath: '/api/public/unsubscribe'
+      preLoaderRoute: typeof ApiPublicUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -445,6 +485,7 @@ const rootRouteChildren: RootRouteChildren = {
   CgvRoute: CgvRoute,
   ClubsRoute: ClubsRoute,
   CoachRoute: CoachRoute,
+  DesinscriptionRoute: DesinscriptionRoute,
   ExtraitRampRoute: ExtraitRampRoute,
   ExtraitTirRoute: ExtraitTirRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
@@ -456,6 +497,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaiementMerciRoute: PaiementMerciRoute,
   PaiementRetourRoute: PaiementRetourRoute,
   PaiementIndexRoute: PaiementIndexRoute,
+  ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }

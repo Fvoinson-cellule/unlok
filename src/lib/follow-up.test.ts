@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withGeneralUnsubscribe } from "./unsubscribe";
 import {
   FOLLOW_UP_TEMPLATES,
   buildFollowUpGmailUrl,
@@ -58,7 +59,7 @@ describe("follow-up calendar day rule (J+2)", () => {
       const url = new URL(buildFollowUpGmailUrl("test@example.com", kind));
       expect(url.searchParams.get("to")).toBe("test@example.com");
       expect(url.searchParams.get("su")).toBe(tpl.subject);
-      expect(url.searchParams.get("body")).toBe(tpl.body);
+      expect(url.searchParams.get("body")).toBe(withGeneralUnsubscribe(tpl.body));
     }
   });
 });

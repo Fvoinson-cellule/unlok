@@ -25,10 +25,11 @@ function buildContactMap(customers: BfCustomer[]) {
   return map;
 }
 
-export function BfFollowUps({ customers, code, onRefresh }: {
-  customers: BfCustomer[]; code: string; onRefresh: () => Promise<void>;
+export function BfFollowUps({ customers, unsubscribed, code, onRefresh }: {
+  customers: BfCustomer[]; unsubscribed: ReadonlySet<string>; code: string; onRefresh: () => Promise<void>;
 }) {
-  const groups = useMemo(() => getBfFollowUpGroups(customers), [customers]);
+  // Les adresses désinscrites sont retirées de tous les groupes, compteurs et listes Cci.
+  const groups = useMemo(() => getBfFollowUpGroups(customers, new Date(), unsubscribed), [customers, unsubscribed]);
   const contactMap = useMemo(() => buildContactMap(customers), [customers]);
   const activeGroups = useMemo(() => groups.filter((g) => g.emails.length > 0), [groups]);
   const emptyGroups = useMemo(() => groups.filter((g) => g.emails.length === 0), [groups]);
@@ -90,7 +91,11 @@ export function BfFollowUps({ customers, code, onRefresh }: {
     try {
       const result = await sendSegment({ data: { code, segment: group.id, ids: group.ids } });
       await onRefresh();
-      if (result.failed > 0) {
+      if (!result.ok) {
+        setError("Lecture des désinscriptions impossible. Aucun email n'a été envoyé. Réessaie dans un instant.");
+      } else if (result.blocked) {
+        setError(`${result.sent} emails envoyés pour « ${group.label} », puis envoi arrêté : la lecture des désinscriptions a échoué.`);
+      } else if (result.failed > 0) {
         setError(`${result.sent} emails envoyés pour « ${group.label} », ${result.failed} en échec.`);
       } else {
         setNotice(`${result.sent} emails envoyés automatiquement via Gmail pour « ${group.label} ».`);
@@ -133,7 +138,7 @@ export function BfFollowUps({ customers, code, onRefresh }: {
           <Button size="sm" variant="outline" onClick={() => copy(`${group.id}:subject`, group.subject)}>
             {copied === `${group.id}:subject` ? <Check /> : <Copy />}{copied === `${group.id}:subject` ? "Objet copié" : "Copier l'objet"}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => copy(`${group.id}:body`, group.body)}>
+          <Button size="sm" variant="outline" onClick={() => copy(`${group.id}:body`, group.manualBody)}>
             {copied === `${group.id}:body` ? <Check /> : <Copy />}{copied === `${group.id}:body` ? "Texte copié" : "Copier le texte"}
           </Button>
           <Button size="sm" variant="outline" disabled={!group.ids.length || anyBusy} onClick={() => markGroup(group)}>
@@ -141,7 +146,7 @@ export function BfFollowUps({ customers, code, onRefresh }: {
           </Button>
         </div>
         <p className="mt-5 text-sm font-semibold">{group.subject}</p>
-        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{group.body}</p>
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{group.manualBody}</p>
         {bfVisuals(group.id).length > 0 && (
           <div className="mt-5 space-y-5">
             {bfVisuals(group.id).map((asset, index) => {

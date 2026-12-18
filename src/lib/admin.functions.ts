@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { BF_TEST_RECIPIENT, getBfFollowUpGroups, getBfMarkIds, getFollowUpColumn, isBfSegmentId, type BfSegmentId } from "./bf-follow-up";
-import { buildBfFollowUpEmail, createGmailRawMessage } from "./bf-follow-up-email";
+import { BF_TEST_RECIPIENT, getBfMarkIds, getFollowUpColumn, isBfSegmentId, type BfSegmentId } from "./bf-follow-up";
 
 function check(code: unknown) {
   const expected = process.env["ADMIN_CODE"];
@@ -16,7 +15,15 @@ export const getAdminData = createServerFn({ method: "POST" })
       supabaseAdmin.from("customers").select("*").order("created_at", { ascending: false }).limit(5000),
       supabaseAdmin.from("reviews").select("*").order("created_at", { ascending: false }).limit(500),
     ]);
-    return { customers: c.data ?? [], reviews: r.data ?? [] };
+    // null = lecture impossible : l'admin bloque alors les relances au lieu de risquer un envoi à un désinscrit.
+    let unsubscribed: string[] | null = null;
+    try {
+      const { readUnsubscribedEmails } = await import("./unsubscribe.server");
+      unsubscribed = [...(await readUnsubscribedEmails())];
+    } catch (err) {
+      console.error("Unsubscribes read failed:", err);
+    }
+    return { customers: c.data ?? [], reviews: r.data ?? [], unsubscribed };
   });
 
 export const moderateReview = createServerFn({ method: "POST" })
@@ -75,7 +82,9 @@ export const markBfFollowedUp = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: customers, error: readError } = await supabaseAdmin.from("customers").select("*").order("created_at", { ascending: false }).limit(5000);
     if (readError) throw new Error("Lecture impossible");
-    const ids = getBfMarkIds(customers ?? [], data.segment, data.ids);
+    const { readUnsubscribedEmails } = await import("./unsubscribe.server");
+    const unsubscribed = await readUnsubscribedEmails();
+    const ids = getBfMarkIds(customers ?? [], data.segment, data.ids, new Date(), unsubscribed);
     if (!ids.length) return { ok: true, count: 0 };
     const column = getFollowUpColumn(data.segment);
     const now = new Date().toISOString();
@@ -108,34 +117,27 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
     if (readError) throw new Error("Lecture impossible");
 
     const rows = customers ?? [];
-    const group = getBfFollowUpGroups(rows).find((g) => g.id === data.segment);
-    if (!group || !group.emails.length) return { ok: true, sent: 0, failed: 0 };
-
-    const selected = new Set(data.ids);
-    const eligibleEmails = new Set(
-      rows
-        .filter((c) => selected.has(c.id) && group.ids.includes(c.id))
-        .map((c) => c.email.trim().toLowerCase()),
-    );
-    const recipients = group.emails.filter((email) => eligibleEmails.has(email));
-    if (!recipients.length) return { ok: true, sent: 0, failed: 0 };
-
     const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
-    const signatureHtml = await getGmailSignature();
-    const { subject, text, html } = buildBfFollowUpEmail(data.segment, signatureHtml);
-
-    const sentEmails = new Set<string>();
-    let failed = 0;
-    for (const email of recipients) {
-      try {
-        const raw = createGmailRawMessage({ to: email, subject, text, html });
-        await sendGmailMessage(raw);
-        sentEmails.add(email);
-      } catch (err) {
-        console.error(`BF follow up send error for ${email}:`, err);
-        failed += 1;
-      }
+    const { createUnsubscribeToken, isEmailUnsubscribed, readUnsubscribedEmails } = await import("./unsubscribe.server");
+    const { runBfSegmentSend, UnsubscribeReadError } = await import("./bf-follow-up-send.server");
+    let result: Awaited<ReturnType<typeof runBfSegmentSend>>;
+    try {
+      result = await runBfSegmentSend(
+        { segment: data.segment, selectedIds: data.ids, customers: rows },
+        {
+          loadUnsubscribed: readUnsubscribedEmails,
+          isUnsubscribed: isEmailUnsubscribed,
+          tokenFor: (email) => createUnsubscribeToken(email),
+          getSignature: () => getGmailSignature(),
+          send: sendGmailMessage,
+        },
+      );
+    } catch (err) {
+      // Sans la liste des désinscrits, aucun email ne part.
+      if (err instanceof UnsubscribeReadError) return { ok: false as const, sent: 0, failed: 0, skipped: 0, blocked: true };
+      throw err;
     }
+    const sentEmails = new Set(result.sent);
 
     if (sentEmails.size) {
       const idsToMark = rows
@@ -159,7 +161,7 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
       }
     }
 
-    return { ok: true, sent: sentEmails.size, failed };
+    return { ok: true as const, sent: sentEmails.size, failed: result.failed, skipped: result.skipped, blocked: result.blocked };
   });
 
 export const sendBfFollowUpTest = createServerFn({ method: "POST" })
@@ -170,13 +172,14 @@ export const sendBfFollowUpTest = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     check(data.code);
     const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
-    const signatureHtml = await getGmailSignature();
-    const { subject, text, html } = buildBfFollowUpEmail(data.segment, signatureHtml);
-    const raw = createGmailRawMessage({
+    const { createUnsubscribeToken } = await import("./unsubscribe.server");
+    const { buildBfRecipientMessage } = await import("./bf-follow-up-send.server");
+    const raw = buildBfRecipientMessage({
+      segment: data.segment,
       to: BF_TEST_RECIPIENT,
-      subject: `Test · ${subject}`,
-      text,
-      html,
+      token: await createUnsubscribeToken(BF_TEST_RECIPIENT),
+      signatureHtml: await getGmailSignature(),
+      subjectPrefix: "Test · ",
     });
     await sendGmailMessage(raw);
     return { ok: true, to: BF_TEST_RECIPIENT };

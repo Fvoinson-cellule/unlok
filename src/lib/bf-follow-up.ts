@@ -1,5 +1,8 @@
 import { calendarDaysSince, detectFollowUpKind, type FollowUpCustomer } from "./follow-up";
 import { packRegularPriceCents } from "./pricing";
+import { withGeneralUnsubscribe } from "./unsubscribe";
+
+const NO_UNSUBSCRIBED: ReadonlySet<string> = new Set();
 
 export const BF_SEGMENT_IDS = [1, 2, 5, 6, 3, 4, 7] as const;
 export type BfSegmentId = (typeof BF_SEGMENT_IDS)[number];
@@ -119,18 +122,24 @@ export function bfTemplate(id: BfSegmentId, now: Date = new Date()) {
   return { ...template, body: template.body.replaceAll("{PRIX_PACK}", packPrice).replaceAll("{LIEN_OFFRE}", bfTargetUrl(id)) };
 }
 
-export function getBfFollowUpGroups(customers: BfCustomer[], now = new Date()) {
+/**
+ * Groupes de relance du jour. Une adresse désinscrite n'entre dans aucun groupe,
+ * donc ni dans les compteurs, ni dans les listes Cci, ni dans les envois.
+ */
+export function getBfFollowUpGroups(customers: BfCustomer[], now = new Date(), unsubscribed: ReadonlySet<string> = NO_UNSUBSCRIBED) {
   const contacts = new Map<string, BfCustomer[]>();
   for (const customer of customers) {
     const email = customer.email.trim().toLowerCase();
-    if (!email) continue;
+    if (!email || unsubscribed.has(email)) continue;
     const records = contacts.get(email) ?? [];
     records.push(customer);
     contacts.set(email, records);
   }
   const groups = BF_SEGMENT_IDS.map((id) => ({
-    id, ...bfTemplate(id, now), emails: [] as string[], ids: [] as string[], gmailUrl: null as string | null,
+    id, ...bfTemplate(id, now), manualBody: "", emails: [] as string[], ids: [] as string[], gmailUrl: null as string | null,
   }));
+  // Envoi manuel en Cci : pas de lien personnel possible, le texte donne le lien général.
+  for (const group of groups) group.manualBody = withGeneralUnsubscribe(group.body);
   for (const [email, records] of contacts) {
     let step1SentAt: string | null = null;
     for (const record of records) step1SentAt = latestIso(step1SentAt, record.followed_up_bf_at);
@@ -183,7 +192,7 @@ export function getBfFollowUpGroups(customers: BfCustomer[], now = new Date()) {
     if (!group.emails.length) continue;
     const params = new URLSearchParams({
       authuser: "unlok.basketball@gmail.com", view: "cm", fs: "1",
-      bcc: group.emails.join(","), su: group.subject, body: group.body,
+      bcc: group.emails.join(","), su: group.subject, body: group.manualBody,
     });
     group.gmailUrl = `https://mail.google.com/mail/?${params.toString()}`;
   }
@@ -191,8 +200,8 @@ export function getBfFollowUpGroups(customers: BfCustomer[], now = new Date()) {
 }
 
 // Recheck eligibility at confirmation time, retaining all records for each selected email.
-export function getBfMarkIds(customers: BfCustomer[], segment: BfSegmentId, selectedIds: string[], now = new Date()): string[] {
-  const group = getBfFollowUpGroups(customers, now).find((g) => g.id === segment);
+export function getBfMarkIds(customers: BfCustomer[], segment: BfSegmentId, selectedIds: string[], now = new Date(), unsubscribed: ReadonlySet<string> = NO_UNSUBSCRIBED): string[] {
+  const group = getBfFollowUpGroups(customers, now, unsubscribed).find((g) => g.id === segment);
   if (!group) return [];
   const selected = new Set(selectedIds);
   const emails = new Set(customers.filter((c) => selected.has(c.id) && group.ids.includes(c.id)).map((c) => c.email.trim().toLowerCase()));

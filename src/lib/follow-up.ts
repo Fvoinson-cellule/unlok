@@ -1,3 +1,5 @@
+import { withGeneralUnsubscribe } from "./unsubscribe";
+
 export type FollowUpKind = "tir" | "ramp" | "club";
 
 export interface FollowUpCustomer {
@@ -65,7 +67,8 @@ function gmailComposeUrl(kind: FollowUpKind, recipients: { to: string } | { bcc:
     fs: "1",
     ...recipients,
     su: tpl.subject,
-    body: tpl.body,
+    // Envoi manuel : le lien général de désinscription accompagne le texte.
+    body: withGeneralUnsubscribe(tpl.body),
   });
   return `https://mail.google.com/mail/?${params.toString()}`;
 }
@@ -97,10 +100,12 @@ export function getBookFollowUpGroups(items: FollowUpItem[]) {
   });
 }
 
-export function getDueFollowUps(customers: FollowUpCustomer[], now = new Date()): FollowUpItem[] {
+export function getDueFollowUps(customers: FollowUpCustomer[], now = new Date(), unsubscribed: ReadonlySet<string> = new Set()): FollowUpItem[] {
   const items: FollowUpItem[] = [];
   for (const customer of customers) {
     if (customer.followed_up_at || customer.amount_cents != null) continue;
+    // Une adresse désinscrite ne reçoit plus aucune relance.
+    if (unsubscribed.has(customer.email.trim().toLowerCase())) continue;
     const kind = detectFollowUpKind(customer);
     if (!kind) continue;
     const daysSince = calendarDaysSince(customer.created_at, now);

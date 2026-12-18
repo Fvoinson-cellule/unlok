@@ -1,5 +1,6 @@
 import { BF_REVIEW_URL, bfTargetUrl, bfTemplate, type BfSegmentId } from "./bf-follow-up";
 import { PACK_PRICE_CHANGES_AT } from "./pricing";
+import { UNSUBSCRIBE_ACTION, UNSUBSCRIBE_QUESTION, unsubscribeTextLine } from "./unsubscribe";
 import bannerTir from "@/assets/Banniere-1-relance-Tir.png.asset.json";
 import bannerRamp from "@/assets/Banniere-2-relance-RAMP.png.asset.json";
 import bannerCrossRamp from "@/assets/Banniere-3-RAMP-pour-ceux-du-Tir.png.asset.json";
@@ -132,10 +133,20 @@ function buildClosing(baseText: string, signatureHtml?: string | null): { text: 
   return { text, htmlRows };
 }
 
-export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: string | null, now: Date = new Date()): { subject: string; text: string; html: string } {
+/**
+ * unsubscribeUrl : lien personnel de désinscription du destinataire, affiché en petit en bas
+ * du HTML et du texte. Tout envoi automatique le fournit (voir bf-follow-up-send.server).
+ */
+export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: string | null, now: Date = new Date(), unsubscribeUrl?: string): { subject: string; text: string; html: string } {
   const template = bfTemplate(segment, now);
   const copy = EMAIL_COPY[segment];
-  const closing = buildClosing(template.body, signatureHtml);
+  const signed = buildClosing(template.body, signatureHtml);
+  const closing = unsubscribeUrl
+    ? {
+        text: `${signed.text}\n\n${unsubscribeTextLine(unsubscribeUrl)}`,
+        htmlRows: `${signed.htmlRows}<tr><td style="padding:28px 0 0 0;font-size:12px;line-height:1.5;color:#666666;">${escapeHtml(UNSUBSCRIBE_QUESTION)} <a href="${escapeHtml(unsubscribeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#666666;text-decoration:underline;">${escapeHtml(UNSUBSCRIBE_ACTION)}</a></td></tr>`,
+      }
+    : signed;
 
   if (segment === 7) {
     const html = [
@@ -210,11 +221,15 @@ function encodeHeader(value: string): string {
   return /^[\x20-\x7E]*$/.test(value) ? value : `=?UTF-8?B?${utf8ToBase64(value)}?=`;
 }
 
-export function createGmailRawMessage(params: { to: string; subject: string; text: string; html: string }): string {
+export function createGmailRawMessage(params: { to: string; subject: string; text: string; html: string; unsubscribeUrl?: string }): string {
+  if (params.unsubscribeUrl && !/^https:\/\/[\x21-\x7E]+$/.test(params.unsubscribeUrl)) throw new Error("unsubscribeUrl");
   const boundary = `unlok_${crypto.randomUUID().replaceAll("-", "")}`;
   const mime = [
     `To: ${params.to}`,
     `Subject: ${encodeHeader(params.subject)}`,
+    ...(params.unsubscribeUrl
+      ? [`List-Unsubscribe: <${params.unsubscribeUrl}>`, "List-Unsubscribe-Post: List-Unsubscribe=One-Click"]
+      : []),
     "MIME-Version: 1.0",
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
     "",

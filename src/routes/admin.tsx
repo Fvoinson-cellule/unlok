@@ -8,6 +8,7 @@ import { BfFollowUps } from "@/components/bf-follow-ups";
 import { deleteCustomers, getAdminData, moderateReview } from "@/lib/admin.functions";
 import { getBfFollowUpGroups } from "@/lib/bf-follow-up";
 import { countYesterdayContacts, matchesContactFilter } from "@/lib/admin-stats";
+import { UNSUBSCRIBE_PAGE_URL, unsubscribeTextLine } from "@/lib/unsubscribe";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -93,9 +94,11 @@ function Admin() {
     try { setData(await load({ data: { code: c } })); } catch { setError("Code incorrect."); }
   }
 
+  // null : la liste des désinscrits n'a pas pu être lue, les relances sont alors bloquées.
+  const unsubscribed = useMemo(() => (data?.unsubscribed ? new Set(data.unsubscribed) : null), [data]);
   const stepFollowUpCount = useMemo(
-    () => getBfFollowUpGroups(data?.customers ?? []).reduce((sum, group) => sum + group.emails.length, 0),
-    [data],
+    () => unsubscribed ? getBfFollowUpGroups(data?.customers ?? [], new Date(), unsubscribed).reduce((sum, group) => sum + group.emails.length, 0) : 0,
+    [data, unsubscribed],
   );
   const recentCount = useMemo(() => {
     const weekAgo = Date.now() - 7 * 86_400_000;
@@ -121,6 +124,9 @@ function Admin() {
     });
   }, [segmentRows, query, filter, data]);
   const emails = useMemo(() => [...new Set(rows.map((r) => r.email.trim().toLowerCase()))], [rows]);
+  // Listes prêtes à écrire (copie et Cci Gmail) : jamais d'adresse désinscrite.
+  const mailEmails = useMemo(() => (unsubscribed ? emails.filter((e) => !unsubscribed.has(e)) : []), [emails, unsubscribed]);
+  const unsubscribedShown = emails.length - mailEmails.length;
 
   const duplicates = useMemo(() => {
     const seen = new Set<string>();
@@ -167,6 +173,7 @@ function Admin() {
         <button className={btn} onClick={() => refresh()}>Actualiser</button>
       </div>
       {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
+      {!unsubscribed && <p className="mt-3 text-sm text-destructive" role="alert">Lecture des désinscriptions impossible. Les relances et les listes d'emails sont bloquées. Clique sur Actualiser pour réessayer.</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <button onClick={() => setTab("relance")}
@@ -197,7 +204,9 @@ function Admin() {
         <AdminDashboard customers={data.customers} period={period} onPeriod={(value) => { void navigate({ search: (prev) => ({ ...prev, period: value }) }); }} />
       ) : tab === "relance" ? (
         <div className="mt-6">
-          <BfFollowUps customers={data.customers} code={code} onRefresh={() => refresh()} />
+          {unsubscribed
+            ? <BfFollowUps customers={data.customers} unsubscribed={unsubscribed} code={code} onRefresh={() => refresh()} />
+            : <p className="rounded-xl border border-border bg-card/60 p-6 text-center text-sm text-muted-foreground">Aucune relance ne peut partir tant que la liste des désinscriptions n'est pas lisible.</p>}
         </div>
       ) : tab === "avis" ? (
         <section className="mt-6 grid gap-3">
@@ -241,15 +250,17 @@ function Admin() {
             />
           </div>
 
-          <p className="mt-3 text-xs text-muted-foreground">{rows.length} enregistrements affichés · {emails.length} contacts uniques. Les inscriptions et achats restent distincts.</p>
+          <p className="mt-3 text-xs text-muted-foreground">{rows.length} enregistrements affichés · {emails.length} contacts uniques. Les inscriptions et achats restent distincts.{unsubscribed && unsubscribedShown > 0 ? ` ${unsubscribedShown} ${unsubscribedShown > 1 ? "désinscrits exclus" : "désinscrit exclu"} de la copie des emails et de Gmail.` : ""}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button className={`${btn} inline-flex items-center gap-1.5`} onClick={async () => { await navigator.clipboard.writeText(emails.join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+            <button className={`${btn} inline-flex items-center gap-1.5 disabled:opacity-50`} disabled={!unsubscribed} onClick={async () => { await navigator.clipboard.writeText(mailEmails.join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
               {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
-              {copied ? "Copié !" : `Copier les ${emails.length} emails`}
+              {copied ? "Copié !" : `Copier les ${mailEmails.length} emails`}
             </button>
-            <a className={`${btn} inline-flex items-center gap-1.5`} target="_blank" rel="noopener noreferrer" href={`https://mail.google.com/mail/?authuser=unlok.basketball@gmail.com&view=cm&fs=1&bcc=${encodeURIComponent(emails.join(","))}`}>
-              <Mail className="h-4 w-4" />Ouvrir dans Gmail
-            </a>
+            {unsubscribed && mailEmails.length > 0 && (
+              <a className={`${btn} inline-flex items-center gap-1.5`} target="_blank" rel="noopener noreferrer" href={`https://mail.google.com/mail/?authuser=unlok.basketball@gmail.com&view=cm&fs=1&bcc=${encodeURIComponent(mailEmails.join(","))}&body=${encodeURIComponent(`\n\n${unsubscribeTextLine(UNSUBSCRIBE_PAGE_URL)}`)}`}>
+                <Mail className="h-4 w-4" />Ouvrir dans Gmail
+              </a>
+            )}
             <button className={`${btn} inline-flex items-center gap-1.5`} onClick={csv}>
               <Download className="h-4 w-4" />Excel
             </button>
@@ -273,6 +284,7 @@ function Admin() {
                       </span>
                       {r.name && <span className="font-semibold">{r.name}</span>}
                       <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("fr-FR")}</span>
+                      {unsubscribed?.has(r.email.trim().toLowerCase()) && <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">Désinscrit</span>}
                     </div>
                     <p className="mt-1 truncate text-sm text-foreground">{r.email}</p>
                     {detail && <p className="mt-0.5 truncate text-xs text-muted-foreground">{detail}</p>}
