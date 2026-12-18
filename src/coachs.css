@@ -51,8 +51,6 @@
 .coachs .c-eventail img:nth-child(1) {transform:translate(calc(var(--e,1)*-62%),calc(var(--e,1)*7%)) rotate(calc(var(--e,1)*-7deg))}
 .coachs .c-eventail img:nth-child(2) {transform:translate(calc(var(--e,1)*62%),calc(var(--e,1)*7%)) rotate(calc(var(--e,1)*7deg))}
 .coachs .c-eventail:hover img:nth-child(3) {transform:translateY(-3%)}
-.coachs .c-eventail.c-noir {background:var(--n)}
-.coachs .c-eventail.c-noir img {border-color:var(--n)}
 
 .coachs .c-ramp {display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--l);margin-block:36px 24px}
 .coachs .c-ramp > div {display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:0 14px;padding:14px 18px;border-bottom:1px solid var(--l);overflow:hidden}

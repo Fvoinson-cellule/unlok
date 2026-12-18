@@ -42,7 +42,7 @@ const NOMS = ["Contrat de tir", "Passeur opposé", "Fontaine de tir", "Le pari",
 type Fiche = { src: string; nom: string };
 
 /** Trois fiches (gauche, droite, centre) qui s'ouvrent quand elles arrivent à l'écran. */
-function Eventail({ fiches, noir = false }: { fiches: [Fiche, Fiche, Fiche]; noir?: boolean }) {
+function Eventail({ fiches }: { fiches: [Fiche, Fiche, Fiche] }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -55,7 +55,7 @@ function Eventail({ fiches, noir = false }: { fiches: [Fiche, Fiche, Fiche]; noi
     return () => window.removeEventListener("scroll", ouvre);
   }, []);
   return (
-    <div ref={ref} className={noir ? "c-eventail c-noir" : "c-eventail"}>
+    <div ref={ref} className="c-eventail">
       {fiches.map((fiche) => <img key={fiche.nom} src={fiche.src} alt={`Fiche ${fiche.nom}`} loading="lazy" />)}
     </div>
   );
@@ -95,7 +95,7 @@ function Accueil() {
                 <div className="c-rang" style={{ gap: 22 }}><span className="c-prix">{formatBookPrice("tir", now)}</span><Link to="/coach" search={{ book: "tir" }} className="c-bt c-plein">Voir le Book Tir</Link></div>
               </article>
               <article className="c-pile">
-                <Eventail noir fiches={[{ src: ficheP10, nom: "Transition 2c1" }, { src: ficheLoup, nom: "Loup ballon" }, { src: ficheR6, nom: "Degomball" }]} />
+                <Eventail fiches={[{ src: ficheP10, nom: "Transition 2c1" }, { src: ficheLoup, nom: "Loup ballon" }, { src: ficheR6, nom: "Degomball" }]} />
                 <h3 className="c-h c-h3">Book RAMP</h3>
                 <p className="c-doux">40 échauffements, 10 pour chaque lettre. Tu en prends un par lettre et ton échauffement est prêt.</p>
                 <div className="c-rang" style={{ gap: 22 }}><span className="c-prix">{formatBookPrice("ramp", now)}</span><Link to="/coach" search={{ book: "ramp" }} className="c-bt">Voir le Book RAMP</Link></div>
