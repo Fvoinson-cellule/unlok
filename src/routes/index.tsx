@@ -12,7 +12,9 @@ import { AvisBooks } from "@/components/coachs/avis-books";
 import fiche04 from "@/assets/coachs/fiche-04.jpg";
 import fiche05 from "@/assets/coachs/fiche-05.jpg";
 import ficheFontaine from "@/assets/coachs/fiche-fontaine.jpg";
-import fichesRamp from "@/assets/coachs/ramp.jpg";
+import ficheR6 from "@/assets/coachs/fiche-r6.jpg";
+import ficheP10 from "@/assets/coachs/fiche-p10.jpg";
+import ficheLoup from "@/assets/coachs/fiche-loup.jpg";
 import portrait from "@/assets/coachs/florian.webp";
 
 const TITRE = "Unlok · Exercices et séances pour coachs de basket";
@@ -37,24 +39,24 @@ export const Route = createFileRoute("/")({
 
 const NOMS = ["Contrat de tir", "Passeur opposé", "Fontaine de tir", "Le pari", "Loup ballon", "Degomball", "Rondo", "Flag", "Touche basse", "Bras de fer debout", "Slide aux plots", "Escrime ballon", "Chasseur et chassé", "Transition 2c1"];
 
-/** Les fiches s'ouvrent en éventail quand elles arrivent à l'écran. */
-function Eventail() {
+type Fiche = { src: string; nom: string };
+
+/** Trois fiches (gauche, droite, centre) qui s'ouvrent quand elles arrivent à l'écran. */
+function Eventail({ fiches, noir = false }: { fiches: [Fiche, Fiche, Fiche]; noir?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ouvre = () => {
       const r = ref.current?.getBoundingClientRect();
-      if (r) ref.current?.style.setProperty("--e", String(Math.max(0.25, Math.min(1, (window.innerHeight - r.top) / (r.height * 1.1)))));
+      if (r) ref.current?.style.setProperty("--e", String(Math.max(0.15, Math.min(1, (window.innerHeight - r.top) / (r.height * 1.1)))));
     };
     ouvre();
     window.addEventListener("scroll", ouvre, { passive: true });
     return () => window.removeEventListener("scroll", ouvre);
   }, []);
   return (
-    <div ref={ref} className="c-eventail">
-      <img src={fiche04} alt="Fiche Contrat de tir" loading="lazy" />
-      <img src={ficheFontaine} alt="Fiche Fontaine de tir" loading="lazy" />
-      <img src={fiche05} alt="Fiche Passeur opposé" loading="lazy" />
+    <div ref={ref} className={noir ? "c-eventail c-noir" : "c-eventail"}>
+      {fiches.map((fiche) => <img key={fiche.nom} src={fiche.src} alt={`Fiche ${fiche.nom}`} loading="lazy" />)}
     </div>
   );
 }
@@ -87,13 +89,13 @@ function Accueil() {
             </div>
             <div className="c-duo">
               <article className="c-pile">
-                <Eventail />
+                <Eventail fiches={[{ src: fiche04, nom: "Contrat de tir" }, { src: ficheFontaine, nom: "Fontaine de tir" }, { src: fiche05, nom: "Passeur opposé" }]} />
                 <h3 className="c-h c-h3">Book Tir</h3>
                 <p className="c-doux">40 exercices de tir pour tous les niveaux, jeunes et seniors, et une boîte à outils de 10 leviers pour les faire évoluer.</p>
                 <div className="c-rang" style={{ gap: 22 }}><span className="c-prix">{formatBookPrice("tir", now)}</span><Link to="/coach" search={{ book: "tir" }} className="c-bt c-plein">Voir le Book Tir</Link></div>
               </article>
               <article className="c-pile">
-                <div className="c-noir"><img src={fichesRamp} alt="Fiches du Book RAMP : Rondo, Flag, Degomball, Touche basse et Pompe pompe" loading="lazy" /></div>
+                <Eventail noir fiches={[{ src: ficheP10, nom: "Transition 2c1" }, { src: ficheLoup, nom: "Loup ballon" }, { src: ficheR6, nom: "Degomball" }]} />
                 <h3 className="c-h c-h3">Book RAMP</h3>
                 <p className="c-doux">40 échauffements, 10 pour chaque lettre. Tu en prends un par lettre et ton échauffement est prêt.</p>
                 <div className="c-rang" style={{ gap: 22 }}><span className="c-prix">{formatBookPrice("ramp", now)}</span><Link to="/coach" search={{ book: "ramp" }} className="c-bt">Voir le Book RAMP</Link></div>

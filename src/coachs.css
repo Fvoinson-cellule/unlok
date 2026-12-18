@@ -46,12 +46,13 @@
 .coachs .c-defile span {font:700 24px/1 "Saira Condensed",sans-serif;text-transform:uppercase;padding-inline:22px;white-space:nowrap;border-inline-end:1px solid var(--l)}
 @keyframes c-file {to {transform:translateX(-50%)}}
 
-.coachs .c-eventail {position:relative;aspect-ratio:1.25}
-.coachs .c-eventail img {position:absolute;width:42%;left:29%;top:5%;border:1px solid var(--lc);transform-origin:50% 120%;transition:transform .7s cubic-bezier(.2,.9,.2,1)}
-.coachs .c-eventail img:nth-child(1) {transform:rotate(calc(var(--e,1)*-20deg))}
-.coachs .c-eventail img:nth-child(2) {transform:rotate(calc(var(--e,1)*20deg))}
-.coachs .c-eventail:hover {--e:1.2!important}
-.coachs .c-noir {background:var(--n);aspect-ratio:1.25;display:grid;align-items:center;border-radius:4px;overflow:hidden}
+.coachs .c-eventail {position:relative;aspect-ratio:1.25;border-radius:4px;overflow:hidden}
+.coachs .c-eventail img {position:absolute;width:41%;left:29.5%;top:13%;border:1px solid var(--lc);transition:transform .7s cubic-bezier(.2,.9,.2,1)}
+.coachs .c-eventail img:nth-child(1) {transform:translate(calc(var(--e,1)*-62%),calc(var(--e,1)*7%)) rotate(calc(var(--e,1)*-7deg))}
+.coachs .c-eventail img:nth-child(2) {transform:translate(calc(var(--e,1)*62%),calc(var(--e,1)*7%)) rotate(calc(var(--e,1)*7deg))}
+.coachs .c-eventail:hover img:nth-child(3) {transform:translateY(-3%)}
+.coachs .c-eventail.c-noir {background:var(--n)}
+.coachs .c-eventail.c-noir img {border-color:var(--n)}
 
 .coachs .c-ramp {display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--l);margin-block:36px 24px}
 .coachs .c-ramp > div {display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:0 14px;padding:14px 18px;border-bottom:1px solid var(--l);overflow:hidden}

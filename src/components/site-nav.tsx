@@ -30,7 +30,7 @@ export function SiteNav() {
   useEffect(() => setBlackFriday(isBlackFriday()), []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
       {blackFriday && (
         <div className="bg-primary text-primary-foreground">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs font-semibold sm:text-sm">
