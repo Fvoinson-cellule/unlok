@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { TerrainAnime } from "@/components/coachs/terrain-anime";
 import { TirageRamp } from "@/components/coachs/tirage-ramp";
 import { ModeTerrain } from "@/components/coachs/mode-terrain";
+import { PanierDefile } from "@/components/coachs/panier-defile";
 import { AvisBooks } from "@/components/coachs/avis-books";
 import fiche04 from "@/assets/coachs/fiche-04.jpg";
 import fiche05 from "@/assets/coachs/fiche-05.jpg";
@@ -80,6 +81,8 @@ function Accueil() {
         </section>
 
         <div className="c-defile" aria-hidden="true"><div>{[...NOMS, ...NOMS].map((nom, i) => <span key={i}>{nom}</span>)}</div></div>
+
+        <PanierDefile />
 
         <section className="c-band c-clair">
           <div className="c-in c-pile" style={{ gap: 56 }}>

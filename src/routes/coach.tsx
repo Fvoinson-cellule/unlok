@@ -5,6 +5,7 @@ import { useBookClock } from "@/hooks/use-book-clock";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
+import { JeuFiches } from "@/components/coachs/jeu-fiches";
 import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { videoSource } from "@/lib/extrait-video.schema";
@@ -13,7 +14,8 @@ import fiche04 from "@/assets/coachs/fiche-04.jpg";
 import fiche05 from "@/assets/coachs/fiche-05.jpg";
 import ficheFontaine from "@/assets/coachs/fiche-fontaine.jpg";
 import ficheP10 from "@/assets/coachs/fiche-p10.jpg";
-import fichesRamp from "@/assets/coachs/ramp.jpg";
+import ficheR6 from "@/assets/coachs/fiche-r6.jpg";
+import ficheLoup from "@/assets/coachs/fiche-loup.jpg";
 import telTir from "@/assets/coachs/tel-tir.jpg";
 import telRamp from "@/assets/coachs/tel-ramp.jpg";
 
@@ -52,9 +54,9 @@ const CONTENT = {
     photo: telTir,
     photoAlt: "La fiche Passeur opposé ouverte sur un téléphone au gymnase",
     sheets: [
-      { src: fiche05, alt: "Fiche Passeur opposé", wide: false },
-      { src: fiche04, alt: "Fiche Contrat de tir", wide: false },
-      { src: ficheFontaine, alt: "Fiche Fontaine de tir", wide: false },
+      { src: fiche05, alt: "Fiche Passeur opposé" },
+      { src: fiche04, alt: "Fiche Contrat de tir" },
+      { src: ficheFontaine, alt: "Fiche Fontaine de tir" },
     ],
     steps: [
       ["Précision et rythme", "14 exercices pour travailler la gestuelle, la répétition et le rythme, seul ou à deux."],
@@ -71,8 +73,9 @@ const CONTENT = {
     photo: telRamp,
     photoAlt: "La fiche Degomball ouverte sur un téléphone au gymnase",
     sheets: [
-      { src: ficheP10, alt: "Fiche Transition 2c1", wide: false },
-      { src: fichesRamp, alt: "Fiches Rondo, Flag, Degomball, Touche basse et Pompe pompe", wide: true },
+      { src: ficheP10, alt: "Fiche Transition 2c1" },
+      { src: ficheR6, alt: "Fiche Degomball" },
+      { src: ficheLoup, alt: "Fiche Loup ballon" },
     ],
     steps: [
       ["R, élever", "Faire monter la température, le rythme cardiaque et l'attention."],
@@ -123,12 +126,12 @@ function Coach() {
         </section>
 
         <section className="c-band c-clair">
-          <div className="c-in c-pile" style={{ gap: 36 }}>
-            <h2 className="c-h c-h2">Regarde les fiches</h2>
-            <div className="c-bande" key={book} tabIndex={0} role="group" aria-label="Fiches du book, à faire défiler">
-              {content.sheets.map((sheet) => <img key={sheet.alt} src={sheet.src} alt={sheet.alt} className={sheet.wide ? "c-large" : undefined} loading="lazy" />)}
+          <div className="c-in c-duo c-vitrine">
+            <JeuFiches key={book} fiches={content.sheets} />
+            <div className="c-pile c-centre">
+              <h2 className="c-h c-h2">Regarde les fiches</h2>
+              <ul className="c-liste">{content.steps.map(([name, text]) => <li key={name}><b>{name}</b><span className="c-doux">{text}</span></li>)}</ul>
             </div>
-            <ul className="c-liste">{content.steps.map(([name, text]) => <li key={name}><b>{name}</b><span className="c-doux">{text}</span></li>)}</ul>
           </div>
         </section>
 
