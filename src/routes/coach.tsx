@@ -6,7 +6,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { JeuFiches } from "@/components/coachs/jeu-fiches";
-import { Entoure, Fleche, Souligne } from "@/components/coachs/tableau";
+import { Entoure } from "@/components/coachs/tableau";
 import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { videoSource } from "@/lib/extrait-video.schema";
@@ -48,8 +48,7 @@ export const Route = createFileRoute("/coach")({
 
 const CONTENT = {
   tir: {
-    title: "40 exercices",
-    titleEnd: "de tir",
+    title: "40 exercices de tir",
     description: "Des fiches prêtes à animer, tirées de mes séances. Pour tous les niveaux, jeunes et seniors.",
     offer: "40 exercices de tir et la boîte à outils de 10 leviers. PDF de 44 pages.",
     excerpt: "3 exercices en PDF pour tes séances, avec leur vidéo.",
@@ -68,8 +67,7 @@ const CONTENT = {
     ],
   },
   ramp: {
-    title: "40 échauffements",
-    titleEnd: "RAMP",
+    title: "40 échauffements RAMP",
     description: "Ton échauffement prêt à l'emploi : des fiches tirées de mes séances, pour toutes les catégories.",
     offer: "40 exercices d'échauffement, 10 pour chaque lettre R, A, M, P. PDF de 40 pages.",
     excerpt: "Un échauffement défensif complet en PDF, avec sa vidéo.",
@@ -118,7 +116,7 @@ function Coach() {
                 <Link key={key} to="/coach" search={{ book: key, src: search.src }} resetScroll={false} role="tab" aria-selected={book === key}>{BOOKS[key].label}</Link>
               ))}
             </div>
-            <h1 className="c-h c-h1">{content.title} <Souligne key={book} direct>{content.titleEnd}</Souligne></h1>
+            <h1 className="c-h c-h1">{content.title}</h1>
             <p className="c-gros c-doux">{content.description}</p>
             <div className="c-rang">
               <a href="#acheter" className="c-bt c-plein">Acheter le {BOOKS[book].label}, {formatBookPrice(book, now)}</a>
@@ -170,7 +168,6 @@ function Coach() {
             <div className="c-pile c-centre">
               <h2 className="c-h c-h2">Teste avant d'acheter</h2>
               <p className="c-gros c-doux">{content.excerpt}</p>
-              <Fleche />
             </div>
             <ExtraitVideoForm key={book} book={book} source={search.src} label="Télécharger le PDF de l’extrait" consentSubject="l’extrait PDF et sa vidéo" onUnlocked={() => navigate({ to: book === "tir" ? "/extrait-tir" : "/extrait-ramp", search: { src: videoSource(search.src) } })} />
           </div>

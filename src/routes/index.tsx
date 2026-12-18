@@ -6,7 +6,7 @@ import { useBookClock } from "@/hooks/use-book-clock";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { TerrainAnime } from "@/components/coachs/terrain-anime";
-import { Entoure, Fleche, Plaquette, Souligne } from "@/components/coachs/tableau";
+import { Plaquette, Souligne } from "@/components/coachs/tableau";
 import { TirageRamp } from "@/components/coachs/tirage-ramp";
 import { ModeTerrain } from "@/components/coachs/mode-terrain";
 import { AvisBooks } from "@/components/coachs/avis-books";
@@ -78,6 +78,7 @@ function Accueil() {
               <a href="#playbook" className="c-bt">Découvrir le Playbook</a>
             </div>
           </div>
+          <p className="c-legende">En fond : Transition 2c1, Book RAMP</p>
         </section>
 
         <div className="c-defile" aria-hidden="true"><div>{[...NOMS, ...NOMS].map((nom, i) => <span key={i}>{nom}</span>)}</div></div>
@@ -85,7 +86,7 @@ function Accueil() {
         <section className="c-band">
           <div className="c-in c-duo c-jouee">
             <div className="c-pile c-centre">
-              <h2 className="c-h c-h2">Vois l'exercice <Souligne>en mouvement</Souligne></h2>
+              <h2 className="c-h c-h2">Vois l'exercice en mouvement</h2>
               <p className="c-gros c-doux">Le Passeur opposé, une des 40 fiches du Book Tir. Trois joueurs, deux ballons, et ça s'enchaîne.</p>
             </div>
             <TerrainAnime />
@@ -97,14 +98,14 @@ function Accueil() {
             <h2 className="c-h c-h2 c-geant">Deux books, 80 fiches</h2>
             <p className="c-gros c-doux">Chaque fiche suit la même structure : le but, la durée, le matériel, les consignes et les évolutions. Tu trouves ce qu'il te faut en quelques secondes.</p>
           </div>
-          <div className="c-pans">
+          <div className="c-in c-pans">
             <article className="c-pan">
               <h3 className="c-h" aria-label="Book Tir">Tir</h3>
               <Eventail fiches={[{ src: fiche04, nom: "Contrat de tir" }, { src: ficheFontaine, nom: "Fontaine de tir" }, { src: fiche05, nom: "Passeur opposé" }]} />
               <p className="c-doux">40 exercices de tir pour tous les niveaux, jeunes et seniors, et une boîte à outils de 10 leviers pour les faire évoluer.</p>
               <div className="c-rang" style={{ gap: 22 }}><span className="c-prix">{formatBookPrice("tir", now)}</span><Link to="/coach" search={{ book: "tir" }} className="c-bt c-plein">Voir le Book Tir</Link></div>
             </article>
-            <article className="c-pan c-nuit">
+            <article className="c-pan">
               <h3 className="c-h" aria-label="Book RAMP">Ramp</h3>
               <Eventail fiches={[{ src: ficheP10, nom: "Transition 2c1" }, { src: ficheLoup, nom: "Loup ballon" }, { src: ficheR6, nom: "Degomball" }]} />
               <p className="c-doux">40 échauffements, 10 pour chaque lettre. Tu en prends un par lettre et ton échauffement est prêt.</p>
@@ -126,7 +127,7 @@ function Accueil() {
         <section className="c-band" id="playbook">
           <div className="c-in c-duo">
             <div className="c-pile c-centre">
-              <h2 className="c-h c-h2">Le Playbook, ta séance en <Souligne>mode terrain</Souligne></h2>
+              <h2 className="c-h c-h2">Le Playbook, ta séance en mode terrain</h2>
               <p className="c-gros c-doux">Tu construis ton entraînement phase par phase, puis tu le déroules au gymnase avec le chrono, même sans réseau.</p>
               <dl className="c-atouts">
                 <div><dt>Bibliothèque</dt><dd>Chaque exercice créé se réinsère en un geste.</dd></div>
@@ -148,7 +149,7 @@ function Accueil() {
           <div className="c-in c-duo">
             <img src={portrait} alt="Florian Voinson, coach et créateur d'Unlok" className="c-portrait" loading="lazy" />
             <div className="c-pile c-centre">
-              <h2 className="c-h c-h2">Fait par un <Entoure>coach</Entoure></h2>
+              <h2 className="c-h c-h2">Fait par un coach</h2>
               <p className="c-gros">Je m'appelle Florian Voinson. J'entraîne depuis mes 17 ans, des U5 jusqu'au niveau NF3.</p>
               <p className="c-doux">Les fiches sont tirées de mes séances. BPJEPS et DETB.</p>
             </div>
@@ -160,7 +161,6 @@ function Accueil() {
             <div className="c-pile c-centre">
               <h2 className="c-h c-h2">Teste avant d'acheter</h2>
               <p className="c-gros c-doux">Choisis ton extrait, entre ton email et télécharge le PDF.</p>
-              <Fleche />
             </div>
             <div className="c-pile c-centre">
               <Link to="/extrait-tir" className="c-bt c-plein" style={{ justifyContent: "space-between", gap: 16 }}><span>Extrait Book Tir</span><span>3 exercices</span></Link>
