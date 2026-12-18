@@ -109,23 +109,6 @@
 .coachs .c-jeu-bas span {font-size:14px;color:var(--gc)}
 @media(max-width:819px) {.coachs .c-jeu-pile {height:min(56svh,112vw,520px)}.coachs .c-jeu-pile img {height:min(94%,106vw)}}
 
-/* Le panier qui suit le défilement. */
-.coachs .c-panier {height:260vh;border-bottom:1px solid var(--l)}
-.coachs .c-panier-fixe {position:sticky;top:0;height:100svh;display:grid;align-items:center;padding-top:64px;overflow:hidden}
-.coachs .c-panier-grille {display:grid;gap:clamp(20px,4vw,64px);align-items:center;width:100%}
-.coachs .c-panier h2 span {display:block}
-.coachs .c-rentre {color:var(--l);transition:color .25s}
-.coachs .c-rentre.c-oui {color:var(--o)}
-.coachs .c-panier canvas {display:block;height:min(80svh,760px);width:auto;aspect-ratio:480/852;background-size:cover;border-radius:4px;justify-self:center}
-@media(min-width:820px) {.coachs .c-panier-grille {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
-@media(max-width:819px) {
-  .coachs .c-panier-fixe {padding-top:116px}
-  .coachs .c-panier .c-pile {gap:12px}
-  .coachs .c-panier h2 {font-size:44px}
-  .coachs .c-panier .c-gros {font-size:16px}
-  .coachs .c-panier canvas {height:calc(100svh - 380px);min-height:260px}
-}
-@media(prefers-reduced-motion:reduce) {.coachs .c-panier {height:auto}.coachs .c-panier-fixe {position:static;height:auto;padding-block:64px}.coachs .c-rentre {color:var(--o)}}
 /* Le menu tient sur deux lignes en dessous de 1024 px : on laisse la place aux titres. */
 @media(max-width:1023px) {.coachs .c-offre,.coachs .c-band {scroll-margin-top:124px}}
 @media(prefers-reduced-motion:reduce) {.coachs,.coachs * {animation:none!important;transition:none!important}}
