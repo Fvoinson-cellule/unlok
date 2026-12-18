@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Entoure } from "@/components/coachs/tableau";
 
 const PHASES = [
   { lettre: "R", nom: "Élever", exercices: ["Loup ballon", "Degomball", "Rondo", "Flag"] },
@@ -11,6 +12,7 @@ const PHASES = [
 export function TirageRamp() {
   const [choix, setChoix] = useState(() => PHASES.map((p) => p.exercices[0] ?? ""));
   const [roule, setRoule] = useState(() => PHASES.map(() => false));
+  const [sortie, setSortie] = useState(0);
   const minuteurs = useRef<number[]>([]);
   useEffect(() => () => minuteurs.current.forEach((id) => { window.clearInterval(id); window.clearTimeout(id); }), []);
 
@@ -34,6 +36,7 @@ export function TirageRamp() {
       const fin = window.setTimeout(() => {
         window.clearInterval(rouleau);
         ecrire(final);
+        setSortie(i);
         setRoule((avant) => avant.map((v, k) => (k === i ? false : v)));
       }, 600 + i * 380);
       minuteurs.current.push(rouleau, fin);
@@ -44,7 +47,7 @@ export function TirageRamp() {
     <>
       <div className="c-ramp">
         {PHASES.map((p, i) => (
-          <div key={p.lettre}><b>{p.lettre}</b><small>{p.nom}</small><strong className={roule[i] ? "c-tire" : undefined}>{choix[i]}</strong></div>
+          <div key={p.lettre}><b>{sortie === i ? <Entoure>{p.lettre}</Entoure> : p.lettre}</b><small>{p.nom}</small><strong className={roule[i] ? "c-tire" : undefined}>{choix[i]}</strong></div>
         ))}
       </div>
       <button type="button" className="c-bt c-plein" onClick={tirer} disabled={roule.some(Boolean)}>Tirer un échauffement</button>
