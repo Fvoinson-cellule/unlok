@@ -1,0 +1,104 @@
+/* Pages coachs (accueil et books). Tout est limité à .coachs pour ne rien changer ailleurs. */
+.coachs {--n:#0A0A0A;--b:#FAF8F5;--o:#FD4005;--g:#a7a39c;--l:#2b2a28;--gc:#5d5a55;--lc:#dcd8d1;background:var(--n);color:var(--b);font:16.5px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
+.coachs .c-h {font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;line-height:1;text-wrap:balance}
+.coachs .c-h1 {font-size:clamp(52px,8vw,108px);line-height:.92}
+.coachs .c-h2 {font-size:clamp(38px,5.2vw,68px)}
+.coachs .c-h3 {font-size:clamp(28px,3.4vw,44px)}
+.coachs .c-in {max-width:1152px;margin-inline:auto;padding-inline:24px}
+.coachs .c-band {padding-block:clamp(60px,9vw,120px);scroll-margin-top:64px}
+.coachs .c-clair {background:var(--b);color:var(--n)}
+.coachs .c-filet {border-top:1px solid var(--l)}
+.coachs .c-doux {color:var(--g);max-width:60ch}
+.coachs .c-clair .c-doux {color:var(--gc)}
+.coachs .c-gros {font-size:clamp(17px,1.6vw,20px)}
+.coachs .c-pile {display:grid;gap:22px;align-content:start;min-width:0}
+.coachs .c-centre {align-self:center}
+.coachs .c-rang {display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.coachs .c-duo {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(36px,5vw,72px)}
+@media(min-width:820px) {.coachs .c-duo {grid-template-columns:repeat(2,minmax(0,1fr))}}
+.coachs .c-bt {display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;font-weight:600;border:2px solid currentColor;border-radius:4px;transition:transform .18s;cursor:pointer}
+.coachs .c-bt:hover {transform:translateY(-2px)}
+.coachs .c-bt:disabled {opacity:.6;cursor:default}
+.coachs .c-plein {background:var(--o);border-color:var(--o);color:var(--n)}
+.coachs :is(a,button,[tabindex]):focus-visible {outline:3px solid var(--o);outline-offset:3px}
+.coachs .c-prix {font:800 46px/1 "Saira Condensed",sans-serif}
+
+.coachs .c-hero {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(36px,5vw,72px)}
+@media(min-width:960px) {.coachs .c-hero {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}}
+.coachs .c-hero h1 > span {display:block;animation:c-monte .7s cubic-bezier(.2,.9,.2,1) backwards}
+.coachs .c-hero h1 > span:nth-child(2) {animation-delay:.12s}
+.coachs .c-hero h1 > span:nth-child(3) {animation-delay:.24s;color:var(--o)}
+@keyframes c-monte {from {transform:translateY(40px)}}
+
+.coachs .c-fiche {background:var(--b);color:var(--n);padding:clamp(16px,2.4vw,32px);border-radius:4px;min-width:0}
+.coachs .c-tete {border-top:4px solid var(--n);padding-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.coachs .c-tete b {font:800 22px/1 "Saira Condensed",sans-serif}
+.coachs .c-infos {display:flex;flex-wrap:wrap;gap:4px 28px;margin:10px 0 14px;font-size:15px}
+.coachs .c-infos div {display:flex;gap:6px}
+.coachs .c-infos dt {color:var(--gc)}
+.coachs .c-infos dd {font-weight:500}
+.coachs .c-leg {display:flex;gap:14px;align-items:center;margin-top:12px;min-height:72px}
+.coachs .c-leg p {flex:1;font-size:15.5px;line-height:1.4}
+.coachs .c-pause {width:48px;height:48px;flex:none;border:2px solid var(--n);border-radius:50%;display:grid;place-items:center;cursor:pointer}
+
+.coachs .c-defile {border-block:1px solid var(--l);overflow:hidden;padding-block:16px}
+.coachs .c-defile div {display:flex;width:max-content;animation:c-file 46s linear infinite}
+.coachs .c-defile span {font:700 24px/1 "Saira Condensed",sans-serif;text-transform:uppercase;padding-inline:22px;white-space:nowrap;border-inline-end:1px solid var(--l)}
+@keyframes c-file {to {transform:translateX(-50%)}}
+
+.coachs .c-eventail {position:relative;aspect-ratio:1.25}
+.coachs .c-eventail img {position:absolute;width:42%;left:29%;top:5%;border:1px solid var(--lc);transform-origin:50% 120%;transition:transform .7s cubic-bezier(.2,.9,.2,1)}
+.coachs .c-eventail img:nth-child(1) {transform:rotate(calc(var(--e,1)*-20deg))}
+.coachs .c-eventail img:nth-child(2) {transform:rotate(calc(var(--e,1)*20deg))}
+.coachs .c-eventail:hover {--e:1.2!important}
+.coachs .c-noir {background:var(--n);aspect-ratio:1.25;display:grid;align-items:center;border-radius:4px;overflow:hidden}
+
+.coachs .c-ramp {display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--l);margin-block:36px 24px}
+.coachs .c-ramp > div {display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:0 14px;padding:14px 18px;border-bottom:1px solid var(--l);overflow:hidden}
+.coachs .c-ramp > div:last-child {border:0}
+.coachs .c-ramp b {font:800 76px/.8 "Saira Condensed",sans-serif;grid-row:span 2}
+.coachs .c-ramp small {font-size:15px;color:var(--g)}
+.coachs .c-ramp strong {font:700 clamp(23px,2.2vw,30px)/1.05 "Saira Condensed",sans-serif;text-transform:uppercase}
+.coachs .c-ramp strong.c-tire {animation:c-tire .14s linear infinite}
+@keyframes c-tire {from {transform:translateY(-14px)} to {transform:translateY(14px)}}
+@media(min-width:760px) {
+  .coachs .c-ramp {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .coachs .c-ramp > div {grid-template-columns:minmax(0,1fr);gap:8px;padding:24px 22px;border-bottom:0;border-inline-end:1px solid var(--l);align-content:start}
+  .coachs .c-ramp b {font-size:clamp(96px,11vw,150px);grid-row:auto}
+  .coachs .c-ramp strong {min-height:2.1em}
+}
+
+.coachs .c-tel {max-width:370px;width:100%;margin-inline:auto;background:#151413;border:10px solid var(--l);border-radius:38px;padding:24px 18px;display:grid;gap:14px}
+.coachs .c-chrono {font:800 84px/1 "Saira Condensed",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.coachs .c-tel ul {display:grid;gap:8px}
+.coachs .c-tel li {display:flex;justify-content:space-between;gap:10px;padding:13px 14px;border:1px solid var(--l);border-radius:8px;font-size:15px;font-weight:500;transition:background .35s,color .35s}
+.coachs .c-tel li[data-etat="en cours"] {background:var(--b);color:var(--n)}
+.coachs .c-tel li[data-etat="fini"] {color:var(--g)}
+.coachs .c-barre {height:6px;background:var(--l);border-radius:3px;overflow:hidden}
+.coachs .c-barre i {display:block;height:100%;background:var(--o)}
+.coachs .c-atouts > div {border-top:1px solid var(--l);padding-block:16px;display:grid;gap:4px 18px}
+.coachs .c-atouts dt {font:700 24px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase}
+.coachs .c-atouts dd {color:var(--g)}
+@media(min-width:480px) {.coachs .c-atouts > div {grid-template-columns:150px minmax(0,1fr)}}
+
+.coachs .c-avis {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px}
+.coachs .c-avis figure {border-top:4px solid var(--n);padding-top:20px;display:grid;gap:16px;align-content:start}
+.coachs .c-avis blockquote {font-size:clamp(18px,1.7vw,21px);line-height:1.5;overflow-wrap:anywhere}
+.coachs .c-portrait {width:min(100%,400px);margin:0 auto calc(-1*clamp(60px,9vw,120px))}
+
+.coachs .c-onglets {display:inline-flex;width:fit-content;border:2px solid var(--b);border-radius:4px;overflow:hidden}
+.coachs .c-onglets a {display:inline-flex;align-items:center;min-height:52px;padding:10px 26px;font:700 22px/1 "Saira Condensed",sans-serif;text-transform:uppercase}
+.coachs .c-onglets a[aria-selected="true"] {background:var(--b);color:var(--n)}
+.coachs .c-bande {display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px}
+.coachs .c-bande img {flex:none;width:min(78vw,400px);height:auto;max-width:none;scroll-snap-align:start;border:1px solid var(--lc)}
+.coachs .c-bande img.c-large {width:min(86vw,720px);object-fit:cover;object-position:center;background:var(--n)}
+.coachs .c-liste li {border-top:1px solid var(--lc);padding-block:18px;display:grid;gap:4px 24px}
+.coachs .c-liste b {font:700 26px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase}
+@media(min-width:600px) {.coachs .c-liste li {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
+.coachs .c-offres {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:860px) {.coachs .c-offres {grid-template-columns:repeat(2,minmax(0,1fr))}}
+.coachs .c-offre {border:1px solid var(--l);border-radius:4px;padding:clamp(22px,3vw,40px);display:grid;gap:16px;align-content:start;min-width:0;scroll-margin-top:84px}
+.coachs .c-offre.c-fort {border:2px solid var(--b)}
+.coachs .c-offre .c-prix {font-size:clamp(58px,7vw,84px)}
+.coachs .c-offre del {color:var(--g);font-size:18px}
+@media(prefers-reduced-motion:reduce) {.coachs,.coachs * {animation:none!important;transition:none!important}}

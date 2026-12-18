@@ -10,7 +10,7 @@ export function SiteFooter() {
               UNLOK<span className="text-primary">.</span>
             </Link>
             <p className="mt-4 text-sm text-muted-foreground max-w-[30ch]">
-              Coaching individuel de basketball pour joueurs et joueuses, jeunes et adultes, en Alsace.
+              Des books d'exercices et un Playbook pour les coachs de basket. Coaching individuel en Alsace.
             </p>
           </div>
           <div>
@@ -30,10 +30,12 @@ export function SiteFooter() {
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">Pages</div>
             <div className="mt-4 space-y-1 text-sm text-muted-foreground">
+              <Link to="/coach" className="block hover:text-foreground transition-colors">Books RAMP et Tir</Link>
+              <a href="https://playbook.unlokbasketball.com" className="block hover:text-foreground transition-colors">Le Playbook</a>
+              <Link to="/coaching" className="block hover:text-foreground transition-colors">Coaching joueur</Link>
               <Link to="/methode" className="block hover:text-foreground transition-colors">La méthode</Link>
-              <Link to="/tarifs" className="block hover:text-foreground transition-colors">Joueur · Tarifs & inscription</Link>
-              <Link to="/coach" className="block hover:text-foreground transition-colors">Coach · Books RAMP & Tir</Link>
-              <Link to="/clubs" className="block hover:text-foreground transition-colors">Club · Ebook gratuit</Link>
+              <Link to="/tarifs" className="block hover:text-foreground transition-colors">Tarifs et inscription</Link>
+              <Link to="/clubs" className="block hover:text-foreground transition-colors">Clubs · Guide gratuit</Link>
             </div>
             <div className="mt-8 font-mono text-xs uppercase tracking-[0.15em] text-primary">Mentions</div>
             <div className="mt-4 space-y-1 text-sm text-muted-foreground">
@@ -42,14 +44,13 @@ export function SiteFooter() {
               <a href="https://billing.stripe.com/p/login/bJe9AT7DRcsNaLw0hU6sw00" className="block hover:text-foreground transition-colors">Mes paiements</a>
               <p>Micro-entreprise · RGPD</p>
               <p>Consentement parental</p>
+              <Link to="/desinscription" className="block hover:text-foreground transition-colors">Se désinscrire des emails</Link>
             </div>
           </div>
         </div>
         <div className="mt-12 pt-6 border-t border-border text-xs text-muted-foreground flex flex-wrap gap-4">
           <span>© 2026 Unlok</span>
           <span>BPJEPS · DETB</span>
-          <span>Jeunes & Adultes</span>
-          <span>Coaching basket individualisé</span>
         </div>
       </div>
     </footer>

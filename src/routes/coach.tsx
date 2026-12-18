@@ -1,15 +1,21 @@
 import { canonicalHead, bookCatalogStructuredData } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useBookClock } from "@/hooks/use-book-clock";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ExtraitVideoForm } from "@/components/extrait-video-form";
 import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
-import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { videoSource } from "@/lib/extrait-video.schema";
 import { BOOKS, BOOK_PACK, formatBookPrice, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
+import fiche04 from "@/assets/coachs/fiche-04.jpg";
+import fiche05 from "@/assets/coachs/fiche-05.jpg";
+import ficheFontaine from "@/assets/coachs/fiche-fontaine.jpg";
+import ficheP10 from "@/assets/coachs/fiche-p10.jpg";
+import fichesRamp from "@/assets/coachs/ramp.jpg";
+import telTir from "@/assets/coachs/tel-tir.jpg";
+import telRamp from "@/assets/coachs/tel-ramp.jpg";
 
 type CoachSearch = { book?: BookKey | undefined; product?: BookProduct | undefined; session_id?: string | undefined; src?: string | undefined };
 
@@ -38,32 +44,41 @@ export const Route = createFileRoute("/coach")({
 });
 
 const CONTENT = {
-  ramp: {
-    title: "40 échauffements RAMP.",
-    description: "Des échauffements prêts à l'emploi, pensés pour le basket, pour préparer le corps et la tête au jeu. Finis les tours de terrain.",
-    badge: "Book complet · 40 échauffements",
-    downloadNote: "PDF de 40 pages, téléchargement immédiat après paiement.",
-    sectionEyebrow: "Le modèle RAMP",
-    sectionTitle: "4 étapes, 20 minutes.",
+  tir: {
+    title: "40 exercices de tir",
+    description: "Des fiches prêtes à animer, tirées de mes séances. Pour tous les niveaux, jeunes et seniors.",
+    offer: "40 exercices de tir et la boîte à outils de 10 leviers. PDF de 44 pages.",
+    excerpt: "3 exercices en PDF pour tes séances, avec leur vidéo.",
+    photo: telTir,
+    photoAlt: "La fiche Passeur opposé ouverte sur un téléphone au gymnase",
+    sheets: [
+      { src: fiche05, alt: "Fiche Passeur opposé", wide: false },
+      { src: fiche04, alt: "Fiche Contrat de tir", wide: false },
+      { src: ficheFontaine, alt: "Fiche Fontaine de tir", wide: false },
+    ],
     steps: [
-      ["R", "Raise", "Élever la température, le rythme cardiaque et l'attention."],
-      ["A", "Activate", "Activer les muscles clés du basket."],
-      ["M", "Mobilise", "Mobiliser les articulations dans les amplitudes du jeu."],
-      ["P", "Potentiate", "Monter en intensité pour être prêt dès le premier ballon."],
+      ["Précision et rythme", "14 exercices pour travailler la gestuelle, la répétition et le rythme, seul ou à deux."],
+      ["Tir sous opposition", "15 exercices pour lire son défenseur et tirer sous pression."],
+      ["Tir en équipe et jeux", "11 jeux compétitifs pour tirer sous la pression du score et des coéquipiers."],
+      ["Boîte à outils", "10 leviers pour faire évoluer chaque exercice."],
     ],
   },
-  tir: {
-    title: "40 exercices de tir.",
-    description: "Des exercices pour tous les niveaux, jeunes et seniors, avec le but, la durée, le matériel, les consignes d'animation et des évolutions.",
-    badge: "Book complet · 40 exercices",
-    downloadNote: "PDF de 44 pages, téléchargement immédiat après paiement.",
-    sectionEyebrow: "Dans le Book Tir",
-    sectionTitle: "3 catégories + une boîte à outils.",
+  ramp: {
+    title: "40 échauffements RAMP",
+    description: "Ton échauffement prêt à l'emploi : des fiches tirées de mes séances, pour toutes les catégories.",
+    offer: "40 exercices d'échauffement, 10 pour chaque lettre R, A, M, P. PDF de 40 pages.",
+    excerpt: "Un échauffement défensif complet en PDF, avec sa vidéo.",
+    photo: telRamp,
+    photoAlt: "La fiche Degomball ouverte sur un téléphone au gymnase",
+    sheets: [
+      { src: ficheP10, alt: "Fiche Transition 2c1", wide: false },
+      { src: fichesRamp, alt: "Fiches Rondo, Flag, Degomball, Touche basse et Pompe pompe", wide: true },
+    ],
     steps: [
-      ["01", "Précision et rythme", "14 exercices pour travailler la gestuelle, la répétition et le rythme, seul ou à deux."],
-      ["02", "Tir sous opposition", "15 exercices pour lire son défenseur et tirer sous pression."],
-      ["03", "Tir en équipe et jeux", "11 jeux compétitifs pour tirer sous la pression du score et des coéquipiers."],
-      ["+", "Boîte à outils & bonus", "10 leviers pour faire évoluer chaque exercice."],
+      ["R, élever", "Faire monter la température, le rythme cardiaque et l'attention."],
+      ["A, activer", "Réveiller les muscles qui vont travailler pendant la séance."],
+      ["M, mobiliser", "Rendre de l'amplitude aux hanches, aux chevilles et aux épaules."],
+      ["P, préparer au jeu", "Monter en intensité avec des gestes proches du jeu."],
     ],
   },
 } as const;
@@ -77,128 +92,84 @@ function Coach() {
   const now = useBookClock();
   const blackFriday = isBlackFriday(now);
   const promo = isTirPromo(now);
+  const packDiscount = blackFriday || promo;
   const bookDiscount = blackFriday || (book === "tir" && promo);
+  const offerLabel = blackFriday ? "Offre Black Friday jusqu’au 30 novembre" : TIR_PROMO_LABEL;
+
+  // Retour de paiement : on montre tout de suite le téléchargement.
+  useEffect(() => {
+    if (search.session_id) document.getElementById(returnedProduct === "pack" ? "pack" : "acheter")?.scrollIntoView();
+  }, [search.session_id, returnedProduct]);
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground antialiased selection:bg-primary/20">
       <SiteNav />
+      <main className="coachs">
+        <section className="c-in c-hero">
+          <div className="c-pile" style={{ gap: 26 }}>
+            <div className="c-onglets" role="tablist" aria-label="Choisir un book">
+              {(["tir", "ramp"] as const).map((key) => (
+                <Link key={key} to="/coach" search={{ book: key, src: search.src }} resetScroll={false} role="tab" aria-selected={book === key}>{BOOKS[key].label}</Link>
+              ))}
+            </div>
+            <h1 className="c-h c-h1">{content.title}</h1>
+            <p className="c-gros c-doux">{content.description}</p>
+            <div className="c-rang">
+              <a href="#acheter" className="c-bt c-plein">Acheter le {BOOKS[book].label}, {formatBookPrice(book, now)}</a>
+              <a href="#extrait" className="c-bt">Extrait gratuit</a>
+            </div>
+          </div>
+          <img src={content.photo} alt={content.photoAlt} className="w-full rounded object-cover" style={{ maxHeight: 620 }} />
+        </section>
 
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 pb-10 pt-16 md:pt-20">
-          <div className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-primary" /> Espace coach · Ressources PDF
+        <section className="c-band c-clair">
+          <div className="c-in c-pile" style={{ gap: 36 }}>
+            <h2 className="c-h c-h2">Regarde les fiches</h2>
+            <div className="c-bande" key={book} tabIndex={0} role="group" aria-label="Fiches du book, à faire défiler">
+              {content.sheets.map((sheet) => <img key={sheet.alt} src={sheet.src} alt={sheet.alt} className={sheet.wide ? "c-large" : undefined} loading="lazy" />)}
+            </div>
+            <ul className="c-liste">{content.steps.map(([name, text]) => <li key={name}><b>{name}</b><span className="c-doux">{text}</span></li>)}</ul>
           </div>
-          <h1 className="mt-6 font-display text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.92] tracking-tight text-balance rise">
-            Les books <span className="text-primary">des coachs.</span>
-          </h1>
-          <p className="mt-6 max-w-[58ch] text-lg text-muted-foreground text-pretty">
-            Des exercices prêts à l'emploi pour préparer tes séances. Choisis ton thème, teste gratuitement, puis télécharge le book complet.
-          </p>
-          <div className="mt-10 grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-1.5 sm:w-fit" role="tablist" aria-label="Choisir un book">
-            {(["ramp", "tir"] as const).map((key) => (
-              <Link key={key} to="/coach" search={{ book: key, src: search.src }} role="tab" aria-selected={book === key}
-                className={`rounded-lg px-4 py-3 text-center font-display text-xl uppercase transition-colors sm:px-8 ${book === key ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground"}`}>
-                {BOOKS[key].label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 py-14 md:py-20">
-          <div className="mb-8 max-w-3xl">
-            <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">{BOOKS[book].label}</div>
-            <h2 className="mt-3 font-display text-4xl tracking-tight md:text-5xl">{content.title}</h2>
-            <p className="mt-4 text-muted-foreground">{content.description}</p>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2">
-              <div className="flex flex-col rounded-lg border border-primary/50 bg-card p-6 md:p-8">
-                <Download className="size-10 text-primary" aria-hidden="true" />
-                <p className="mt-5 font-mono text-xs uppercase text-primary">Extrait gratuit · PDF</p>
-                <h2 className="mt-3 font-display text-3xl">{book === "tir" ? "Télécharge l’extrait PDF du Book Tir" : "Télécharge l’extrait PDF du Book RAMP"}</h2>
-                <p className="mt-4 text-sm leading-6 text-muted-foreground">{book === "tir" ? "3 exercices en PDF pour tes séances, avec leur vidéo." : "Un échauffement défensif complet en PDF, avec sa vidéo."}</p>
-                <div className="mt-auto pt-6">
-                  <ExtraitVideoForm key={book} book={book} source={search.src} label="Télécharger le PDF de l’extrait" consentSubject="l’extrait PDF et sa vidéo" onUnlocked={() => navigate({ to: book === "tir" ? "/extrait-tir" : "/extrait-ramp", search: { src: videoSource(search.src) } })} />
-                </div>
-              </div>
-            <div className="flex flex-col rounded-2xl border border-border bg-card p-6 md:p-8">
-              <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-border px-3 py-1 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-primary" /> {content.badge}
-              </div>
-              <div className="mt-5 flex flex-wrap items-end gap-3">
-                {bookDiscount ? (
-                  <>
-                    <span className="font-display text-5xl text-primary">{formatBookPrice(book, now)}</span>
-                    <span className="pb-1 text-lg text-muted-foreground line-through">{BOOKS[book].regularPrice}</span>
-                    <span className="w-full text-sm font-semibold text-primary">{blackFriday ? "Offre Black Friday jusqu’au 30 novembre" : TIR_PROMO_LABEL}</span>
-                  </>
-                ) : <span className="font-display text-5xl text-primary">{BOOKS[book].regularPrice}</span>}
-              </div>
-              <div className="mt-6 flex-1">
+        <section className="c-band">
+          <div className="c-in c-pile" style={{ gap: 40 }}>
+            <h2 className="c-h c-h2">Choisis ta formule</h2>
+            <div className="c-offres">
+              <div className="c-offre" id="acheter">
+                <h3 className="c-h c-h3">{BOOKS[book].label}</h3>
+                <div><span className="c-prix">{formatBookPrice(book, now)}</span> {bookDiscount && <del>{BOOKS[book].regularPrice}</del>}</div>
+                {bookDiscount && <p className="font-semibold text-primary">{offerLabel}</p>}
+                <p className="c-doux">{content.offer}</p>
                 {search.session_id && returnedProduct === book
                   ? <BookDownload product={book} sessionId={search.session_id} />
                   : <CheckoutForm key={book} product={book} currentBook={book} />}
               </div>
-              {book === "ramp" && <Button type="button" className="mt-4 h-auto whitespace-normal bg-primary px-6 py-3 text-primary-foreground shadow-glow" onClick={() => {
-                document.getElementById("pack")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                document.getElementById("promo-pack-/coach")?.focus({ preventScroll: true });
-              }}>Acheter le pack</Button>}
-              <p className="mt-4 text-xs text-muted-foreground">{content.downloadNote}</p>
+              <div className="c-offre c-fort" id="pack">
+                <h3 className="c-h c-h3">Pack Tir + RAMP</h3>
+                <div><span className="c-prix">{formatBookPrice("pack", now)}</span> <del>{packDiscount ? BOOK_PACK.formerPrice : "29,80 €"}</del></div>
+                {packDiscount && <p className="font-semibold text-primary">{offerLabel}</p>}
+                <p className="c-doux">Les deux books, 80 fiches en PDF. 29,80 € achetés séparément.</p>
+                {search.session_id && returnedProduct === "pack"
+                  ? <BookDownload product="pack" sessionId={search.session_id} />
+                  : <CheckoutForm product="pack" currentBook={book} />}
+              </div>
             </div>
+            <p className="c-doux">PDF à télécharger tout de suite après le paiement.</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="pack" className="relative scroll-mt-6 overflow-hidden border-b border-primary/50 bg-gradient-to-br from-primary/20 via-card to-background">
-        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-[1fr_0.8fr] md:items-center md:py-20">
-          <div>
-            <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">La formule la plus complète</div>
-            <h2 className="mt-4 font-display text-4xl tracking-tight md:text-5xl">Le pack des deux books.</h2>
-            <p className="mt-4 max-w-[52ch] text-muted-foreground">
-              40 échauffements RAMP + 40 exercices de tir : 80 ressources pour construire tes séances, avec deux PDF à télécharger.
-            </p>
-            <ul className="mt-6 space-y-2 text-sm">
-              <li><span className="mr-2 text-primary">✓</span> Book RAMP complet</li>
-              <li><span className="mr-2 text-primary">✓</span> Book Tir complet</li>
-              <li><span className="mr-2 text-primary">✓</span> Accès immédiat aux deux PDF après paiement</li>
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-primary/50 bg-background/85 p-6 shadow-glow md:p-8">
-            <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">
-              {blackFriday ? "Offre Black Friday · Pack RAMP + Tir" : "Pack RAMP + Tir"}
+        <section className="c-band c-filet" id="extrait">
+          <div className="c-in c-duo">
+            <div className="c-pile c-centre">
+              <h2 className="c-h c-h2">Teste avant d'acheter</h2>
+              <p className="c-gros c-doux">{content.excerpt}</p>
             </div>
-            <div className="mb-6 mt-3 flex flex-wrap items-end gap-3">
-              <span className="font-display text-5xl text-primary">{formatBookPrice("pack", now)}</span>
-              <span className="pb-1 text-lg text-muted-foreground line-through">{blackFriday || promo ? BOOK_PACK.formerPrice : "29,80 €"}</span>
-              {(blackFriday || promo) && <span className="w-full text-sm font-semibold text-primary">{blackFriday ? "Offre Black Friday jusqu’au 30 novembre" : TIR_PROMO_LABEL}</span>}
-            </div>
-            {search.session_id && returnedProduct === "pack"
-              ? <BookDownload product="pack" sessionId={search.session_id} />
-              : <CheckoutForm product="pack" currentBook={book} />}
+            <ExtraitVideoForm key={book} book={book} source={search.src} label="Télécharger le PDF de l’extrait" consentSubject="l’extrait PDF et sa vidéo" onUnlocked={() => navigate({ to: book === "tir" ? "/extrait-tir" : "/extrait-ramp", search: { src: videoSource(search.src) } })} />
           </div>
-        </div>
-      </section>
-
-      <section className="border-b border-border bg-court text-court-foreground">
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <div className="font-mono text-xs uppercase tracking-[0.15em] text-primary">{content.sectionEyebrow}</div>
-          <h2 className="mt-4 font-display text-4xl tracking-tight">{content.sectionTitle}</h2>
-          <ol className="mt-10 border-t border-court-foreground/20">
-            {content.steps.map(([letter, name, text]) => (
-              <li key={letter} className="grid grid-cols-[3rem_1fr] gap-4 border-b border-court-foreground/20 py-6 md:grid-cols-[5rem_1fr]">
-                <span className="font-display text-4xl text-primary">{letter}</span>
-                <div>
-                  <h3 className="font-display text-2xl">{name}</h3>
-                  <p className="mt-1 text-sm text-court-foreground/65">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <ReviewsSection key={book} topic={book} />
+        </section>
+      </main>
+      <ReviewsSection key={book} topic={book} includeBookReviews />
       <SiteFooter />
     </div>
   );

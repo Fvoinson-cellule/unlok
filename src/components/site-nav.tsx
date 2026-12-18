@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import logoUrl from "@/assets/unlok-logo.png";
 import { isBlackFriday } from "@/lib/pricing";
 
-const navBtn =
-  "inline-flex items-center whitespace-nowrap rounded-lg border border-primary bg-background px-4 py-2 text-foreground transition-all hover:-translate-y-0.5 hover:shadow-glow";
+const PLAYBOOK_URL = "https://playbook.unlokbasketball.com";
+const navLink = "whitespace-nowrap px-1 py-2 text-foreground transition-colors hover:text-primary";
 
 function InstagramIcon({ className = "" }: { className?: string }) {
   return (
@@ -53,20 +53,11 @@ export function SiteNav() {
             UNLOK<span className="text-primary">.</span>
           </span>
         </Link>
-        <nav className="hidden lg:flex items-center gap-3 text-sm font-medium">
-          <Link to="/methode" className={navBtn}>Méthode</Link>
-          <Link to="/tarifs" className={navBtn}>Joueur</Link>
-          <Link to="/coach" className={navBtn}>Coach</Link>
-          <Link to="/clubs" className={navBtn}>Club</Link>
-          <a
-            href="https://unlok-playbook.lovable.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Accès au Playbook (nouvel onglet)"
-            className={navBtn}
-          >
-            Accès au Playbook
-          </a>
+        <nav className="hidden lg:flex items-center gap-7 text-[15px] font-medium" aria-label="Menu principal">
+          <Link to="/coach" search={{ book: "tir" }} activeOptions={{ includeSearch: false }} className={navLink} activeProps={{ className: "text-primary" }}>Les books</Link>
+          <a href={PLAYBOOK_URL} className={navLink}>Le Playbook</a>
+          <Link to="/coaching" className={navLink} activeProps={{ className: "text-primary" }}>Coaching joueur</Link>
+          <Link to="/clubs" className={navLink} activeProps={{ className: "text-primary" }}>Clubs</Link>
         </nav>
         <div className="flex items-center gap-3">
           <a
@@ -86,30 +77,20 @@ export function SiteNav() {
             <MailIcon className="h-5 w-5" />
           </a>
           <Link
-            to="/tarifs"
-            hash="inscription"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-glow transition-all hover:-translate-y-0.5 hover:shadow-glow-lg"
+            to="/coach"
+            search={{ book: "tir" }}
+            hash="extrait"
+            className="inline-flex min-h-11 items-center rounded bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
           >
-            S'inscrire
-            <span className="text-xs">→</span>
+            Extrait gratuit
           </Link>
         </div>
       </div>
-      <nav className="flex gap-2 overflow-x-auto border-t border-border px-4 py-2 text-xs font-medium lg:hidden">
-        {([["/methode", "Méthode"], ["/tarifs", "Joueur"], ["/coach", "Coach"], ["/clubs", "Club"]] as const).map(([to, label]) => (
-          <Link key={to} to={to} className="whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-foreground" activeProps={{ className: "border-primary text-primary" }}>
-            {label}
-          </Link>
-        ))}
-        <a
-          href="https://unlok-playbook.lovable.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Accès au Playbook (nouvel onglet)"
-          className="whitespace-nowrap rounded-lg border border-primary px-3 py-1.5 text-foreground"
-        >
-          Accès au Playbook
-        </a>
+      <nav className="flex gap-5 overflow-x-auto border-t border-border px-6 text-sm font-medium lg:hidden" aria-label="Menu principal">
+        <Link to="/coach" search={{ book: "tir" }} activeOptions={{ includeSearch: false }} className={`${navLink} py-3`} activeProps={{ className: "text-primary" }}>Les books</Link>
+        <a href={PLAYBOOK_URL} className={`${navLink} py-3`}>Le Playbook</a>
+        <Link to="/coaching" className={`${navLink} py-3`} activeProps={{ className: "text-primary" }}>Coaching joueur</Link>
+        <Link to="/clubs" className={`${navLink} py-3`} activeProps={{ className: "text-primary" }}>Clubs</Link>
       </nav>
     </header>
   );
