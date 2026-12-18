@@ -100,4 +100,6 @@
 .coachs .c-offre.c-fort {border:2px solid var(--b)}
 .coachs .c-offre .c-prix {font-size:clamp(58px,7vw,84px)}
 .coachs .c-offre del {color:var(--g);font-size:18px}
+/* Le menu tient sur deux lignes en dessous de 1024 px : on laisse la place aux titres. */
+@media(max-width:1023px) {.coachs .c-offre,.coachs .c-band {scroll-margin-top:124px}}
 @media(prefers-reduced-motion:reduce) {.coachs,.coachs * {animation:none!important;transition:none!important}}
