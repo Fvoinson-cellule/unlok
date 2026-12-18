@@ -8,6 +8,7 @@ import { consumeExcerptDownload, hasVideoAccess } from "@/lib/extrait-video-acce
 import { downloadPurchasedFiles } from "@/lib/purchased-downloads";
 import type { ExtraitSearch } from "@/lib/extrait-video.schema";
 import { useBookClock } from "@/hooks/use-book-clock";
+import { BOOK_REVIEW_TOPICS, bookReviewLabel, fetchApprovedReviews, type Review } from "@/lib/reviews";
 import tirPdf from "@/assets/Extrait-Book-Tir-Unlok.pdf.asset.json";
 import rampPdf from "@/assets/Echauffement-defensif-RAMP-Unlok.pdf.asset.json";
 
@@ -117,4 +118,31 @@ export function SalesExcerpt() {
       <Button asChild className="btn btn-or"><a href={pdf.url} download={filename}>Télécharger le PDF de l’extrait</a></Button>
     </div> : <ExtraitVideoForm book={book} source={search.src} label="Télécharger le PDF de l’extrait" consentSubject="l’extrait PDF" onUnlocked={() => setUnlocked(true)} />}
   </div>;
+}
+/** Avis approuvés des books, en lecture seule. Rien ne s'affiche tant qu'il n'y a aucun avis. */
+export function SalesReviews() {
+  const [reviews, setReviews] = useState<Review[]>([]);
+  useEffect(() => {
+    let active = true;
+    fetchApprovedReviews(BOOK_REVIEW_TOPICS).then((rows) => { if (active) setReviews(rows); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  if (reviews.length === 0) return null;
+  return (
+    <section className="sec sales-reviews" id="avis">
+      <div className="in">
+        <div className="k sales-s26">Avis des coachs</div>
+        <h2 className="h sales-s37">Ils utilisent les <span className="sales-s10">books</span></h2>
+        <div className="sales-reviews-list">
+          {reviews.map((r) => (
+            <figure key={r.id} className="sales-review">
+              <p className="k sales-review-topic">{bookReviewLabel(r.topic)}</p>
+              <blockquote className="sales-review-text">« {r.message} »</blockquote>
+              <figcaption className="sales-review-author">{r.name}{r.role && <span> · {r.role}</span>}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

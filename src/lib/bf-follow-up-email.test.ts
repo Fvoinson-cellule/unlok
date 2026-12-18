@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BF_OFFER_URL, BF_REVIEW_URL, BF_SEGMENT_IDS, bfTemplate } from "./bf-follow-up";
+import { BF_REVIEW_URL, BF_SEGMENT_IDS, bfTargetUrl, bfTemplate } from "./bf-follow-up";
 import { BF_EMAIL_ORIGIN, bfVisuals, buildBfFollowUpEmail, createGmailRawMessage } from "./bf-follow-up-email";
 
 function decodeBase64Url(input: string): string {
@@ -39,7 +39,9 @@ describe("Step automated HTML emails", () => {
       expect(template.audience).not.toMatch(/[-—–]/);
       expect(email.subject).not.toMatch(/[-—–]/);
       expect(email.text).not.toMatch(/[-—–]/);
-      expect(email.html).toContain(id === 7 ? BF_REVIEW_URL : BF_OFFER_URL);
+      expect(email.text).not.toContain("{LIEN_OFFRE}");
+      expect(email.html).toContain(`href="${bfTargetUrl(id).replaceAll("&", "&amp;")}"`);
+      expect(email.html).not.toMatch(/&(?!amp;|lt;|gt;|quot;|#39;|nbsp;)/);
       for (const asset of bfVisuals(id, before)) {
         expect(email.html).toContain(`${BF_EMAIL_ORIGIN}${asset.url}`);
       }
@@ -51,6 +53,21 @@ describe("Step automated HTML emails", () => {
     expect(bfVisuals(3, before)).toHaveLength(3);
     expect(bfVisuals(4, before)).toHaveLength(3);
     expect(bfVisuals(7, before)).toHaveLength(0);
+  });
+
+  it("opens the tab of the book each follow up talks about, in text and HTML", () => {
+    const tir = "https://unlokbasketball.com/coach?book=tir&src=autre";
+    const ramp = "https://unlokbasketball.com/coach?book=ramp&src=autre";
+    const expected = { 1: tir, 4: tir, 6: tir, 2: ramp, 3: ramp, 5: ramp, 7: "https://unlokbasketball.com/coach#avis" } as const;
+    for (const id of BF_SEGMENT_IDS) {
+      const url = expected[id];
+      const email = buildBfFollowUpEmail(id);
+      expect(bfTargetUrl(id)).toBe(url);
+      expect(email.text).toContain(`ici : ${url}\n`);
+      expect(email.html.split(`href="${url.replaceAll("&", "&amp;")}"`).length - 1).toBe(2);
+      expect(email.text + email.html).not.toContain("coach?src=autre");
+      if (id !== 7) expect(email.html).not.toContain(url);
+    }
   });
 
   it("encodes a valid multipart/alternative Gmail MIME payload with UTF-8 accents and euro sign", () => {
@@ -68,7 +85,7 @@ describe("Step automated HTML emails", () => {
     expect(htmlBase64).toBeDefined();
     const decodedHtml = decodeBase64Url(htmlBase64!.replace(/\r\n/g, "").replace(/--unlok_.*$/, ""));
     expect(decodedHtml).toContain("Tu as téléchargé l'extrait du Book Tir");
-    expect(decodedHtml).toContain("unlokbasketball.com/coach?src=autre");
+    expect(decodedHtml).toContain("unlokbasketball.com/coach?book=tir&amp;src=autre");
   });
 
   it("embeds the Gmail Unlok signature without duplicating Sportivement, removing text dashes while keeping image URLs intact", () => {

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { spotlightMove } from "@/components/spotlight";
 import { supabase } from "@/integrations/supabase/client";
-
-type Review = { id: string; name: string; role: string | null; rating: number; message: string; topic: string };
+import { BOOK_REVIEW_TOPICS, bookReviewLabel, fetchApprovedReviews, type Review } from "@/lib/reviews";
 const field =
   "w-full rounded-lg border border-foreground/30 bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none";
 
@@ -24,9 +23,7 @@ export function ReviewsSection({ topic = "seances", includeBookReviews = false }
   const scroll = (d: number) => track.current?.scrollBy({ left: d * track.current.clientWidth * 0.8, behavior: "smooth" });
 
   useEffect(() => {
-    supabase.from("reviews").select("id,name,role,rating,message,topic").eq("approved", true).in("topic", includeBookReviews ? ["ramp", "tir"] : [topic])
-      .order("created_at", { ascending: false }).limit(12)
-      .then(({ data }) => setReviews(data ?? []));
+    fetchApprovedReviews(includeBookReviews ? BOOK_REVIEW_TOPICS : [topic]).then(setReviews);
   }, [topic, includeBookReviews]);
 
   async function submit(e: React.FormEvent) {
@@ -42,8 +39,7 @@ export function ReviewsSection({ topic = "seances", includeBookReviews = false }
     });
     if (error) { setState("idle"); return setError("L'envoi n'a pas fonctionné, réessaie."); }
     setState("done");
-    const { data } = await supabase.from("reviews").select("id,name,role,rating,message,topic").eq("approved", true).in("topic", includeBookReviews ? ["ramp", "tir"] : [topic]).order("created_at", { ascending: false }).limit(12);
-    setReviews(data ?? []);
+    setReviews(await fetchApprovedReviews(includeBookReviews ? BOOK_REVIEW_TOPICS : [topic]));
   }
 
   return (
@@ -68,7 +64,7 @@ export function ReviewsSection({ topic = "seances", includeBookReviews = false }
               {reviews.map((r) => (
                 <figure key={r.id} onMouseMove={spotlightMove} className="spotlight flex w-[85%] shrink-0 snap-start flex-col rounded-2xl bg-glass p-6 ring-1 ring-white/10 transition-all hover:ring-primary sm:w-[calc(50%-0.5rem)] md:w-[calc(33.333%-0.7rem)]">
                   <div className="text-lg text-primary" aria-label={`${r.rating} sur 5`}>{"★".repeat(r.rating)}<span className="text-muted-foreground/40">{"★".repeat(5 - r.rating)}</span></div>
-                  {includeBookReviews && <p className="mt-2 font-mono text-xs uppercase text-primary">{r.topic === "ramp" ? "Book RAMP" : "Book Tir"}</p>}
+                  {includeBookReviews && <p className="mt-2 font-mono text-xs uppercase text-primary">{bookReviewLabel(r.topic)}</p>}
                   <blockquote className="mt-4 flex-1 text-sm leading-6 text-muted-foreground">« {r.message} »</blockquote>
                   <figcaption className="mt-5 text-sm font-semibold">{r.name}{r.role && <span className="font-normal text-muted-foreground"> · {r.role}</span>}</figcaption>
                 </figure>

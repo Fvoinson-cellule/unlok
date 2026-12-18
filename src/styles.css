@@ -343,6 +343,13 @@
 .book-sales.sales-motion .sales-reveal.is-visible {opacity:1;transform:none}
 .book-sales .sales-photo {transition:transform .7s cubic-bezier(.22,1,.36,1)}
 @media (hover:hover) {.book-sales .sales-photo.is-visible:hover {transform:perspective(1600px) rotateX(1deg) translateY(-5px)}}
+.book-sales .sales-reviews {background:var(--sales-ink);border-top:1px solid var(--sales-line)}
+.book-sales .sales-reviews-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:48px}
+.book-sales .sales-review {margin:0;min-width:0;border-top:3px solid var(--color-primary);padding-top:20px;display:flex;flex-direction:column;gap:14px}
+.book-sales .sales-review-topic {margin:0;color:var(--color-primary);font-weight:600}
+.book-sales .sales-review-text {margin:0;flex:1;font-size:17px;line-height:1.55;color:var(--sales-copy);white-space:pre-line;overflow-wrap:anywhere}
+.book-sales .sales-review-author {font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.book-sales .sales-review-author span {font-weight:400;color:var(--sales-muted)}
 .book-sales h1.h {font-size:96px}
 @media(max-width:700px) {
  .book-sales .sec {padding:64px 20px}

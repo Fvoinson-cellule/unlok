@@ -4,7 +4,7 @@ import { Check, CheckCheck, Copy, Download, FlaskConical, Mail, Send, Users } fr
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { markBfFollowedUp, sendBfFollowUpSegment, sendBfFollowUpTest } from "@/lib/admin.functions";
-import { BF_OFFER_URL, BF_REVIEW_URL, BF_TEST_RECIPIENT, getBfFollowUpGroups, type BfCustomer, type BfSegmentId } from "@/lib/bf-follow-up";
+import { BF_TEST_RECIPIENT, bfTargetUrl, getBfFollowUpGroups, type BfCustomer, type BfSegmentId } from "@/lib/bf-follow-up";
 import { bfVisuals, type BfVisualAsset } from "@/lib/bf-follow-up-email";
 
 type ContactInfo = { email: string; name: string | null; createdAt: string };
@@ -121,7 +121,7 @@ export function BfFollowUps({ customers, code, onRefresh }: {
   const totalReady = activeGroups.reduce((sum, g) => sum + g.emails.length, 0);
 
   function renderPreviewDetails(group: (typeof groups)[number]) {
-    const targetUrl = group.id === 7 ? BF_REVIEW_URL : BF_OFFER_URL;
+    const targetUrl = bfTargetUrl(group.id);
     return (
       <details className="mt-4 border-t border-border pt-3">
         <summary className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-foreground">

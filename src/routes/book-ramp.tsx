@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { canonicalHead, bookCatalogStructuredData } from "@/lib/seo";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
 import { Button } from "@/components/ui/button";
-import { SalesExperience, SalesPrice, SalesPackDescription, SalesOffer, SalesBuy, SalesReceipt, SalesExcerpt } from "@/components/book-sales-ui";
+import { SalesExperience, SalesPrice, SalesPackDescription, SalesOffer, SalesBuy, SalesReceipt, SalesExcerpt, SalesReviews } from "@/components/book-sales-ui";
 import logo from "@/assets/vente-logo.png.asset.json";
 import sheets from "@/assets/vente-maquette_ramp.jpg.asset.json";
 import phone from "@/assets/vente-telephone_ramp_gpt.jpg.asset.json";
@@ -197,9 +197,10 @@ function BookSalesPage() {
 <h2 className="h sales-s37 sales-reveal">{"Teste l’"}<span className="sales-s10">{"extrait"}</span>{" gratuit"}</h2>
 <p className="sales-s38">{"L’échauffement défensif complet en PDF, avec les 4 exercices. Entre ton email pour y accéder."}</p>
 <SalesExcerpt />
-<p className="sales-s39">{"[À COMPLÉTER : mention de consentement aux emails et désinscription]"}</p>
 </div>
 </section>
+
+<SalesReviews />
 
 <section className="sec sales-s14" id="prix">
 <div className="in">
@@ -234,7 +235,7 @@ function BookSalesPage() {
 </div>
 <div className="sales-s51 sales-reveal">
 <h3 className="sales-s52">{"C’est pour quel niveau ?"}</h3>
-<p className="sales-s53">{"[À COMPLÉTER : niveaux et catégories d’âge visés par le Pack RAMP]"}</p>
+<p className="sales-s53">{"Pour toutes les catégories. Chaque fiche a des évolutions pour adapter l’exercice à ton groupe."}</p>
 </div>
 <div className="sales-s51 sales-reveal">
 <h3 className="sales-s52">{"Dans quel format est le book ?"}</h3>

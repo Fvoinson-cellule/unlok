@@ -1,4 +1,4 @@
-import { BF_OFFER_URL, BF_REVIEW_URL, bfTemplate, type BfSegmentId } from "./bf-follow-up";
+import { BF_REVIEW_URL, bfTargetUrl, bfTemplate, type BfSegmentId } from "./bf-follow-up";
 import { PACK_PRICE_CHANGES_AT } from "./pricing";
 import bannerTir from "@/assets/Banniere-1-relance-Tir.png.asset.json";
 import bannerRamp from "@/assets/Banniere-2-relance-RAMP.png.asset.json";
@@ -156,6 +156,7 @@ export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: strin
     return { subject: template.subject, text: closing.text, html };
   }
 
+  const offerHref = escapeHtml(bfTargetUrl(segment));
   const assets = bfVisuals(segment, now);
   const banner = assets[0]!;
   const fiches = assets[1]!;
@@ -184,8 +185,8 @@ export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: strin
     `<tr><td style="padding:0 0 20px 0;font-size:16px;line-height:1.6;color:#111111;">${escapeHtml(copy.body)}</td></tr>`,
     imgBlock(fiches, 20),
     priceBlock,
-    `<tr><td align="center" style="padding:4px 0 12px 0;"><a href="${BF_OFFER_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;"><img src="${absoluteAssetUrl(ctaAsset.url)}" alt="${escapeHtml(ctaAsset.label)}" width="280" style="display:block;width:100%;max-width:280px;height:auto;border:0;" /></a></td></tr>`,
-    `<tr><td align="center" style="padding:0 0 24px 0;font-size:14px;line-height:1.5;"><a href="${BF_OFFER_URL}" target="_blank" rel="noopener noreferrer" style="color:#FD4005;font-weight:700;text-decoration:underline;">Voir les books sur unlokbasketball.com</a></td></tr>`,
+    `<tr><td align="center" style="padding:4px 0 12px 0;"><a href="${offerHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;"><img src="${absoluteAssetUrl(ctaAsset.url)}" alt="${escapeHtml(ctaAsset.label)}" width="280" style="display:block;width:100%;max-width:280px;height:auto;border:0;" /></a></td></tr>`,
+    `<tr><td align="center" style="padding:0 0 24px 0;font-size:14px;line-height:1.5;"><a href="${offerHref}" target="_blank" rel="noopener noreferrer" style="color:#FD4005;font-weight:700;text-decoration:underline;">Voir les books sur unlokbasketball.com</a></td></tr>`,
     `<tr><td style="padding:0 0 14px 0;font-size:16px;line-height:1.6;color:#111111;">Une question ? Réponds simplement à ce mail, je lis tout.</td></tr>`,
     closing.htmlRows,
     `</table></td></tr></table></body></html>`,

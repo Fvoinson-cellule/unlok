@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { canonicalHead, bookCatalogStructuredData } from "@/lib/seo";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
 import { Button } from "@/components/ui/button";
-import { SalesExperience, SalesPrice, SalesPackDescription, SalesOffer, SalesBuy, SalesReceipt, SalesExcerpt } from "@/components/book-sales-ui";
+import { SalesExperience, SalesPrice, SalesPackDescription, SalesOffer, SalesBuy, SalesReceipt, SalesExcerpt, SalesReviews } from "@/components/book-sales-ui";
 import logo from "@/assets/vente-logo.png.asset.json";
 import sheets from "@/assets/vente-maquette.jpg.asset.json";
 import phone from "@/assets/vente-telephone.jpg.asset.json";
@@ -120,9 +120,10 @@ function BookSalesPage() {
 <h2 className="h sales-s37 sales-reveal">{"Teste l’"}<span className="sales-s10">{"extrait"}</span>{" gratuit"}</h2>
 <p className="sales-s38">{"3 exercices du book en PDF, pour les tester avant d’acheter. Entre ton email pour y accéder."}</p>
 <SalesExcerpt />
-<p className="sales-s39">{"[À COMPLÉTER : mention sur l’utilisation de l’email et la désinscription]"}</p>
 </div>
 </section>
+
+<SalesReviews />
 
 <section className="sec sales-s14" id="prix">
 <div className="in">
