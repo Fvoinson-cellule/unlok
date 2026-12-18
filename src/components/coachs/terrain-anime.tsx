@@ -6,8 +6,10 @@ type Cote = 0 | 1;
 const JOUEURS: Joueur[] = [1, 2, 3];
 // Repères de chaque côté : place du porteur, panier et endroit du tir.
 const COTES = [{ x: 84, panier: 42, tir: 182 }, { x: 516, panier: 558, tir: 418 }] as const;
-// Course, passe, tir, rebond, pause (en millisecondes).
-const DUREES = [1150, 480, 620, 560, 260];
+// Course (pendant que le tireur précédent tire et prend son rebond), puis passe, en millisecondes.
+const DUREES = [1350, 450];
+const DEPART = "Le 3 choisit un côté et attrape le ballon du 1.";
+const SUITE = "Dès qu'il a fait la passe, le passeur part à l'opposé. Le tireur prend son rebond et devient passeur.";
 const NOIR = "#0A0A0A";
 const BLANC = "#FAF8F5";
 
@@ -19,7 +21,7 @@ const courbe = (a: Point, b: Point, t: number, h: number): Point => [mix(a[0], b
 export function TerrainAnime() {
   const svg = useRef<SVGSVGElement>(null);
   const [joue, setJoue] = useState(true);
-  const [texte, setTexte] = useState("Le 3 choisit un côté, attrape le ballon du 1, tire et prend son rebond.");
+  const [texte, setTexte] = useState(DEPART);
   const actif = useRef(true);
   const relance = useRef<() => void>(() => {});
 
@@ -58,48 +60,56 @@ export function TerrainAnime() {
     const dessine = (t: number) => {
       const s = COTES[cote];
       const autre: Cote = cote ? 0 : 1;
-      const h = porteurs[cote];
+      const passeur = porteurs[cote];
       const e = ease(t);
       const cible: Point = [s.tir, 160];
       const haut = premier ? 0 : cote ? 95 : -95;
-      for (const n of JOUEURS) if (n !== coureur) pose(n, pos[n][0], pos[n][1], false);
-      ballon(autre, main(porteurs[autre]));
+      pose(passeur, s.x, 160, false);
       if (phase === 0) {
         const p = courbe(depart, cible, e, haut);
         pose(coureur, p[0], p[1], true);
-        ballon(cote, main(h));
+        ballon(cote, main(passeur));
         trace.setAttribute("d", `M${depart}` + Array.from({ length: 20 }, (_, i) => `L${courbe(depart, cible, (e * (i + 1)) / 20, haut)}`).join(""));
-      } else if (phase === 1) {
+        // En même temps, de l'autre côté, celui qui vient de recevoir tire puis prend son rebond.
+        const o = COTES[autre];
+        const tireur = porteurs[autre];
+        if (premier) {
+          pose(tireur, o.x, 160, false);
+          ballon(autre, main(tireur));
+        } else if (t < 0.5) {
+          const u = t / 0.5;
+          pose(tireur, o.tir, 160, false);
+          ballon(autre, courbe(main(tireur), [o.panier, 160], u, 0), 8 + 9 * Math.sin(Math.PI * u));
+        } else {
+          const u = ease((t - 0.5) / 0.5);
+          pose(tireur, mix(o.tir, o.x, u), 160, false);
+          const b = main(tireur);
+          ballon(autre, [mix(o.panier, b[0], u), mix(160, b[1], u)]);
+          paniers[autre].setAttribute("r", String(9 + 7 * Math.sin(Math.PI * u)));
+        }
+      } else {
+        trace.setAttribute("d", "");
         pose(coureur, cible[0], cible[1], true);
-        const a = main(h);
+        const a = main(passeur);
         const b = main(coureur);
         ballon(cote, [mix(a[0], b[0], e), mix(a[1], b[1], e)]);
-      } else if (phase === 2) {
-        pose(coureur, cible[0], cible[1], true);
-        ballon(cote, courbe(main(coureur), [s.panier, 160], t, 0), 8 + 9 * Math.sin(Math.PI * t));
-      } else if (phase === 3) {
-        trace.setAttribute("d", "");
-        pose(h, s.x, mix(160, cote ? 96 : 224, e), false);
-        pose(coureur, mix(cible[0], s.x, e), 160, true);
-        const b = main(coureur);
-        ballon(cote, [mix(s.panier, b[0], e), mix(160, b[1], e)]);
-        paniers[cote].setAttribute("r", String(9 + 7 * Math.sin(Math.PI * t)));
-      } else {
-        pose(coureur, s.x, 160, true);
-        ballon(cote, main(coureur));
+        const garde = porteurs[autre];
+        pose(garde, COTES[autre].x, 160, false);
+        ballon(autre, main(garde));
       }
     };
     const suite = () => {
       phase += 1;
       if (phase < DUREES.length) return;
       phase = 0;
-      const h = porteurs[cote];
+      // La passe est faite : le passeur devient coureur et part tout de suite à l'opposé.
+      const passeur = porteurs[cote];
       porteurs[cote] = coureur;
-      coureur = h;
-      depart = [pos[h][0], pos[h][1]];
+      coureur = passeur;
+      depart = [COTES[cote].x, 160];
       cote = cote ? 0 : 1;
       premier = false;
-      setTexte(`Le ${coureur} court à l'opposé, attrape le ballon du ${porteurs[cote]}, tire et prend son rebond.`);
+      setTexte(SUITE);
     };
     const boucle = (maintenant: number) => {
       image = 0;
