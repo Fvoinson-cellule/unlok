@@ -7,7 +7,7 @@ import { NOEL_CODE, NOEL_ENDS_AT, NOEL_STARTS_AT } from "./pricing";
 import { UNSUBSCRIBE_ACTION, UNSUBSCRIBE_QUESTION, oneClickUnsubscribeUrl, personalUnsubscribeUrl, unsubscribeTextLine } from "./unsubscribe";
 
 export const NOEL_CAMPAIGN = "noel-2026";
-export const NOEL_SUBJECT = "Le pack passe à 19,90 €";
+export const NOEL_SUBJECT = "Pour ta reprise de janvier";
 export const NOEL_URL = "https://unlokbasketball.com/coach?book=tir&src=autre#pack";
 export const NOEL_PARAGRAPHS = [
   "Salut,",

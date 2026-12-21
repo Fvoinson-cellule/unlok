@@ -24,7 +24,6 @@ export async function runNoelTest(): Promise<{ ok: true; to: string }> {
       to: BF_TEST_RECIPIENT,
       token: await createUnsubscribeToken(BF_TEST_RECIPIENT),
       signatureHtml: await getGmailSignature(),
-      subjectPrefix: "Test · ",
     }),
   );
   return { ok: true, to: BF_TEST_RECIPIENT };
