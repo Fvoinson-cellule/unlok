@@ -1,19 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Appelé par le déclencheur horaire de la base, avec un jeton que seuls la base et le serveur connaissent.
+// Appelé par le planificateur géré. "?action=noel" traite la demande de Noël en cours, sinon ce sont les relances de 8h.
 export const Route = createFileRoute("/api/public/relances-auto")({
   staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { isScheduledRequest } = await import("@/lib/schedule-auth.server");
+        if (!(await isScheduledRequest(request))) return new Response("Accès refusé", { status: 401 });
         try {
-          const { timingSafeEqual } = await import("node:crypto");
-          const { readAutomation } = await import("@/lib/follow-up-log.server");
-          const { token } = await readAutomation();
-          const given = Buffer.from(request.headers.get("authorization") ?? "", "utf8");
-          const expected = Buffer.from(`Bearer ${token}`, "utf8");
-          if (token.length < 32 || given.length !== expected.length || !timingSafeEqual(given, expected)) {
-            return new Response("Accès refusé", { status: 401 });
+          if (new URL(request.url).searchParams.get("action") === "noel") {
+            const { runNoelRequest } = await import("@/lib/noel-send.server");
+            return Response.json(await runNoelRequest());
           }
           const { runAutoFollowUps } = await import("@/lib/auto-follow-up.server");
           return Response.json(await runAutoFollowUps());

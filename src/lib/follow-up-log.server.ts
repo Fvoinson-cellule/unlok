@@ -33,9 +33,22 @@ export async function readSends(campaign: string): Promise<Map<string, string>> 
   }
 }
 
-export async function readAutomation(): Promise<{ paused: boolean; token: string }> {
+export async function readAutomation(): Promise<{ paused: boolean; noel_request: string | null }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.from("follow_up_settings").select("paused, token").eq("id", 1).single();
+  const { data, error } = await supabaseAdmin.from("follow_up_settings").select("paused, noel_request").eq("id", 1).single();
   if (error || !data) throw new Error("Réglages des relances indisponibles");
   return data;
+}
+
+/** Efface la demande en cours. true : c'est bien ce passage qui l'a prise. */
+export async function clearNoelRequest(request: "test" | "envoi"): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("follow_up_settings")
+    .update({ noel_request: null })
+    .eq("id", 1)
+    .eq("noel_request", request)
+    .select("id");
+  if (error || !data) throw new Error("Réglages des relances indisponibles");
+  return data.length > 0;
 }

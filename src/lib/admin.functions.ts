@@ -168,24 +168,13 @@ export const sendBfFollowUpTest = createServerFn({ method: "POST" })
     return { ok: true, to: BF_TEST_RECIPIENT };
   });
 
-/** Contexte commun de l'email de Noël : destinataires restants et envois déjà faits. */
-async function loadNoel() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: customers, error } = await supabaseAdmin.from("customers").select("*").order("created_at", { ascending: false }).limit(5000);
-  if (error || !customers) throw new Error("Lecture impossible");
-  const { readUnsubscribedEmails } = await import("./unsubscribe.server");
-  const { readSends } = await import("./follow-up-log.server");
-  const { NOEL_CAMPAIGN, getNoelRecipients } = await import("./noel-email");
-  const sends = await readSends(NOEL_CAMPAIGN);
-  return { sent: sends.size, recipients: getNoelRecipients(customers, await readUnsubscribedEmails(), new Set(sends.keys())) };
-}
-
 export const getFollowUpAutomation = createServerFn({ method: "POST" })
   .inputValidator((d: { code: string }) => d)
   .handler(async ({ data }) => {
     check(data.code);
     const { readAutomation } = await import("./follow-up-log.server");
     const { isNoelWindow } = await import("./noel-email");
+    const { loadNoel } = await import("./noel-send.server");
     const [{ paused }, noel] = await Promise.all([readAutomation(), loadNoel()]);
     return { paused, noel: { open: isNoelWindow(new Date()), sent: noel.sent, remaining: noel.recipients.length } };
   });
@@ -207,45 +196,15 @@ export const sendNoelTest = createServerFn({ method: "POST" })
   .inputValidator((d: { code: string }) => d)
   .handler(async ({ data }) => {
     check(data.code);
-    const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
-    const { createUnsubscribeToken } = await import("./unsubscribe.server");
-    const { buildNoelMessage } = await import("./noel-email");
-    await sendGmailMessage(buildNoelMessage({
-      to: BF_TEST_RECIPIENT,
-      token: await createUnsubscribeToken(BF_TEST_RECIPIENT),
-      signatureHtml: await getGmailSignature(),
-      subjectPrefix: "Test · ",
-    }));
-    return { ok: true, to: BF_TEST_RECIPIENT };
+    const { runNoelTest } = await import("./noel-send.server");
+    return runNoelTest();
   });
 
-/** Un lot de 15 : la page rappelle cette fonction jusqu'à la fin. Reprise possible sans doublon. */
+/** Un lot de 15 : la page rappelle cette fonction jusqu'à la fin. */
 export const sendNoelBatch = createServerFn({ method: "POST" })
   .inputValidator((d: { code: string }) => d)
   .handler(async ({ data }) => {
     check(data.code);
-    const { NOEL_CAMPAIGN, buildNoelMessage, isNoelWindow } = await import("./noel-email");
-    if (!isNoelWindow(new Date())) return { sent: 0, remaining: 0, stopped: true };
-    const { recipients } = await loadNoel();
-    const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
-    const { createUnsubscribeToken, isEmailUnsubscribed } = await import("./unsubscribe.server");
-    const { claimSend, releaseSend } = await import("./follow-up-log.server");
-    const { isGmailRefusal } = await import("./bf-follow-up-send.server");
-    const signatureHtml = await getGmailSignature();
-    const lot = recipients.slice(0, 15);
-    let sent = 0;
-    for (const email of lot) {
-      if (await isEmailUnsubscribed(email)) continue;
-      if (!(await claimSend(NOEL_CAMPAIGN, email))) continue;
-      try {
-        await sendGmailMessage(buildNoelMessage({ to: email, token: await createUnsubscribeToken(email), signatureHtml }));
-        sent += 1;
-      } catch (err) {
-        console.error("Noel send error:", err instanceof Error ? err.message : err);
-        // Sans refus clair de Gmail, l'email est peut être parti : on garde la réservation.
-        if (isGmailRefusal(err)) await releaseSend(NOEL_CAMPAIGN, email);
-        return { sent, remaining: recipients.length - sent, stopped: true };
-      }
-    }
-    return { sent, remaining: recipients.length - lot.length, stopped: false };
+    const { runNoelBatch } = await import("./noel-send.server");
+    return runNoelBatch();
   });

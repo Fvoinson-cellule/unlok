@@ -382,19 +382,19 @@ export type Database = {
       follow_up_settings: {
         Row: {
           id: number
+          noel_request: string | null
           paused: boolean
-          token: string
         }
         ComputedFields: never
         Insert: {
           id?: number
+          noel_request?: string | null
           paused?: boolean
-          token?: string
         }
         Update: {
           id?: number
+          noel_request?: string | null
           paused?: boolean
-          token?: string
         }
         Relationships: []
       }

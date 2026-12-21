@@ -4,11 +4,13 @@ import { runBfSegmentSend, type BfSendDeps } from "./bf-follow-up-send.server";
 import { buildBfFollowUpEmail } from "./bf-follow-up-email";
 import { parisHour, planAutoFollowUps } from "./auto-follow-up";
 import { runAutoFollowUps } from "./auto-follow-up.server";
+import { runNoelBatch, runNoelRequest, runNoelTest } from "./noel-send.server";
 import { NOEL_PARAGRAPHS, NOEL_QUESTION, NOEL_SUBJECT, NOEL_WISHES, buildNoelEmail, getNoelRecipients, isNoelWindow } from "./noel-email";
 
 const db = vi.hoisted(() => ({
   customers: [] as unknown[],
   paused: false,
+  request: null as string | null,
   claims: new Set<string>(),
   noel: new Map<string, string>(),
   sent: [] as string[],
@@ -19,7 +21,8 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { from: () => ({ select: () => ({ order: () => ({ limit: async () => ({ data: db.customers, error: null }) }) }) }) },
 }));
 vi.mock("./follow-up-log.server", () => ({
-  readAutomation: async () => ({ paused: db.paused, token: "x" }),
+  readAutomation: async () => ({ paused: db.paused, noel_request: db.request }),
+  clearNoelRequest: async (request: string) => { const mine = db.request === request; if (mine) db.request = null; return mine; },
   readSends: async () => db.noel,
   claimSend: async (campaign: string, email: string) => {
     const key = `${campaign}:${email}`;
@@ -40,7 +43,7 @@ function lead(email: string, overrides: Partial<BfCustomer> = {}): BfCustomer {
 }
 
 beforeEach(() => {
-  Object.assign(db, { customers: [], paused: false, claims: new Set(), noel: new Map(), sent: [], marked: [] });
+  Object.assign(db, { customers: [], paused: false, request: null, claims: new Set(), noel: new Map(), sent: [], marked: [] });
 });
 
 describe("Email de Noël", () => {
@@ -66,6 +69,38 @@ describe("Email de Noël", () => {
     }
     expect([NOEL_SUBJECT, ...NOEL_PARAGRAPHS, NOEL_QUESTION, NOEL_WISHES].join(" ")).not.toMatch(/[-—–]/);
     expect(email.html).toContain('href="https://unlokbasketball.com/coach?book=tir&amp;src=autre#pack"');
+  });
+
+  it("envoie par lots de 15, sans doublon ni acheteur, et le test ne va qu'à Florian", async () => {
+    const now = new Date("2026-12-21T19:00:00+01:00");
+    db.customers = [
+      ...Array.from({ length: 20 }, (_, i) => lead(`c${i}@example.com`)),
+      lead("stop@example.com"),
+      lead("client@example.com", { amount_cents: 1990 }),
+    ];
+    expect(await runNoelBatch(now)).toEqual({ sent: 15, remaining: 5, stopped: false });
+    // Même liste relue : les 15 déjà réservés ne repartent pas.
+    expect((await runNoelBatch(now)).sent).toBe(0);
+    expect(db.sent).toHaveLength(15);
+    expect(await runNoelBatch(new Date("2026-12-25T00:00:00+01:00"))).toEqual({ sent: 0, remaining: 0, stopped: true });
+    db.sent.length = 0;
+    await runNoelTest();
+    expect(db.sent).toHaveLength(1);
+    expect(Buffer.from(db.sent[0]!, "base64url").toString("utf8")).toContain("To: f.voinson@gmail.com");
+  });
+
+  it("n'envoie rien sans demande, et une demande de test ne sert qu'une fois", async () => {
+    const now = new Date("2026-12-21T19:00:00+01:00");
+    db.customers = [lead("ok@example.com")];
+    expect(await runNoelRequest(now)).toEqual({ status: "idle", sent: 0 });
+    db.request = "test";
+    expect((await runNoelRequest(now)).status).toBe("test");
+    expect((await runNoelRequest(now)).status).toBe("idle");
+    expect(db.sent).toHaveLength(1);
+    expect(db.claims.size).toBe(0);
+    db.request = "envoi";
+    expect(await runNoelRequest(now)).toEqual({ status: "envoi", sent: 1, remaining: 0, stopped: false });
+    expect(db.request).toBeNull();
   });
 
   it("s'arrête le 25 décembre à minuit, heure de Paris", () => {
