@@ -204,6 +204,13 @@
       "when": 1797587988730,
       "tag": "0028_create_email_unsubscribes",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797871004273,
+      "tag": "0029_follow_up_sends_and_settings",
+      "breakpoints": true
     }
   ]
 }
