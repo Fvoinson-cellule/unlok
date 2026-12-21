@@ -360,6 +360,44 @@ export type Database = {
         }
         Relationships: []
       }
+      follow_up_sends: {
+        Row: {
+          campaign: string
+          email: string
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign: string
+          email: string
+          sent_at?: string
+        }
+        Update: {
+          campaign?: string
+          email?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
+      follow_up_settings: {
+        Row: {
+          id: number
+          paused: boolean
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          paused?: boolean
+          token?: string
+        }
+        Update: {
+          id?: number
+          paused?: boolean
+          token?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           approved: boolean

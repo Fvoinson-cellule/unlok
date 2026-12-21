@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, Download, Mail, Search, Trash2 } from "lucide-react";
 import { AdminDashboard } from "@/components/admin-dashboard";
 import { BfFollowUps } from "@/components/bf-follow-ups";
+import { FollowUpAutomation } from "@/components/follow-up-automation";
 import { deleteCustomers, getAdminData, moderateReview } from "@/lib/admin.functions";
 import { getBfFollowUpGroups } from "@/lib/bf-follow-up";
 import { countYesterdayContacts, matchesContactFilter } from "@/lib/admin-stats";
@@ -205,7 +206,7 @@ function Admin() {
       ) : tab === "relance" ? (
         <div className="mt-6">
           {unsubscribed
-            ? <BfFollowUps customers={data.customers} unsubscribed={unsubscribed} code={code} onRefresh={() => refresh()} />
+            ? <><FollowUpAutomation code={code} /><BfFollowUps customers={data.customers} unsubscribed={unsubscribed} code={code} onRefresh={() => refresh()} /></>
             : <p className="rounded-xl border border-border bg-card/60 p-6 text-center text-sm text-muted-foreground">Aucune relance ne peut partir tant que la liste des désinscriptions n'est pas lisible.</p>}
         </div>
       ) : tab === "avis" ? (

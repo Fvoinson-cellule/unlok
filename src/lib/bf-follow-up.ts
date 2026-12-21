@@ -1,5 +1,5 @@
 import { calendarDaysSince, detectFollowUpKind, type FollowUpCustomer } from "./follow-up";
-import { packRegularPriceCents } from "./pricing";
+import { NOEL_CODE, checkBookPromo, packRegularPriceCents } from "./pricing";
 import { withGeneralUnsubscribe } from "./unsubscribe";
 
 const NO_UNSUBSCRIBED: ReadonlySet<string> = new Set();
@@ -118,7 +118,11 @@ export function bfTargetUrl(id: BfSegmentId): string {
 /** Modèle d'une relance avec le tarif normal du pack en vigueur à la date donnée. */
 export function bfTemplate(id: BfSegmentId, now: Date = new Date()) {
   const template = TEMPLATES[id];
-  const packPrice = `${(packRegularPriceCents(now) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const euros = (cents: number) => `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const noel = checkBookPromo("pack", NOEL_CODE, now);
+  const packPrice = noel.status === "valid"
+    ? `${euros(noel.priceCents)} avec le code ${NOEL_CODE} au lieu de ${euros(noel.regularPriceCents)}`
+    : euros(packRegularPriceCents(now));
   return { ...template, body: template.body.replaceAll("{PRIX_PACK}", packPrice).replaceAll("{LIEN_OFFRE}", bfTargetUrl(id)) };
 }
 

@@ -9,11 +9,11 @@ function decodeBase64Url(input: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-const before = new Date("2026-12-24T23:59:59+01:00");
+const before = new Date("2026-12-20T23:59:59+01:00");
 const after = new Date("2026-12-25T00:00:00+01:00");
 
 describe("Step automated HTML emails", () => {
-  it("annonce le pack à 24,90 € jusqu'au 24/12, puis à 19,90 € dès le 25/12, dans le texte et le visuel", () => {
+  it("annonce le pack à 24,90 € hors offre, puis à 19,90 € dès le 25/12, dans le texte et le visuel", () => {
     for (const id of [1, 2, 5, 6] as const) {
       const old = buildBfFollowUpEmail(id, null, before);
       expect(old.text).toContain("Pack Tir + RAMP : 24,90 € (le plus populaire)");

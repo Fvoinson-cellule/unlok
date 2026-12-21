@@ -120,6 +120,8 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
     const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
     const { createUnsubscribeToken, isEmailUnsubscribed, readUnsubscribedEmails } = await import("./unsubscribe.server");
     const { runBfSegmentSend, UnsubscribeReadError } = await import("./bf-follow-up-send.server");
+    const { claimSend, releaseSend } = await import("./follow-up-log.server");
+    const { segmentCampaign } = await import("./auto-follow-up");
     let result: Awaited<ReturnType<typeof runBfSegmentSend>>;
     try {
       result = await runBfSegmentSend(
@@ -130,6 +132,8 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
           tokenFor: (email) => createUnsubscribeToken(email),
           getSignature: () => getGmailSignature(),
           send: sendGmailMessage,
+          claim: (email) => claimSend(segmentCampaign(data.segment), email),
+          release: (email) => releaseSend(segmentCampaign(data.segment), email),
         },
       );
     } catch (err) {
@@ -137,31 +141,10 @@ export const sendBfFollowUpSegment = createServerFn({ method: "POST" })
       if (err instanceof UnsubscribeReadError) return { ok: false as const, sent: 0, failed: 0, skipped: 0, blocked: true };
       throw err;
     }
-    const sentEmails = new Set(result.sent);
+    const { markSegmentSent } = await import("./follow-up-mark.server");
+    await markSegmentSent(rows, data.segment, [...result.sent, ...(result.already ?? [])]);
 
-    if (sentEmails.size) {
-      const idsToMark = rows
-        .filter((c) => sentEmails.has(c.email.trim().toLowerCase()))
-        .map((c) => c.id);
-      if (idsToMark.length) {
-        const column = getFollowUpColumn(data.segment);
-        const now = new Date().toISOString();
-        const patch =
-          column === "followed_up_step2_at"
-            ? { followed_up_step2_at: now }
-            : column === "followed_up_review_at"
-              ? { followed_up_review_at: now }
-              : { followed_up_bf_at: now };
-        const { error: markError } = await supabaseAdmin
-          .from("customers")
-          .update(patch)
-          .in("id", idsToMark)
-          .is(column, null);
-        if (markError) console.error("BF follow up mark error:", markError);
-      }
-    }
-
-    return { ok: true as const, sent: sentEmails.size, failed: result.failed, skipped: result.skipped, blocked: result.blocked };
+    return { ok: true as const, sent: result.sent.length, failed: result.failed, skipped: result.skipped, blocked: result.blocked };
   });
 
 export const sendBfFollowUpTest = createServerFn({ method: "POST" })
@@ -183,4 +166,86 @@ export const sendBfFollowUpTest = createServerFn({ method: "POST" })
     });
     await sendGmailMessage(raw);
     return { ok: true, to: BF_TEST_RECIPIENT };
+  });
+
+/** Contexte commun de l'email de Noël : destinataires restants et envois déjà faits. */
+async function loadNoel() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: customers, error } = await supabaseAdmin.from("customers").select("*").order("created_at", { ascending: false }).limit(5000);
+  if (error || !customers) throw new Error("Lecture impossible");
+  const { readUnsubscribedEmails } = await import("./unsubscribe.server");
+  const { readSends } = await import("./follow-up-log.server");
+  const { NOEL_CAMPAIGN, getNoelRecipients } = await import("./noel-email");
+  const sends = await readSends(NOEL_CAMPAIGN);
+  return { sent: sends.size, recipients: getNoelRecipients(customers, await readUnsubscribedEmails(), new Set(sends.keys())) };
+}
+
+export const getFollowUpAutomation = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string }) => d)
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { readAutomation } = await import("./follow-up-log.server");
+    const { isNoelWindow } = await import("./noel-email");
+    const [{ paused }, noel] = await Promise.all([readAutomation(), loadNoel()]);
+    return { paused, noel: { open: isNoelWindow(new Date()), sent: noel.sent, remaining: noel.recipients.length } };
+  });
+
+export const setFollowUpsPaused = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string; paused: boolean }) => {
+    if (typeof d.paused !== "boolean") throw new Error("paused");
+    return d;
+  })
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("follow_up_settings").update({ paused: data.paused }).eq("id", 1);
+    if (error) throw new Error("Enregistrement impossible");
+    return { ok: true };
+  });
+
+export const sendNoelTest = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string }) => d)
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
+    const { createUnsubscribeToken } = await import("./unsubscribe.server");
+    const { buildNoelMessage } = await import("./noel-email");
+    await sendGmailMessage(buildNoelMessage({
+      to: BF_TEST_RECIPIENT,
+      token: await createUnsubscribeToken(BF_TEST_RECIPIENT),
+      signatureHtml: await getGmailSignature(),
+      subjectPrefix: "Test · ",
+    }));
+    return { ok: true, to: BF_TEST_RECIPIENT };
+  });
+
+/** Un lot de 15 : la page rappelle cette fonction jusqu'à la fin. Reprise possible sans doublon. */
+export const sendNoelBatch = createServerFn({ method: "POST" })
+  .inputValidator((d: { code: string }) => d)
+  .handler(async ({ data }) => {
+    check(data.code);
+    const { NOEL_CAMPAIGN, buildNoelMessage, isNoelWindow } = await import("./noel-email");
+    if (!isNoelWindow(new Date())) return { sent: 0, remaining: 0, stopped: true };
+    const { recipients } = await loadNoel();
+    const { getGmailSignature, sendGmailMessage } = await import("./gmail.server");
+    const { createUnsubscribeToken, isEmailUnsubscribed } = await import("./unsubscribe.server");
+    const { claimSend, releaseSend } = await import("./follow-up-log.server");
+    const { isGmailRefusal } = await import("./bf-follow-up-send.server");
+    const signatureHtml = await getGmailSignature();
+    const lot = recipients.slice(0, 15);
+    let sent = 0;
+    for (const email of lot) {
+      if (await isEmailUnsubscribed(email)) continue;
+      if (!(await claimSend(NOEL_CAMPAIGN, email))) continue;
+      try {
+        await sendGmailMessage(buildNoelMessage({ to: email, token: await createUnsubscribeToken(email), signatureHtml }));
+        sent += 1;
+      } catch (err) {
+        console.error("Noel send error:", err instanceof Error ? err.message : err);
+        // Sans refus clair de Gmail, l'email est peut être parti : on garde la réservation.
+        if (isGmailRefusal(err)) await releaseSend(NOEL_CAMPAIGN, email);
+        return { sent, remaining: recipients.length - sent, stopped: true };
+      }
+    }
+    return { sent, remaining: recipients.length - lot.length, stopped: false };
   });

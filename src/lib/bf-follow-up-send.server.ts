@@ -9,6 +9,11 @@ export class UnsubscribeReadError extends Error {
   }
 }
 
+/** Refus explicite de Gmail : l'email n'est certainement pas parti. */
+export function isGmailRefusal(err: unknown): boolean {
+  return err instanceof Error && /^Échec Gmail \[\d+\]/.test(err.message);
+}
+
 export type BfSendDeps = {
   /** Liste complète des désinscrits. Doit lever une erreur si la lecture échoue. */
   loadUnsubscribed: () => Promise<Set<string>>;
@@ -17,6 +22,10 @@ export type BfSendDeps = {
   tokenFor: (email: string) => Promise<string>;
   getSignature: () => Promise<string | null>;
   send: (raw: string) => Promise<unknown>;
+  /** Réserve l'envoi avant de l'effectuer. false : cette adresse a déjà été servie. */
+  claim?: (email: string) => Promise<boolean>;
+  /** Libère la réservation quand Gmail a clairement refusé l'envoi. */
+  release?: (email: string) => Promise<void>;
 };
 
 /** Message complet d'une relance pour un destinataire, avec son lien personnel et les en têtes de désinscription. */
@@ -36,7 +45,7 @@ export function buildBfRecipientMessage(params: { segment: BfSegmentId; to: stri
  * Sans lecture fiable des désinscriptions, rien ne part : erreur avant le premier envoi,
  * ou arrêt immédiat (blocked) si la vérification échoue en cours de route.
  */
-export async function runBfSegmentSend(params: { segment: BfSegmentId; selectedIds: string[]; customers: BfCustomer[]; now?: Date }, deps: BfSendDeps): Promise<{ sent: string[]; failed: number; skipped: number; blocked: boolean }> {
+export async function runBfSegmentSend(params: { segment: BfSegmentId; selectedIds: string[]; customers: BfCustomer[]; now?: Date }, deps: BfSendDeps): Promise<{ sent: string[]; failed: number; skipped: number; blocked: boolean; already?: string[] }> {
   const now = params.now ?? new Date();
   let unsubscribed: Set<string>;
   try {
@@ -58,6 +67,7 @@ export async function runBfSegmentSend(params: { segment: BfSegmentId; selectedI
   const sent: string[] = [];
   let failed = 0;
   let skipped = 0;
+  const already: string[] = [];
   for (let index = 0; index < recipients.length; index += 1) {
     const email = recipients[index]!;
     let stop: boolean;
@@ -71,13 +81,19 @@ export async function runBfSegmentSend(params: { segment: BfSegmentId; selectedI
       continue;
     }
     try {
+      if (deps.claim && !(await deps.claim(email))) {
+        already.push(email);
+        continue;
+      }
       const token = await deps.tokenFor(email);
       await deps.send(buildBfRecipientMessage({ segment: params.segment, to: email, token, signatureHtml, now }));
       sent.push(email);
     } catch (err) {
       console.error("BF follow up send error:", err instanceof Error ? err.message : err);
+      // Sans refus clair de Gmail, l'email est peut être parti : on garde la réservation.
+      if (isGmailRefusal(err)) await deps.release?.(email);
       failed += 1;
     }
   }
-  return { sent, failed, skipped, blocked: false };
+  return { sent, failed, skipped, blocked: false, ...(already.length ? { already } : {}) };
 }

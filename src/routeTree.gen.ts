@@ -29,6 +29,7 @@ import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as PaiementIndexRouteImport } from './routes/paiement/index'
 import { Route as PaiementMerciRouteImport } from './routes/paiement/merci'
 import { Route as PaiementRetourRouteImport } from './routes/paiement/retour'
+import { Route as ApiPublicRelancesAutoRouteImport } from './routes/api/public/relances-auto'
 import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api/public/unsubscribe'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -133,6 +134,11 @@ const PaiementRetourRoute = PaiementRetourRouteImport.update({
   path: '/paiement/retour',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRelancesAutoRoute = ApiPublicRelancesAutoRouteImport.update({
+  id: '/api/public/relances-auto',
+  path: '/api/public/relances-auto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicUnsubscribeRoute = ApiPublicUnsubscribeRouteImport.update({
   id: '/api/public/unsubscribe',
   path: '/api/public/unsubscribe',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
   '/paiement/': typeof PaiementIndexRoute
+  '/api/public/relances-auto': typeof ApiPublicRelancesAutoRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
   '/paiement': typeof PaiementIndexRoute
+  '/api/public/relances-auto': typeof ApiPublicRelancesAutoRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/paiement/merci': typeof PaiementMerciRoute
   '/paiement/retour': typeof PaiementRetourRoute
   '/paiement/': typeof PaiementIndexRoute
+  '/api/public/relances-auto': typeof ApiPublicRelancesAutoRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/paiement/merci'
     | '/paiement/retour'
     | '/paiement/'
+    | '/api/public/relances-auto'
     | '/api/public/unsubscribe'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/paiement/merci'
     | '/paiement/retour'
     | '/paiement'
+    | '/api/public/relances-auto'
     | '/api/public/unsubscribe'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/paiement/merci'
     | '/paiement/retour'
     | '/paiement/'
+    | '/api/public/relances-auto'
     | '/api/public/unsubscribe'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
@@ -326,6 +338,7 @@ export interface RootRouteChildren {
   PaiementMerciRoute: typeof PaiementMerciRoute
   PaiementRetourRoute: typeof PaiementRetourRoute
   PaiementIndexRoute: typeof PaiementIndexRoute
+  ApiPublicRelancesAutoRoute: typeof ApiPublicRelancesAutoRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -473,6 +486,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaiementRetourRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/relances-auto': {
+      id: '/api/public/relances-auto'
+      path: '/api/public/relances-auto'
+      fullPath: '/api/public/relances-auto'
+      preLoaderRoute: typeof ApiPublicRelancesAutoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/unsubscribe': {
       id: '/api/public/unsubscribe'
       path: '/api/public/unsubscribe'
@@ -518,6 +538,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaiementMerciRoute: PaiementMerciRoute,
   PaiementRetourRoute: PaiementRetourRoute,
   PaiementIndexRoute: PaiementIndexRoute,
+  ApiPublicRelancesAutoRoute: ApiPublicRelancesAutoRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

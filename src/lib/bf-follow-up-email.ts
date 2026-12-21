@@ -1,5 +1,5 @@
 import { BF_REVIEW_URL, bfTargetUrl, bfTemplate, type BfSegmentId } from "./bf-follow-up";
-import { PACK_PRICE_CHANGES_AT } from "./pricing";
+import { NOEL_CODE, PACK_PRICE_CHANGES_AT, checkBookPromo } from "./pricing";
 import { UNSUBSCRIBE_ACTION, UNSUBSCRIBE_QUESTION, unsubscribeTextLine } from "./unsubscribe";
 import bannerTir from "@/assets/Banniere-1-relance-Tir.png.asset.json";
 import bannerRamp from "@/assets/Banniere-2-relance-RAMP.png.asset.json";
@@ -70,7 +70,7 @@ export function bfVisuals(segment: BfSegmentId, now: Date = new Date()): BfVisua
   return VISUALS[segment].map((asset) => (asset === prices && now >= PACK_PRICE_CHANGES_AT ? pricesPack1990 : asset));
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -108,7 +108,7 @@ function signatureHtmlToText(html: string): string {
     .trim();
 }
 
-function buildClosing(baseText: string, signatureHtml?: string | null): { text: string; htmlRows: string } {
+export function buildClosing(baseText: string, signatureHtml?: string | null): { text: string; htmlRows: string } {
   const cleanHtml = signatureHtml?.trim() ? sanitizeSignatureHtml(signatureHtml) : "";
   if (!cleanHtml) {
     return {
@@ -178,7 +178,13 @@ export function buildBfFollowUpEmail(segment: BfSegmentId, signatureHtml?: strin
   const imgBlock = (asset: BfVisualAsset, paddingBottom = 20) =>
     `<tr><td style="padding:0 0 ${paddingBottom}px 0;"><img src="${absoluteAssetUrl(asset.url)}" alt="${escapeHtml(asset.label)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:6px;" /></td></tr>`;
 
-  const priceBlock = pricesAsset
+  // Pendant l'offre de Noël, l'image des tarifs (pack à 24,90 €) laisse la place au prix avec le code.
+  const noelPrices = checkBookPromo("pack", NOEL_CODE, now).status === "valid"
+    ? template.body.split("\n").filter((line) => /^(Book|Pack) .+ : /.test(line)).map(escapeHtml).join("<br />")
+    : "";
+  const priceBlock = pricesAsset && noelPrices
+    ? `<tr><td style="padding:4px 0 20px 0;font-size:16px;line-height:1.6;font-weight:700;color:#111111;">${noelPrices}</td></tr>`
+    : pricesAsset
     ? imgBlock(pricesAsset, 24)
     : copy.priceLine
       ? `<tr><td style="padding:4px 0 20px 0;font-size:16px;font-weight:700;color:#111111;">${escapeHtml(copy.priceLine)}</td></tr>`
