@@ -4,11 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, Mail, Search, Trash2 } from "lucide-react";
 import { AdminDashboard } from "@/components/admin-dashboard";
+import { AdminOverview } from "@/components/admin-overview";
 import { BfFollowUps } from "@/components/bf-follow-ups";
 import { FollowUpAutomation } from "@/components/follow-up-automation";
 import { deleteCustomers, getAdminData, moderateReview } from "@/lib/admin.functions";
 import { getBfFollowUpGroups } from "@/lib/bf-follow-up";
-import { countYesterdayContacts, matchesContactFilter } from "@/lib/admin-stats";
+import { matchesContactFilter } from "@/lib/admin-stats";
 import { UNSUBSCRIBE_PAGE_URL, unsubscribeTextLine } from "@/lib/unsubscribe";
 
 export const Route = createFileRoute("/admin")({
@@ -101,15 +102,7 @@ function Admin() {
     () => unsubscribed ? getBfFollowUpGroups(data?.customers ?? [], new Date(), unsubscribed).reduce((sum, group) => sum + group.emails.length, 0) : 0,
     [data, unsubscribed],
   );
-  const recentCount = useMemo(() => {
-    const weekAgo = Date.now() - 7 * 86_400_000;
-    return new Set(
-      (data?.customers ?? [])
-        .filter((c) => new Date(c.created_at).getTime() >= weekAgo)
-        .map((c) => c.email.trim().toLowerCase()),
-    ).size;
-  }, [data]);
-  const yesterdayCount = useMemo(() => countYesterdayContacts(data?.customers ?? []), [data]);
+  const noelSends = useMemo(() => new Map(data?.noelSends ?? []), [data]);
   const pendingReviewsCount = useMemo(
     () => (data?.reviews ?? []).filter((r) => !r.approved).length,
     [data],
@@ -176,33 +169,14 @@ function Admin() {
       {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
       {!unsubscribed && <p className="mt-3 text-sm text-destructive" role="alert">Lecture des désinscriptions impossible. Les relances et les listes d'emails sont bloquées. Clique sur Actualiser pour réessayer.</p>}
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <button onClick={() => setTab("relance")}
-          className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-primary sm:p-4">
-          <p className="text-xs text-muted-foreground">Relances prêtes</p>
-          <p className="mt-1 font-display text-3xl text-primary">{stepFollowUpCount}</p>
-        </button>
-        <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
-          <p className="text-xs text-muted-foreground">Nouveaux (7 jours)</p>
-          <p className="mt-1 font-display text-3xl">{recentCount}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
-          <p className="text-xs text-muted-foreground">Nouveaux (hier)</p>
-          <p className="mt-1 font-display text-3xl">{yesterdayCount}</p>
-        </div>
-        <button onClick={() => setTab("avis")}
-          className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-primary sm:p-4">
-          <p className="text-xs text-muted-foreground">Avis en attente</p>
-          <p className={`mt-1 font-display text-3xl ${pendingReviewsCount > 0 ? "text-primary" : ""}`}>{pendingReviewsCount}</p>
-        </button>
-      </div>
-
       <nav className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:grid-cols-4" aria-label="Navigation admin">
         {([{ key: "dashboard", label: "Tableau de bord" }, { key: "relance", label: `Relances · ${stepFollowUpCount}` }, { key: "contacts", label: "Contacts" }, { key: "avis", label: `Avis · ${data.reviews.length}` }] as const).map((item) => <button key={item.key} onClick={() => setTab(item.key)} aria-current={tab === item.key ? "page" : undefined} className={`rounded-lg px-3 py-3 text-sm font-semibold ${tab === item.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{item.label}</button>)}
       </nav>
 
       {tab === "dashboard" ? (
-        <AdminDashboard customers={data.customers} period={period} onPeriod={(value) => { void navigate({ search: (prev) => ({ ...prev, period: value }) }); }} />
+        <AdminOverview customers={data.customers} unsubscribed={unsubscribed} noelSends={noelSends} paused={data.paused} pendingReviews={pendingReviewsCount} onReviews={() => setTab("avis")}>
+          <AdminDashboard customers={data.customers} period={period} onPeriod={(value) => { void navigate({ search: (prev) => ({ ...prev, period: value }) }); }} />
+        </AdminOverview>
       ) : tab === "relance" ? (
         <div className="mt-6">
           {unsubscribed

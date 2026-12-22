@@ -23,7 +23,19 @@ export const getAdminData = createServerFn({ method: "POST" })
     } catch (err) {
       console.error("Unsubscribes read failed:", err);
     }
-    return { customers: c.data ?? [], reviews: r.data ?? [], unsubscribed };
+    // null = lecture impossible : l'accueil le signale, sans bloquer le reste.
+    let noelSends: [string, string][] = [];
+    let paused: boolean | null = null;
+    try {
+      const { readAutomation, readSends } = await import("./follow-up-log.server");
+      const { NOEL_CAMPAIGN } = await import("./noel-email");
+      const [automation, sends] = await Promise.all([readAutomation(), readSends(NOEL_CAMPAIGN)]);
+      paused = automation.paused;
+      noelSends = [...sends];
+    } catch (err) {
+      console.error("Follow up state read failed:", err);
+    }
+    return { customers: c.data ?? [], reviews: r.data ?? [], unsubscribed, noelSends, paused };
   });
 
 export const moderateReview = createServerFn({ method: "POST" })
