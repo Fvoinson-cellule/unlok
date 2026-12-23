@@ -14,6 +14,8 @@ export const TUNNEL_LINKS = {
 
 export type EmailButton = { label: string; url: string };
 export type EmailMessage = { subject: string; text: string; html: string };
+/** Bouton pour livrer un PDF. Simple lien dans les relances : un vrai message n'a pas de gros bouton. */
+const DELIVERY: ReadonlySet<string> = new Set(["extrait-tir", "extrait-ramp", "achat"]);
 type Template = { subject: string; lines: readonly string[]; button?: EmailButton };
 
 const QUESTION = "Une question ? Réponds à ce mail, je lis tout.";
@@ -50,7 +52,7 @@ export const TUNNEL_EMAILS = {
     lines: [
       "Une idée pour ta prochaine séance de tir : un swish vaut 3 points, un panier qui touche l’anneau vaut 1 point.",
       "Même exercice, mais tes joueurs cherchent la précision. C’est un des 10 leviers du Book de Tir.",
-      "Le Book de Tir est à 14,90 €. Le pack avec le Book RAMP est à 19,90 €.",
+      "Si tu veux voir les 40 exercices, ils sont ici :",
     ],
     button: { label: "Voir le Book de Tir", url: TUNNEL_LINKS.tir },
   },
@@ -59,7 +61,7 @@ export const TUNNEL_EMAILS = {
     lines: [
       "Tu as un échauffement prêt. Le problème, c’est la séance d’après : tes joueurs le connaissent déjà.",
       "Dans le Book RAMP, tu as 10 exercices pour chaque lettre. Tu en changes un, et l’échauffement est nouveau.",
-      "Le Book RAMP est à 14,90 €. Le pack avec le Book de Tir est à 19,90 €.",
+      "Si tu veux voir les 40 échauffements, ils sont ici :",
     ],
     button: { label: "Voir le Book RAMP", url: TUNNEL_LINKS.ramp },
   },
@@ -119,7 +121,7 @@ export function buildTunnelEmail(id: TunnelEmailId, options: { unsubscribeUrl?: 
     `<body style="margin:0;padding:0;background-color:#ffffff;"><div style="max-width:560px;margin:0 auto;padding:24px 16px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0A0A0A;">`,
     paragraph("Salut,"),
     ...template.lines.map((line) => paragraph(escapeHtml(line))),
-    ...buttons.map((b) => `<p style="margin:0 0 16px 0;"><a href="${escapeHtml(b.url)}" style="display:inline-block;background-color:#0A0A0A;color:#FAF8F5;font-weight:700;text-decoration:none;padding:13px 22px;">${escapeHtml(b.label)}</a></p>`),
+    ...buttons.map((b) => !DELIVERY.has(id) ? paragraph(`<a href="${escapeHtml(b.url)}">${escapeHtml(b.label)}</a>`) : `<p style="margin:0 0 16px 0;"><a href="${escapeHtml(b.url)}" style="display:inline-block;background-color:#0A0A0A;color:#FAF8F5;font-weight:700;text-decoration:none;padding:13px 22px;">${escapeHtml(b.label)}</a></p>`),
     paragraph("Sportivement,<br />Florian, Unlok"),
     options.unsubscribeUrl
       ? `<p style="margin:28px 0 0 0;font-size:13px;color:#5f5f5f;">${escapeHtml(UNSUBSCRIBE_QUESTION)} <a href="${escapeHtml(options.unsubscribeUrl)}" style="color:#5f5f5f;">${escapeHtml(UNSUBSCRIBE_ACTION)}</a></p>`

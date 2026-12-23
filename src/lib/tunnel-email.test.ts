@@ -23,6 +23,11 @@ describe("textes du tunnel", () => {
       expect(email.html).not.toContain("<img");
     }
   });
+  it("première relance sans prix ni bouton, bouton seulement pour livrer un PDF", () => {
+    for (const id of ["tir-2", "ramp-2"] as const) expect(buildTunnelEmail(id).text).not.toContain("€");
+    expect(buildTunnelEmail("tir-2").html).not.toContain("background-color:#0A0A0A");
+    expect(buildTunnelEmail("extrait-tir").html).toContain("background-color:#0A0A0A");
+  });
   it("chaque relance de prospect a son texte", () => {
     expect(TUNNEL_BY_SEGMENT).toEqual({ 1: "tir-2", 2: "ramp-2", 5: "tir-5", 6: "ramp-5" });
   });
