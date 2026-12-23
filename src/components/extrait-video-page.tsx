@@ -98,6 +98,7 @@ export function ExtraitVideoPage({ config, search }: { config: ExtraitVideoConfi
                   <div className="mt-6">
                     <a href={config.pdfUrl} download={config.book === "tir" ? "Extrait-Book-Tir-Unlok.pdf" : "Echauffement-defensif-RAMP-Unlok.pdf"} className={cn(buttonVariants({ variant: "outline" }), "h-auto w-full whitespace-normal py-3.5 text-base sm:w-auto sm:px-8")}>Télécharger le PDF de l’extrait</a>
                     <p role="status" className="mt-3 text-sm text-muted-foreground">{pdfStatus === "loading" ? "Ton PDF se prépare…" : pdfStatus === "started" ? "Si le téléchargement ne démarre pas, clique sur le bouton." : pdfStatus === "failed" ? "Utilise ce bouton pour récupérer ton PDF." : "Ton extrait PDF, à garder ou à imprimer."}</p>
+                    <p className="mt-2 text-sm text-muted-foreground">Je te l’envoie aussi par email. Si tu ne le vois pas, regarde dans Promotions et glisse le dans ta boîte principale.</p>
                   </div>
                 )}
               </>
