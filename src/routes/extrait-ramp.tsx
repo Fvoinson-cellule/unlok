@@ -2,7 +2,6 @@ import { canonicalHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExtraitVideoPage, type ExtraitVideoConfig } from "@/components/extrait-video-page";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
-import pdfAsset from "@/assets/Echauffement-defensif-RAMP-Unlok.pdf.asset.json";
 import videoAsset from "@/assets/extrait-ramp.mp4.asset.json";
 
 const RAMP_CONFIG: ExtraitVideoConfig = {
@@ -14,10 +13,10 @@ const RAMP_CONFIG: ExtraitVideoConfig = {
   eyebrow: "Book RAMP · Extrait gratuit",
   heading: <>Télécharge l’extrait PDF du <span className="text-primary">Book RAMP</span></>,
   subtitle: "Entre ton email pour télécharger gratuitement l’extrait PDF. La vidéo est aussi disponible sur cette page.",
-  pdfUrl: pdfAsset.url,
+  pdfUrl: "/extraits/Echauffement-defensif-RAMP-Unlok.pdf",
   formLabel: "Télécharger le PDF de l’extrait",
   consentSubject: "l’extrait PDF et sa vidéo",
-  afterVideoText: <>Tu viens de voir un échauffement complet, un exercice par lettre du RAMP. Le Book en contient <span className="font-semibold text-primary">40</span>.</>,
+  afterVideoText: <>Tu as un échauffement complet, un exercice par lettre du RAMP. Le book en contient <span className="font-semibold text-primary">40</span>.</>,
   bookCard: {
     title: "40 échauffements RAMP",
     description: "40 pages, téléchargement immédiat après paiement.",

@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { checkBookPromoCode, createBookCheckout, getBookDownload } from "@/lib/books.functions";
-import type { BookKey, BookProduct, BookPromoResult } from "@/lib/pricing";
+import { packOffer, type BookKey, type BookProduct, type BookPromoResult } from "@/lib/pricing";
 import { getVideoEmail, VIDEO_EMAIL_EVENT } from "@/lib/extrait-video-access";
 import { claimPurchaseDownload, downloadPurchasedFiles } from "@/lib/purchased-downloads";
 
@@ -26,6 +26,15 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
   const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState<BookPromoResult>({ status: "none" });
   const [promoChecking, setPromoChecking] = useState(false);
+  const [showPromo, setShowPromo] = useState(false);
+  // Le code annoncé dans les vidéos et les emails est déjà ajouté : personne ne paie plus cher faute de l'avoir tapé.
+  useEffect(() => {
+    const offer = product === "pack" ? packOffer() : null;
+    if (!offer?.code) return;
+    setPromoInput(offer.code);
+    setPromo({ status: "valid", code: offer.code, priceCents: offer.cents, regularPriceCents: offer.regularCents });
+    setShowPromo(true);
+  }, [product]);
   const appliedCode = hasPromoField && promo.status === "valid" ? promo.code : "";
 
   async function applyPromo(): Promise<BookPromoResult> {
@@ -89,7 +98,8 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
         <input type="email" autoComplete="email" required value={email} onChange={(event) => { setEmailEdited(true); setEmail(event.target.value); }}
           className="mt-1 w-full rounded-md border border-foreground/30 bg-background px-3 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />
       </label>
-      {hasPromoField && (
+      {hasPromoField && !showPromo && <button type="button" onClick={() => setShowPromo(true)} className="py-1 text-sm text-muted-foreground underline underline-offset-4">J’ai un code promo</button>}
+      {hasPromoField && showPromo && (
         <div>
           <label htmlFor={`promo-${product}-${returnPath}`} className="block text-sm text-muted-foreground">Code promo</label>
           <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
@@ -174,6 +184,13 @@ export function BookDownload({ product, sessionId }: { product: BookProduct; ses
           ))}
         </div>
       ) : <p className="mt-4 text-sm">Vérification du paiement…</p>}
+      {downloads.length > 0 && (
+        <div className="mt-6 border-t border-primary/40 pt-5">
+          <p className="font-display text-2xl uppercase">Et maintenant, ta séance</p>
+          <p className="mt-1 text-sm text-muted-foreground">Dans le Playbook Unlok, tu construis ta séance et tu la déroules au gymnase, chrono compris. Tu peux créer ton compte gratuitement.</p>
+          <a href="https://playbook.unlokbasketball.com/auth" target="_blank" rel="noopener" className="mt-4 block rounded-lg border-2 border-primary px-5 py-3 text-center text-sm font-semibold uppercase text-primary">Créer mon compte Playbook</a>
+        </div>
+      )}
     </div>
   );
 }

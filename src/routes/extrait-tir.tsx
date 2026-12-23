@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ExtraitVideoPage, type ExtraitVideoConfig } from "@/components/extrait-video-page";
 import { validateExtraitSearch } from "@/lib/extrait-video.schema";
 import videoAsset from "@/assets/extrait-tir.mp4.asset.json";
-import pdfAsset from "@/assets/Extrait-Book-Tir-Unlok.pdf.asset.json";
 
 const TIR_CONFIG: ExtraitVideoConfig = {
   book: "tir",
@@ -14,7 +13,7 @@ const TIR_CONFIG: ExtraitVideoConfig = {
   eyebrow: "Book Tir · Extrait gratuit",
   heading: <>Télécharge l’extrait PDF du <span className="text-primary">Book Tir</span></>,
   subtitle: "Entre ton email pour télécharger gratuitement l’extrait PDF. La vidéo des exercices est aussi disponible sur cette page.",
-  afterVideoText: <>Tu viens de voir 3 exercices. Le Book en contient <span className="font-semibold text-primary">40</span>, avec <span className="font-semibold text-primary">10 outils</span> pour les faire évoluer.</>,
+  afterVideoText: <>Tu as 3 exercices. Le book en contient <span className="font-semibold text-primary">40</span>, avec <span className="font-semibold text-primary">10 outils</span> pour les faire évoluer.</>,
   bookCard: {
     title: "40 exercices de tir",
     description: "44 pages, 3 catégories d'exercices et une boîte à outils.",
@@ -24,7 +23,7 @@ const TIR_CONFIG: ExtraitVideoConfig = {
     title: "Book Tir + Book RAMP",
     items: ["40 exercices de tir", "40 échauffements RAMP"],
   },
-  pdfUrl: pdfAsset.url,
+  pdfUrl: "/extraits/Extrait-Book-Tir-Unlok.pdf",
   formLabel: "Télécharger le PDF de l’extrait",
   consentSubject: "l'extrait (en vidéo et en PDF)",
 };

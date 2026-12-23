@@ -185,6 +185,15 @@ export function bookPriceCents(product: BookProduct, now: Date = new Date(), pro
   return promo.status === "valid" ? promo.priceCents : publicBookPriceCents(product, now);
 }
 
+/** Prix du pack à afficher : pendant un code en cours, le prix avec ce code, déjà ajouté au paiement. */
+export function packOffer(now: Date = new Date()): { cents: number; regularCents: number; code: string | null } {
+  const regularCents = publicBookPriceCents("pack", now);
+  const promo = checkBookPromo("pack", NOEL_CODE, now);
+  return promo.status === "valid" && promo.priceCents < regularCents
+    ? { cents: promo.priceCents, regularCents, code: promo.code }
+    : { cents: regularCents, regularCents, code: null };
+}
+
 export function rampPriceCents(now: Date = new Date()): number {
   return bookPriceCents("ramp", now);
 }

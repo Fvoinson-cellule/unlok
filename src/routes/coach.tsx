@@ -10,7 +10,7 @@ import { Entoure } from "@/components/coachs/tableau";
 import { ReviewsSection } from "@/components/reviews-section";
 import { CheckoutForm, BookDownload } from "@/components/book-checkout";
 import { videoSource } from "@/lib/extrait-video.schema";
-import { BOOKS, BOOK_PACK, formatBookPrice, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
+import { BOOKS, BOOK_PACK, formatBookPrice, packOffer, TIR_PROMO_LABEL, isTirPromo, isBlackFriday, type BookKey, type BookProduct } from "@/lib/pricing";
 import fiche04 from "@/assets/coachs/fiche-04.jpg";
 import fiche05 from "@/assets/coachs/fiche-05.jpg";
 import ficheFontaine from "@/assets/coachs/fiche-fontaine.jpg";
@@ -87,6 +87,8 @@ const CONTENT = {
   },
 } as const;
 
+const formatEuros = (cents: number) => `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
 function Coach() {
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -151,7 +153,8 @@ function Coach() {
               </div>
               <div className="c-offre c-fort" id="pack">
                 <h3 className="c-h c-h3">Pack Tir + RAMP</h3>
-                <div><span className="c-prix"><Entoure>{formatBookPrice("pack", now)}</Entoure></span> <del>{packDiscount ? BOOK_PACK.formerPrice : "29,80 €"}</del></div>
+                <div><span className="c-prix"><Entoure>{formatEuros(packOffer(now).cents)}</Entoure></span> <del>{packDiscount ? BOOK_PACK.formerPrice : "29,80 €"}</del></div>
+                {packOffer(now).code && <p className="font-semibold text-primary">Code {packOffer(now).code} déjà ajouté</p>}
                 {packDiscount && <p className="font-semibold text-primary">{offerLabel}</p>}
                 <p className="c-doux">Les deux books, 80 fiches en PDF. 29,80 € achetés séparément.</p>
                 {search.session_id && returnedProduct === "pack"
