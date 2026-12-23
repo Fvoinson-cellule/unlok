@@ -16,6 +16,21 @@ function getSupabase() {
   return _supabase;
 }
 
+/** Les PDF achetés arrivent aussi par email, une seule fois par paiement. */
+async function sendBooksByEmail(to: string, product: "ramp" | "tir" | "pack", sessionId: string) {
+  try {
+    const { sendOnce } = await import("@/lib/brevo.server");
+    const { buildTunnelEmail } = await import("@/lib/tunnel-email");
+    const buttons: { label: string; url: string }[] = [];
+    const absolute = (url: string) => (url.startsWith("http") ? url : `https://unlokbasketball.com${url}`);
+    if (product !== "tir") buttons.push({ label: "Télécharger le Book RAMP", url: absolute((await import("@/assets/Pack-RAMP-Unlok.pdf.asset.json")).default.url) });
+    if (product !== "ramp") buttons.push({ label: "Télécharger le Book de Tir", url: absolute((await import("@/assets/Book-Tir-Unlok.pdf.asset.json")).default.url) });
+    await sendOnce(`achat:${sessionId}`, { ...buildTunnelEmail("achat", { buttons }), to, tag: "achat" });
+  } catch (err) {
+    console.error("Email des books :", err instanceof Error ? err.message : err);
+  }
+}
+
 async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   // SEPA et autres paiements différés : ne confirmer que si le paiement
   // n'est pas en attente. no_payment_required = total zéro, à confirmer.
@@ -54,6 +69,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
     // Le code promo validé par le serveur à la création du paiement est conservé avec la vente.
     const promoCode = String(session.metadata?.promo_code ?? "");
     await addCustomer("coach", /^[A-Z0-9]{3,20}$/.test(promoCode) ? `${detail} · code ${promoCode}` : detail);
+    if (env === "live" && buyerEmail) await sendBooksByEmail(buyerEmail, digitalProduct, session.id);
     return;
   }
 

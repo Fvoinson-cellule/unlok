@@ -9,9 +9,9 @@ export class UnsubscribeReadError extends Error {
   }
 }
 
-/** Refus explicite de Gmail : l'email n'est certainement pas parti. */
+/** Refus explicite de Gmail ou de Brevo : l'email n'est certainement pas parti. */
 export function isGmailRefusal(err: unknown): boolean {
-  return err instanceof Error && /^Échec Gmail \[\d+\]/.test(err.message);
+  return err instanceof Error && /^Échec (Gmail \[\d+\]|Brevo \[4\d\d\])/.test(err.message);
 }
 
 export type BfSendDeps = {
@@ -22,6 +22,8 @@ export type BfSendDeps = {
   tokenFor: (email: string) => Promise<string>;
   getSignature: () => Promise<string | null>;
   send: (raw: string) => Promise<unknown>;
+  /** Envoi direct (Brevo) : remplace send quand il est fourni. */
+  deliver?: (email: string, token: string) => Promise<unknown>;
   /** Réserve l'envoi avant de l'effectuer. false : cette adresse a déjà été servie. */
   claim?: (email: string) => Promise<boolean>;
   /** Libère la réservation quand Gmail a clairement refusé l'envoi. */
@@ -86,7 +88,8 @@ export async function runBfSegmentSend(params: { segment: BfSegmentId; selectedI
         continue;
       }
       const token = await deps.tokenFor(email);
-      await deps.send(buildBfRecipientMessage({ segment: params.segment, to: email, token, signatureHtml, now }));
+      if (deps.deliver) await deps.deliver(email, token);
+      else await deps.send(buildBfRecipientMessage({ segment: params.segment, to: email, token, signatureHtml, now }));
       sent.push(email);
     } catch (err) {
       console.error("BF follow up send error:", err instanceof Error ? err.message : err);

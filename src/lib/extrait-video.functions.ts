@@ -17,6 +17,11 @@ export const unlockExtraitVideo = createServerFn({ method: "POST" })
         segment: "coach", email: data.email, detail, source_id: `video-${data.book}:${data.email}`,
       }, { onConflict: "source_id" });
       if (error) return { error: "L'envoi n'a pas fonctionné. Réessaie dans un instant." };
+      // L'extrait part aussi par email. Un souci d'envoi ne bloque jamais le téléchargement.
+      const { sendOnce } = await import("./brevo.server");
+      const { buildTunnelEmail } = await import("./tunnel-email");
+      const id = data.book === "tir" ? "extrait-tir" : "extrait-ramp";
+      await sendOnce(`tunnel-${id}`, { ...buildTunnelEmail(id), to: data.email, tag: id });
       return { success: true };
     } catch {
       return { error: "L'envoi n'a pas fonctionné. Réessaie dans un instant." };
