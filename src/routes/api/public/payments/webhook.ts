@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import type { Database } from "@/integrations/supabase/types";
+import { videoSource } from "@/lib/extrait-video.schema";
+import { leadSource, saleDetail } from "@/lib/sale-source";
 
 // Defer client construction until first use so env var availability is not
 // assumed at module load time.
@@ -67,8 +69,13 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   if (digitalProduct === "ramp" || digitalProduct === "tir" || digitalProduct === "pack") {
     const detail = digitalProduct === "ramp" ? "Book RAMP" : digitalProduct === "tir" ? "Book Tir" : "Pack Book RAMP + Book Tir";
     // Le code promo validé par le serveur à la création du paiement est conservé avec la vente.
-    const promoCode = String(session.metadata?.promo_code ?? "");
-    await addCustomer("coach", /^[A-Z0-9]{3,20}$/.test(promoCode) ? `${detail} · code ${promoCode}` : detail);
+    // Provenance : le lien de la visite, sinon celle de la dernière demande d'extrait du même coach.
+    let source = videoSource(session.metadata?.source);
+    if (source === "autre" && buyerEmail) {
+      const { data } = await getSupabase().from("customers").select("detail").eq("email", buyerEmail).is("amount_cents", null).order("created_at", { ascending: false });
+      source = leadSource((data ?? []).map((row) => row.detail));
+    }
+    await addCustomer("coach", saleDetail(detail, source, session.metadata?.promo_code));
     if (env === "live" && buyerEmail) await sendBooksByEmail(buyerEmail, digitalProduct, session.id);
     return;
   }

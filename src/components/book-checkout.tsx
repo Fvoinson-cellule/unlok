@@ -7,6 +7,7 @@ import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { checkBookPromoCode, createBookCheckout, getBookDownload } from "@/lib/books.functions";
 import { packOffer, type BookKey, type BookProduct, type BookPromoResult } from "@/lib/pricing";
 import { getVideoEmail, VIDEO_EMAIL_EVENT } from "@/lib/extrait-video-access";
+import { visitSource } from "@/lib/visit-source";
 import { claimPurchaseDownload, downloadPurchasedFiles } from "@/lib/purchased-downloads";
 
 function formatCents(cents: number) {
@@ -63,6 +64,7 @@ export function CheckoutForm({ product, currentBook, returnPath = "/coach" }: { 
         product,
         email,
         promoCode: appliedCode,
+        source: visitSource(new URLSearchParams(window.location.search).get("src")),
         returnUrl: `${window.location.origin}${returnPath}?book=${currentBook}&product=${product}&session_id={CHECKOUT_SESSION_ID}`,
         environment: getStripeEnvironment(),
       },

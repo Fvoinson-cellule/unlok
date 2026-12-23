@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { unlockExtraitVideo } from "@/lib/extrait-video.functions";
-import { videoLeadSchema, videoSource } from "@/lib/extrait-video.schema";
+import { videoLeadSchema } from "@/lib/extrait-video.schema";
+import { visitSource } from "@/lib/visit-source";
 import { rememberVideoAccess, rememberVideoEmail } from "@/lib/extrait-video-access";
 import type { BookKey } from "@/lib/pricing";
 
@@ -25,7 +26,7 @@ export function ExtraitVideoForm({ book, source, onUnlocked, label = "Voir l'ext
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
-    const parsed = videoLeadSchema.safeParse({ book, email, consent, src: videoSource(source) });
+    const parsed = videoLeadSchema.safeParse({ book, email, consent, src: visitSource(source) });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Vérifie tes informations.");
       return;

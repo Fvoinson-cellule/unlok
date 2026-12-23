@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { lazy, useEffect, type ReactNode } from "react";
+import { rememberVisitSource } from "@/lib/visit-source";
 
 import { siteStructuredData } from "@/lib/seo";
 import appCss from "../styles.css?url";
@@ -133,6 +134,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => rememberVisitSource(window.location.search), []);
 
   return (
     <QueryClientProvider client={queryClient}>

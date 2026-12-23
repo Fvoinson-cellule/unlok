@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
 import {
-  DEFAULT_GOAL, EMAIL_WINDOW_DAYS, alerts, contactSources, dailyPoints, emailResults, excerptConversion, lastSales, monthSales, weekComparison, weekSentence, type Compared,
+  DEFAULT_GOAL, EMAIL_WINDOW_DAYS, alerts, contactSources, saleSources, dailyPoints, emailResults, excerptConversion, lastSales, monthSales, weekComparison, weekSentence, type Compared,
 } from "@/lib/admin-overview";
 import type { BfCustomer } from "@/lib/bf-follow-up";
 
@@ -111,6 +111,7 @@ export function AdminOverview({ customers, unsubscribed, noelSends, paused, pend
   const sales = useMemo(() => lastSales(customers), [customers]);
   const emails = useMemo(() => emailResults(customers, noelSends), [customers, noelSends]);
   const sources = useMemo(() => contactSources(customers), [customers]);
+  const salesBySource = useMemo(() => saleSources(customers), [customers]);
   const conversion = useMemo(() => excerptConversion(customers), [customers]);
   const known = sources.some((s) => s.key !== "autre");
   const maxSource = Math.max(1, ...sources.map((s) => s.count));
@@ -147,7 +148,7 @@ export function AdminOverview({ customers, unsubscribed, noelSends, paused, pend
             <ul className={rows}>
               {sales.map((sale) => (
                 <li key={sale.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="min-w-0"><b>{sale.product}</b><span className="block text-xs text-muted-foreground">{shortDate(sale.date)}{sale.code ? ` · code ${sale.code}` : ""}</span></span>
+                  <span className="min-w-0"><b>{sale.product}</b><span className="block text-xs text-muted-foreground">{shortDate(sale.date)}{sale.source ? ` · ${sale.source}` : ""}{sale.code ? ` · code ${sale.code}` : ""}</span></span>
                   <span className="tabular-nums">{money(sale.cents)}</span>
                 </li>
               ))}
@@ -184,6 +185,19 @@ export function AdminOverview({ customers, unsubscribed, noelSends, paused, pend
               ))}
             </ul>
           ) : <p className="mt-3 text-sm text-muted-foreground">Les réponses arriveront avec tes nouveaux liens : un pour Instagram, un pour TikTok, un pour les stories.</p>}
+        </Card>
+
+        <Card title="D'où viennent les ventes" hint="Books, 30 derniers jours">
+          {salesBySource.length ? (
+            <ul className="mt-3 divide-y divide-foreground/10 text-sm">
+              {salesBySource.map((source) => (
+                <li key={source.key} className="flex justify-between gap-3 py-2">
+                  <span>{source.label}</span>
+                  <span className="tabular-nums">{source.count} {source.count > 1 ? "ventes" : "vente"} · {money(source.cents)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-3 text-sm text-muted-foreground">Pas encore de vente sur cette période.</p>}
         </Card>
       </div>
 

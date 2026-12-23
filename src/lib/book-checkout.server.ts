@@ -1,4 +1,5 @@
 import { BOOKS, BOOK_PACK, bookPriceCents, checkBookPromo, type BookProduct } from "@/lib/pricing";
+import type { VideoSource } from "@/lib/extrait-video.schema";
 import { checkoutPaymentMethods, checkoutWalletOptions } from "@/lib/payment-methods";
 
 /**
@@ -6,7 +7,7 @@ import { checkoutPaymentMethods, checkoutWalletOptions } from "@/lib/payment-met
  * Un code promo refusé renvoie le message à afficher plutôt qu'un paiement au tarif habituel.
  */
 export function bookCheckoutParams(
-  input: { product: BookProduct; email: string; returnUrl: string; promoCode: string | undefined },
+  input: { product: BookProduct; email: string; returnUrl: string; promoCode: string | undefined; source?: VideoSource },
   now: Date,
 ) {
   const { product } = input;
@@ -27,7 +28,11 @@ export function bookCheckoutParams(
       return_url: input.returnUrl,
       customer_email: input.email,
       payment_intent_data: { description: name },
-      metadata: promo.status === "valid" ? { product, promo_code: promo.code } : { product },
+      metadata: {
+        product,
+        ...(promo.status === "valid" ? { promo_code: promo.code } : {}),
+        ...(input.source && input.source !== "autre" ? { source: input.source } : {}),
+      },
     },
   } as const;
 }

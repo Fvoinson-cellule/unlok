@@ -3,6 +3,7 @@ import { AUTO_HOUR, parisHour, planAutoFollowUps } from "./auto-follow-up";
 import type { BfCustomer } from "./bf-follow-up";
 import { VIDEO_SOURCES, type VideoSource } from "./extrait-video.schema";
 import { calendarDaysSince } from "./follow-up";
+import { saleSource } from "./sale-source";
 
 // Chiffres de la page d'accueil de l'admin. Tout est en jours calendaires, heure de Paris.
 export const DEFAULT_GOAL = 20;
@@ -64,7 +65,12 @@ export function dailyPoints(customers: readonly AdminContact[], now = new Date()
   return points;
 }
 
-export type LastSale = { id: string; product: string; cents: number; code: string | null; date: string };
+const sourceLabel = (detail: string | null | undefined) => {
+  const source = saleSource(detail);
+  return source ? SOURCE_LABELS[source] : null;
+};
+
+export type LastSale = { id: string; product: string; cents: number; code: string | null; source: string | null; date: string };
 /** Le détail d'une séance contient des informations personnelles : on n'affiche que le type de produit. */
 export function lastSales(customers: readonly (AdminContact & { id: string })[], count = 5): LastSale[] {
   return customers
@@ -75,7 +81,7 @@ export function lastSales(customers: readonly (AdminContact & { id: string })[],
       const detail = (row.detail ?? "").toLowerCase();
       const pack = detail.includes("pack") || (detail.includes("tir") && detail.includes("ramp"));
       const product = row.segment !== "coach" ? "Séance" : pack ? "Pack complet" : detail.includes("tir") ? "Book Tir" : detail.includes("ramp") ? "Book RAMP" : "Autre";
-      return { id: row.id, product, cents: row.amount_cents ?? 0, code: row.segment === "coach" ? (/· code ([A-Z0-9]{3,20})$/.exec(row.detail ?? "")?.[1] ?? null) : null, date: row.created_at };
+      return { id: row.id, product, cents: row.amount_cents ?? 0, code: row.segment === "coach" ? (/· code ([A-Z0-9]{3,20})$/.exec(row.detail ?? "")?.[1] ?? null) : null, source: row.segment === "coach" ? sourceLabel(row.detail) : null, date: row.created_at };
     });
 }
 
@@ -141,6 +147,19 @@ export function contactSources(customers: readonly AdminContact[], now = new Dat
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return [...counts].map(([key, count]) => ({ key, label: SOURCE_LABELS[key], count })).sort((a, b) => Number(a.key === "autre") - Number(b.key === "autre") || b.count - a.count);
+}
+
+/** Ventes de books sur 30 jours, par provenance. Les ventes d'avant l'enregistrement restent en origine inconnue. */
+export function saleSources(customers: readonly AdminContact[], now = new Date(), days = 30): { key: VideoSource; label: string; count: number; cents: number }[] {
+  const totals = new Map<VideoSource, { count: number; cents: number }>();
+  for (const row of customers) {
+    const age = calendarDaysSince(row.created_at, now);
+    if (!isSale(row) || row.segment !== "coach" || age < 0 || age >= days) continue;
+    const key = saleSource(row.detail) ?? "autre";
+    const total = totals.get(key) ?? { count: 0, cents: 0 };
+    totals.set(key, { count: total.count + 1, cents: total.cents + (row.amount_cents ?? 0) });
+  }
+  return [...totals].map(([key, total]) => ({ key, label: SOURCE_LABELS[key], ...total })).sort((a, b) => Number(a.key === "autre") - Number(b.key === "autre") || b.cents - a.cents);
 }
 
 /** Alertes : uniquement ce qui demande une action. */

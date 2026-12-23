@@ -3,6 +3,7 @@ import { getCookie, setCookie } from "@tanstack/react-start/server";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { checkBookPromo, isBookProduct, normalizePromoCode, type BookProduct, type BookPromoResult } from "@/lib/pricing";
 import { bookCheckoutParams } from "@/lib/book-checkout.server";
+import { videoSource } from "@/lib/extrait-video.schema";
 
 type Download = { label: string; url: string; filename: string };
 
@@ -19,12 +20,12 @@ export const checkBookPromoCode = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<BookPromoResult> => checkBookPromo(data.product, data.code, new Date()));
 
 export const createBookCheckout = createServerFn({ method: "POST" })
-  .inputValidator((data: { product: string; email: string; returnUrl: string; environment: StripeEnv; promoCode?: string }) => {
+  .inputValidator((data: { product: string; email: string; returnUrl: string; environment: StripeEnv; promoCode?: string; source?: string }) => {
     if (!isBookProduct(data.product)) throw new Error("Invalid product");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) throw new Error("Invalid email");
     if (!/^https?:\/\//.test(data.returnUrl)) throw new Error("Invalid returnUrl");
     if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid env");
-    return { ...data, product: data.product, email: data.email.trim().toLowerCase().slice(0, 100), promoCode: normalizePromoCode(data.promoCode).slice(0, 40) };
+    return { ...data, product: data.product, email: data.email.trim().toLowerCase().slice(0, 100), promoCode: normalizePromoCode(data.promoCode).slice(0, 40), source: videoSource(data.source) };
   })
   .handler(async ({ data }): Promise<{ clientSecret: string } | { error: string; promoRefused?: boolean }> => {
     const { assertSameOrigin } = await import("@/lib/return-url.server");
@@ -32,7 +33,7 @@ export const createBookCheckout = createServerFn({ method: "POST" })
     try {
       const product = data.product;
       // Un code refusé arrête la commande : le prix affiché et le prix débité restent identiques.
-      const checkout = bookCheckoutParams({ product, email: data.email, returnUrl: data.returnUrl, promoCode: data.promoCode }, new Date());
+      const checkout = bookCheckoutParams({ product, email: data.email, returnUrl: data.returnUrl, promoCode: data.promoCode, source: data.source }, new Date());
       if ("error" in checkout) return { error: checkout.error, promoRefused: true };
       const stripe = createStripeClient(data.environment);
       const session = await stripe.checkout.sessions.create(checkout.params as unknown as Parameters<typeof stripe.checkout.sessions.create>[0]);
