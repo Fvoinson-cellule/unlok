@@ -190,7 +190,7 @@ export function BookDownload({ product, sessionId }: { product: BookProduct; ses
         <div className="mt-6 border-t border-primary/40 pt-5">
           <p className="font-display text-2xl uppercase">Et maintenant, ta séance</p>
           <p className="mt-1 text-sm text-muted-foreground">Dans le Playbook Unlok, tu construis ta séance et tu la déroules au gymnase, chrono compris. Tu peux créer ton compte gratuitement.</p>
-          <a href="https://playbook.unlokbasketball.com/auth" target="_blank" rel="noopener" className="mt-4 block rounded-lg border-2 border-primary px-5 py-3 text-center text-sm font-semibold uppercase text-primary">Créer mon compte Playbook</a>
+          <a href="https://playbook.unlokbasketball.com/auth?compte=nouveau" target="_blank" rel="noopener" className="mt-4 block rounded-lg border-2 border-primary px-5 py-3 text-center text-sm font-semibold uppercase text-primary">Créer mon compte Playbook</a>
         </div>
       )}
     </div>

@@ -135,7 +135,7 @@ function Accueil() {
                 <div><dt>Planification</dt><dd>Tes cycles et tes objectifs de la saison sous les yeux.</dd></div>
               </dl>
               <div className="c-rang" style={{ gap: 20 }}>
-                <a href="https://playbook.unlokbasketball.com/auth" className="c-bt c-plein">Créer mon compte coach</a>
+                <a href="https://playbook.unlokbasketball.com/auth?compte=nouveau" className="c-bt c-plein">Créer mon compte coach</a>
                 <span className="c-doux">14 jours d'essai, puis 9 € par mois</span>
               </div>
             </div>

@@ -9,7 +9,7 @@ export const TUNNEL_LINKS = {
   ramp: `${SITE}/book-ramp?src=email#prix`,
   extraitTir: `${SITE}/extraits/Extrait-Book-Tir-Unlok.pdf`,
   extraitRamp: `${SITE}/extraits/Echauffement-defensif-RAMP-Unlok.pdf`,
-  playbook: "https://playbook.unlokbasketball.com/auth",
+  playbook: "https://playbook.unlokbasketball.com/auth?compte=nouveau",
 } as const;
 
 export type EmailButton = { label: string; url: string };
